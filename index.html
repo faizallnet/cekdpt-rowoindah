@@ -3,41 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cek DPS Pilkades 2027 - Desa Rowo Indah</title>
+  <title>Cek DPT Pilkades 2027 - Desa Rowo Indah</title>
   <style>
+    /* === GANTI TEMA WARNA CUKUP DI 2 BARIS INI === */
+    :root {
+      --utama: #b91c1c;      /* Warna header, tombol, & fokus input */
+      --gelap: #991b1b;      /* Warna tombol saat ditekan/hover */
+      --latar: #f1f5f9;      /* Warna latar belakang halaman */
+    }
+
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body {
       margin: 0; padding: 16px;
-      background: #f0f4f8; color: #1e293b;
+      background: var(--latar); color: #1e293b;
       display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
     }
     .card {
-      background: #f0f4f8; width: 100%; max-width: 440px;
-      border-radius: 16px; padding: 24px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-      margin-top: 12px;
+      background: #ffffff; width: 100%; max-width: 440px;
+      border-radius: 18px; overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+      margin-top: 10px;
     }
-    .header { text-align: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+    .header {
+      background: linear-gradient(135deg, var(--utama), var(--gelap));
+      color: #ffffff; text-align: center;
+      padding: 24px 20px 20px;
+    }
+    .logo-desa {
+      width: 68px; height: 68px; object-fit: contain;
+      background: #ffffff; padding: 6px; border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      margin-bottom: 10px;
+    }
     .badge-desa {
-      display: inline-block; background: #e0f2fe; color: #0369a1;
-      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; margin-bottom: 8px;
+      display: inline-block; background: rgba(255, 255, 255, 0.2);
+      color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      padding: 4px 12px; border-radius: 99px; margin-bottom: 6px;
     }
-    h1 { font-size: 20px; margin: 4px 0; color: #0f172a; }
-    .sub { font-size: 13px; color: #64748b; margin: 0; }
+    h1 { font-size: 21px; margin: 4px 0; color: #ffffff; }
+    .sub { font-size: 13px; color: rgba(255, 255, 255, 0.88); margin: 0; }
+    .body-card { padding: 22px 24px 24px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
     input[type="tel"] {
       width: 100%; padding: 14px; font-size: 17px; letter-spacing: 1px;
       border: 2px solid #cbd5e1; border-radius: 10px; outline: none;
       transition: border-color 0.2s;
     }
-    input[type="tel"]:focus { border-color: #2563eb; }
+    input[type="tel"]:focus { border-color: var(--utama); }
     .hint { font-size: 12px; color: #64748b; margin-top: 6px; margin-bottom: 14px; }
     button {
       width: 100%; padding: 14px; font-size: 15px; font-weight: 700;
-      color: #ffffff; background: #2563eb; border: none; border-radius: 10px;
+      color: #ffffff; background: var(--utama); border: none; border-radius: 10px;
       cursor: pointer; transition: background 0.2s;
     }
-    button:hover { background: #1d4ed8; }
+    button:hover { background: var(--gelap); }
     button:disabled { background: #94a3b8; cursor: not-allowed; }
     .result { margin-top: 20px; border-radius: 12px; padding: 16px; display: none; }
     .res-ok { background: #f0fdf4; border: 1px solid #86efac; }
@@ -66,31 +85,35 @@
 <body>
   <div class="card">
     <div class="header">
-      <div class="badge-desa">PILKADES 2027</div>
+      <!-- Logo otomatis disembunyikan jika file logo.png belum diunggah -->
+      <img src="logo.png" alt="Logo Desa Rowo Indah" class="logo-desa" onerror="this.style.display='none'" />
+      <div><span class="badge-desa">PILKADES 2027</span></div>
       <h1>Cek Data Pemilih</h1>
       <p class="sub">Desa Rowo Indah, Kec. Ajung, Kab. Jember</p>
     </div>
 
-    <label for="nik">Masukkan 16 Digit NIK Anda</label>
-    <input type="tel" id="nik" maxlength="16" placeholder="Contoh: 350917xxxxxxxxxx" inputmode="numeric" />
-    <div class="hint" id="counter">0 / 16 digit</div>
+    <div class="body-card">
+      <label for="nik">Masukkan 16 Digit NIK Anda</label>
+      <input type="tel" id="nik" maxlength="16" placeholder="Contoh: 350917xxxxxxxxxx" inputmode="numeric" />
+      <div class="hint" id="counter">0 / 16 digit</div>
 
-    <button id="btnCek" onclick="cariData()">Cek Status Pemilih</button>
+      <button id="btnCek" onclick="cariData()">Cek Status Pemilih</button>
 
-    <div id="hasil" class="result"></div>
+      <div id="hasil" class="result"></div>
 
-    <div class="footer">
-      Data pribadi dilindungi. Hanya menampilkan status pendaftaran &amp; wilayah.<br>
-      <strong>Development by F41Z - BPD Desa Rowoindah //Admin Grup Facebook: Info Warga Rowoindah Jember</strong>
+      <div class="footer">
+        Data pribadi dilindungi. Hanya menampilkan status pendaftaran &amp; wilayah.<br>
+        <strong>Dibuat oleh Faiz • Panitia Pilkades Desa Rowo Indah 2027</strong>
+      </div>
     </div>
   </div>
 
   <script>
-    // 1. TEMPEL URL APPS SCRIPT ANDA DI SINI (berakhiran /exec)
+    // 1. TEMPEL KEMBALI URL APPS SCRIPT ANDA DI SINI (berakhiran /exec)
     const API_URL = 'https://script.google.com/macros/s/AKfycbxwAqo_mCQWi7DxMrC1MmlV9oXx9rqlvirG0Tj3gGYY1b1DZaV04rdSvDuE6mrX0ymm/exec';
 
-    // 2. GANTI NOMOR WA PANITIA JIKA PERLU (format 628...)
-    const NOMOR_WA_PANITIA = '6281249111226';
+    // 2. NOMOR WA PANITIA (format 628...)
+    const NOMOR_WA_PANITIA = '6282230111144';
 
     const inputNik = document.getElementById('nik');
     const counter = document.getElementById('counter');
