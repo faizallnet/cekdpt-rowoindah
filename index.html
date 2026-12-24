@@ -33,8 +33,8 @@
       --kartu: #ffffff;
       --teks: #0f172a;
       --teks-2: #334155;
-      --teks-muted: #64748b;
-      --garis: #e2e8f0;
+      --teks-muted: #475569;
+      --garis: #cbd5e1;
       --radius: 20px;
       --bayangan: 0 12px 32px -10px rgba(15, 63, 36, 0.14);
     }
@@ -704,10 +704,10 @@
     }
 
 
-    /* === CLOUDFLARE TURNSTILE (aktif otomatis saat TURNSTILE_SITE_KEY diisi) === */
+/* === CLOUDFLARE TURNSTILE (rapi & tanpa ruang kosong berlebih) === */
     .turnstile-wrap {
       display: none;
-      margin: 0 0 12px;
+      margin: 0 0 10px;
       text-align: center;
     }
 
@@ -720,34 +720,31 @@
       font-weight: 700;
       color: var(--teks-2);
       text-align: left;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .turnstile-box {
       display: flex;
       justify-content: center;
-      min-height: 65px;
       align-items: center;
-      background: #ffffff;
-      border: 1px solid var(--garis);
-      border-radius: 10px;
-      padding: 6px;
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0;
       overflow-x: auto;
     }
 
+    /* Sembunyikan teks status bawah saat normal/sukses (cukup andalkan centang Cloudflare) */
     .turnstile-status {
+      display: none;
       font-size: 11px;
       color: var(--teks-muted);
       margin-top: 4px;
       text-align: left;
     }
 
-    .turnstile-status.ok {
-      color: var(--utama);
-      font-weight: 600;
-    }
-
     .turnstile-status.warn {
+      display: block;
       color: #b45309;
       font-weight: 600;
     }
@@ -1310,7 +1307,8 @@
         if (!window.turnstile) return;
         turnstileWidgetId = window.turnstile.render('#turnstileWidget', {
           sitekey: key,
-          theme: 'light',
+          theme: 'dark',
+          size: 'flexible',
           callback: function (token) {
             turnstileToken = token;
             turnstileStatus.textContent = 'Verifikasi keamanan berhasil.';
