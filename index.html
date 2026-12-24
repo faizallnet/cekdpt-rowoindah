@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek DPT Pilkades 2027 - Desa Rowo Indah</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      margin: 0; padding: 16px;
+      background: #f0f4f8; color: #1e293b;
+      display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
+    }
+    .card {
+      background: #ffffff; width: 100%; max-width: 440px;
+      border-radius: 16px; padding: 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      margin-top: 12px;
+    }
+    .header { text-align: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+    .badge-desa {
+      display: inline-block; background: #e0f2fe; color: #0369a1;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; margin-bottom: 8px;
+    }
+    h1 { font-size: 20px; margin: 4px 0; color: #0f172a; }
+    .sub { font-size: 13px; color: #64748b; margin: 0; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    input[type="tel"] {
+      width: 100%; padding: 14px; font-size: 17px; letter-spacing: 1px;
+      border: 2px solid #cbd5e1; border-radius: 10px; outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="tel"]:focus { border-color: #2563eb; }
+    .hint { font-size: 12px; color: #64748b; margin-top: 6px; margin-bottom: 14px; }
+    button {
+      width: 100%; padding: 14px; font-size: 15px; font-weight: 700;
+      color: #ffffff; background: #2563eb; border: none; border-radius: 10px;
+      cursor: pointer; transition: background 0.2s;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    .result { margin-top: 20px; border-radius: 12px; padding: 16px; display: none; }
+    .res-ok { background: #f0fdf4; border: 1px solid #86efac; }
+    .res-warn { background: #fefce8; border: 1px solid #fde047; }
+    .res-err { background: #fef2f2; border: 1px solid #fca5a5; }
+    .status-pill {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      padding: 4px 10px; border-radius: 6px; margin-bottom: 12px;
+    }
+    .pill-ok { background: #16a34a; color: #fff; }
+    .pill-warn { background: #ca8a04; color: #fff; }
+    .pill-err { background: #dc2626; color: #fff; }
+    .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed rgba(0,0,0,0.08); font-size: 14px; }
+    .row:last-of-type { border-bottom: none; }
+    .row span:first-child { color: #64748b; }
+    .row span:last-child { font-weight: 700; text-align: right; color: #0f172a; }
+    .note { font-size: 13px; margin-top: 12px; line-height: 1.45; color: #334155; }
+    .wa-btn {
+      display: block; text-align: center; text-decoration: none;
+      margin-top: 14px; padding: 11px; border-radius: 8px;
+      background: #16a34a; color: #fff; font-weight: 700; font-size: 13px;
+    }
+    .footer { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 20px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="badge-desa">PILKADES 2027</div>
+      <h1>Cek Data Pemilih</h1>
+      <p class="sub">Desa Rowo Indah, Kec. Ajung, Kab. Jember</p>
+    </div>
+
+    <label for="nik">Masukkan 16 Digit NIK Anda</label>
+    <input type="tel" id="nik" maxlength="16" placeholder="Contoh: 350917xxxxxxxxxx" inputmode="numeric" />
+    <div class="hint" id="counter">0 / 16 digit</div>
+
+    <button id="btnCek" onclick="cariData()">Cek Status Pemilih</button>
+
+    <div id="hasil" class="result"></div>
+
+    <div class="footer">
+      Data pribadi dilindungi. Hanya menampilkan status pendaftaran &amp; wilayah.<br>
+      <strong>Dibuat oleh Faiz • Panitia Pilkades Desa Rowo Indah 2027</strong>
+    </div>
+  </div>
+
+  <script>
+    // 1. TEMPEL URL APPS SCRIPT ANDA DI SINI (berakhiran /exec)
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxwAqo_mCQWi7DxMrC1MmlV9oXx9rqlvirG0Tj3gGYY1b1DZaV04rdSvDuE6mrX0ymm/exec';
+
+    // 2. GANTI NOMOR WA PANITIA JIKA PERLU (format 628...)
+    const NOMOR_WA_PANITIA = '6281249111226';
+
+    const inputNik = document.getElementById('nik');
+    const counter = document.getElementById('counter');
+
+    inputNik.addEventListener('input', function () {
+      this.value = this.value.replace(/\D/g, '').slice(0, 16);
+      counter.textContent = this.value.length + ' / 16 digit';
+    });
+
+    inputNik.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') cariData();
+    });
+
+    async function cariData() {
+      const nik = inputNik.value.trim();
+      const box = document.getElementById('hasil');
+      const btn = document.getElementById('btnCek');
+
+      if (nik.length !== 16) {
+        box.style.display = 'block';
+        box.className = 'result res-err';
+        box.innerHTML = '<div class="status-pill pill-err">FORMAT SALAH</div>' +
+          '<div class="note">Mohon masukkan tepat <strong>16 digit angka NIK</strong> sesuai KTP/KK Anda.</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sedang mencari...';
+      box.style.display = 'none';
+
+      try {
+        const response = await fetch(API_URL + '?nik=' + encodeURIComponent(nik));
+        const res = await response.json();
+        tampilkanHasil(res, nik);
+      } catch (err) {
+        box.style.display = 'block';
+        box.className = 'result res-err';
+        box.innerHTML = '<div class="status-pill pill-err">GANGGUAN SERVER</div>' +
+          '<div class="note">Gagal terhubung ke server data. Pastikan internet aktif lalu coba lagi.</div>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Cek Status Pemilih';
+      }
+    }
+
+    function tampilkanHasil(res, nikAsli) {
+      const box = document.getElementById('hasil');
+      box.style.display = 'block';
+
+      if (res.error) {
+        box.className = 'result res-err';
+        box.innerHTML = '<div class="status-pill pill-err">PERHATIAN</div><div class="note">' + res.error + '</div>';
+        return;
+      }
+
+      if (!res.found) {
+        const pesanWa = encodeURIComponent('Halo Panitia Pilkades Rowo Indah, saya sudah cek NIK (' + nikAsli + ') namun belum terdaftar di data pemilih. Mohon bantuan pendataan.');
+        box.className = 'result res-err';
+        box.innerHTML =
+          '<div class="status-pill pill-err">BELUM TERDAFTAR</div>' +
+          '<div class="note">NIK tidak ditemukan pada data pemilih saat ini. Pastikan angka NIK sudah benar, atau segera lapor ke Pantarlih/RT setempat untuk didaftarkan.</div>' +
+          '<a class="wa-btn" target="_blank" href="https://wa.me/' + NOMOR_WA_PANITIA + '?text=' + pesanWa + '">Lapor / Daftar via WhatsApp Panitia</a>';
+        return;
+      }
+
+      let boxClass = 'res-ok', pillClass = 'pill-ok', labelStatus = 'TERDAFTAR (' + res.status + ')', catatan = 'Data Anda sudah tercatat. Jika ada kesalahan nama atau RT/RW, silakan lapor ke panitia.';
+
+      if (res.status === 'GANDA' || res.status === 'CEK NIK') {
+        boxClass = 'res-warn';
+        pillClass = 'pill-warn';
+        labelStatus = 'PERLU VERIFIKASI (' + res.status + ')';
+        catatan = 'Data Anda sedang ditandai untuk pengecekan ulang oleh Pantarlih. Mohon siapkan KTP/KK saat petugas datang atau hubungi panitia.';
+      } else if (res.status === 'MENINGGAL' || res.status === 'PINDAH') {
+        boxClass = 'res-err';
+        pillClass = 'pill-err';
+        labelStatus = 'TIDAK AKTIF (' + res.status + ')';
+        catatan = 'Status tercatat ' + res.status + '. Jika informasi ini keliru, segera hubungi panitia untuk perbaikan data.';
+      }
+
+      const pesanWa = encodeURIComponent('Halo Panitia Pilkades Rowo Indah, saya ' + res.nama + ' (Dusun ' + res.dusun + ' RT ' + res.rt + '/RW ' + res.rw + ') ingin melaporkan perbaikan data pemilih.');
+
+      box.className = 'result ' + boxClass;
+      box.innerHTML =
+        '<div class="status-pill ' + pillClass + '">' + labelStatus + '</div>' +
+        '<div class="row"><span>Nama</span><span>' + res.nama + '</span></div>' +
+        '<div class="row"><span>NIK</span><span>' + res.nikSensor + '</span></div>' +
+        '<div class="row"><span>Dusun</span><span>' + res.dusun + '</span></div>' +
+        '<div class="row"><span>RT / RW</span><span>RT ' + res.rt + ' / RW ' + res.rw + '</span></div>' +
+        '<div class="note">' + catatan + '</div>' +
+        '<a class="wa-btn" target="_blank" href="https://wa.me/' + NOMOR_WA_PANITIA + '?text=' + pesanWa + '">Usul Perbaikan Data via WhatsApp</a>';
+    }
+  </script>
+</body>
+</html>
