@@ -421,8 +421,22 @@
     }
 
     .row:last-child { border-bottom: none; }
-    .row span:first-child { color: var(--teks-muted); font-weight: 500; }
+    .row span:first-child { color: var(--teks-muted); font-weight: 500; flex-shrink: 0; }
     .row span:last-child { font-weight: 700; text-align: right; color: var(--teks); }
+    .row span.val-ok {
+      color: #15803d;
+      background: #dcfce7;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .row span.val-err {
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
 
     .note {
       font-size: 12.5px;
@@ -1463,26 +1477,92 @@
         return;
       }
 
-      const statusTeks = String(res.status || 'TERCATAT').trim().toUpperCase();
-      let boxClass = 'res-ok';
-      let pillClass = 'pill-ok';
-      let labelStatus = 'TERCATAT (' + escapeHtml(statusTeks) + ')';
-      let catatan = 'Nama ini ditemukan pada arsip data portal. Jika ada perubahan data (seperti pindah alamat, RT/RW, atau ejaan nama), Anda bisa mengirim catatan koreksi ke admin untuk pembaruan di database portal ini.';
+      const statusRaw = String(res.status || '').trim();
+      const statusTeks = statusRaw.toUpperCase().replace(/_/g, ' ');
 
-      if (statusTeks === 'GANDA' || statusTeks === 'CEK_GANDA' || statusTeks === 'CEK NIK' || statusTeks === 'NIK_TIDAK_LENGKAP') {
-        boxClass = 'res-warn';
-        pillClass = 'pill-warn';
-        labelStatus = 'PERLU PENGECEKAN (' + escapeHtml(statusTeks.replace(/_/g, ' ')) + ')';
-        catatan = 'Data ini diberi tanda catatan untuk pengecekan ulang karena kemungkinan ada kesamaan atau ketidaksesuaian pada arsip lama. Anda bisa membantu memberi konfirmasi ke admin.';
-      } else if (statusTeks === 'MENINGGAL' || statusTeks === 'PINDAH') {
-        boxClass = 'res-soft';
-        pillClass = 'pill-soft';
-        labelStatus = 'CATATAN ARSIP: ' + escapeHtml(statusTeks);
-        catatan = 'Di dalam arsip portal ini tertera keterangan ' + escapeHtml(statusTeks) + '. Apabila keterangan tersebut kurang tepat, silakan beri tahu admin agar bisa segera disesuaikan.';
+      // Nilai awal = MERAH (peringatan), sehingga isi catatan apa pun selain
+      // daftar status normal di bawah otomatis tampil sebagai peringatan.
+      let boxClass = 'res-err';
+      let pillClass = 'pill-err';
+      let valClass = 'val-err';
+      let labelStatus = 'PERINGATAN • PERLU DICEK';
+      let teksValidasi = statusRaw.replace(/_/g, ' ');
+      let catatan = 'Data ini memiliki catatan validasi "' + escapeHtml(teksValidasi) + '" pada arsip portal sehingga perlu dikonfirmasi ulang. Anda bisa memberi konfirmasi ke admin agar database portal ini bisa disesuaikan.';
+      let labelTombolWa = 'Konfirmasi Data via WhatsApp';
+
+      switch (statusTeks) {
+        case '':
+        case 'VALID':
+        case 'TERCATAT':
+        case 'TERDAFTAR':
+        case 'ARSIP 2019':
+          boxClass = 'res-ok';
+          pillClass = 'pill-ok';
+          valClass = 'val-ok';
+          labelStatus = (statusTeks === 'VALID') ? 'TERCATAT • VALID' : 'TERCATAT • ARSIP 2019';
+          teksValidasi = (statusTeks === 'VALID') ? 'Valid' : 'Valid (Arsip 2019)';
+          catatan = 'Nama ini ditemukan pada arsip data portal tanpa catatan peringatan. Jika ada perubahan data (seperti pindah alamat, RT/RW, atau ejaan nama), Anda bisa mengirim catatan koreksi ke admin untuk pembaruan di database portal ini.';
+          labelTombolWa = 'Sampaikan Koreksi via WhatsApp';
+          break;
+
+        case 'AKTIF':
+          boxClass = 'res-ok';
+          pillClass = 'pill-ok';
+          valClass = 'val-ok';
+          labelStatus = 'TERCATAT • AKTIF';
+          teksValidasi = 'Valid (Aktif)';
+          catatan = 'Data ini sudah ditandai aktif pada database portal tanpa catatan peringatan. Jika ada perubahan alamat, RT/RW, atau ejaan nama, silakan kirim masukan ke admin.';
+          labelTombolWa = 'Sampaikan Koreksi via WhatsApp';
+          break;
+
+        case 'BARU':
+          boxClass = 'res-ok';
+          pillClass = 'pill-ok';
+          valClass = 'val-ok';
+          labelStatus = 'TERCATAT • DATA BARU';
+          teksValidasi = 'Valid (Baru)';
+          catatan = 'Data ini tercatat sebagai tambahan data baru pada database portal. Jika ada kekeliruan penulisan nama atau RT/RW, silakan beri tahu admin.';
+          labelTombolWa = 'Sampaikan Koreksi via WhatsApp';
+          break;
+
+        case 'MENINGGAL':
+          labelStatus = 'PERINGATAN • MENINGGAL';
+          teksValidasi = 'Meninggal';
+          catatan = 'Pada arsip portal ini tertera keterangan telah berpulang (meninggal dunia). Apabila keterangan tersebut keliru, silakan sampaikan konfirmasi ke admin agar segera diperbaiki.';
+          break;
+
+        case 'PINDAH':
+          labelStatus = 'PERINGATAN • PINDAH';
+          teksValidasi = 'Pindah';
+          catatan = 'Pada arsip portal ini tertera keterangan pindah domisili. Apabila informasi tersebut kurang sesuai, silakan konfirmasi ke admin agar data di portal ini dapat diperbarui.';
+          break;
+
+        case 'GANDA':
+          labelStatus = 'PERINGATAN • DATA GANDA';
+          teksValidasi = 'Ganda';
+          catatan = 'Data ini ditandai indikasi ganda pada arsip lama. Silakan bantu konfirmasi ke admin dengan menyebutkan data yang sesuai agar catatan portal ini bisa dirapikan.';
+          break;
+
+        case 'CEK NIK':
+          labelStatus = 'PERINGATAN • CEK NIK';
+          teksValidasi = 'Cek NIK';
+          catatan = 'NIK pada arsip ini diberi tanda perlu pengecekan ulang (kemungkinan belum lengkap atau ada selisih angka pada arsip lama). Silakan konfirmasi ke admin agar bisa disesuaikan.';
+          break;
+
+        case 'CEK NIK (GANDA)':
+          labelStatus = 'PERINGATAN • CEK NIK (GANDA)';
+          teksValidasi = 'Cek NIK (Ganda)';
+          catatan = 'NIK pada arsip ini terindikasi ganda dan perlu dicocokkan ulang. Silakan konfirmasi ke admin agar pencatatan di database portal ini bisa dirapikan.';
+          break;
       }
 
+      const tambahanPesanWa = (valClass === 'val-err')
+        ? ' (Catatan status: ' + teksValidasi + ')'
+        : '';
+
       const pesanWa = encodeURIComponent(
-        'Halo Admin Info Warga Rowoindah, saya ingin menyampaikan catatan/koreksi untuk arsip di rowoindah.my.id atas nama ' + res.nama + ' (Dusun ' + res.dusun + ' RT ' + res.rt + '/RW ' + res.rw + ').'
+        'Halo Admin Info Warga Rowoindah, saya ingin menyampaikan catatan/koreksi untuk arsip di rowoindah.my.id atas nama ' +
+        res.nama + ' (Dusun ' + res.dusun + ' RT ' + res.rt + '/RW ' + res.rw + ')' + tambahanPesanWa + '.'
       );
 
       boxHasil.className = 'result ' + boxClass;
@@ -1493,9 +1573,10 @@
           '<div class="row"><span>NIK</span><span>' + escapeHtml(res.nikSensor) + '</span></div>' +
           '<div class="row"><span>Dusun</span><span>' + escapeHtml(res.dusun) + '</span></div>' +
           '<div class="row"><span>RT / RW</span><span>RT ' + escapeHtml(res.rt) + ' / RW ' + escapeHtml(res.rw) + '</span></div>' +
+          '<div class="row"><span>Status Validasi</span><span class="' + valClass + '">' + escapeHtml(teksValidasi) + '</span></div>' +
         '</div>' +
         '<div class="note">' + catatan + '</div>' +
-        '<a class="wa-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">' + ikonWa + '<span>Sampaikan Koreksi via WhatsApp</span></a>';
+        '<a class="wa-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">' + ikonWa + '<span>' + labelTombolWa + '</span></a>';
     }
   </script>
 </body>
