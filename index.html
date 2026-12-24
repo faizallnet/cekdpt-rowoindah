@@ -73,25 +73,25 @@
       margin-bottom: 16px;
     }
 
-    .header {
-      position: relative;
-      background:
-        radial-gradient(circle at 50% 34%, rgba(254, 243, 199, 0.22) 0%, rgba(255, 255, 255, 0) 56%),
-        linear-gradient(155deg, var(--segar) 0%, var(--utama) 44%, var(--gelap) 100%);
-      color: #ffffff;
-      text-align: center;
-      padding: 28px 22px 46px;
-    }
+.header {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(254, 243, 199, 0.22) 0%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(155deg, var(--segar) 0%, var(--utama) 44%, var(--gelap) 100%);
+  color: #ffffff;
+  text-align: center;
+  padding: 22px 20px 42px;
+}
 
-    .logo-desa {
-      width: 148px;
-      max-width: 58%;
-      height: auto;
-      display: block;
-      margin: 0 auto 12px;
-      object-fit: contain;
-      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.34));
-    }
+.logo-desa {
+  width: 230px;
+  max-width: 72%;
+  height: auto;
+  display: block;
+  margin: 0 auto 10px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.30));
+}
 
     .badge-top {
       display: inline-flex;
@@ -716,7 +716,19 @@
     <!-- KARTU UTAMA -->
     <div class="hero-card">
       <div class="header">
-        <img src="logo.png" alt="Logo Desa Rowoindah" class="logo-desa" onerror="this.style.display='none'" />
+        <picture>
+  <source srcset="logo.webp" type="image/webp">
+  <img
+    src="logo.png"
+    alt="Logo Desa Rowoindah"
+    class="logo-desa"
+    width="520"
+    height="483"
+    fetchpriority="high"
+    decoding="async"
+    onerror="this.style.display='none'"
+  />
+</picture>
         <div>
           <span class="badge-top"><span class="badge-dot"></span>INISIATIF WARGA &amp; KOMUNITAS</span>
         </div>
