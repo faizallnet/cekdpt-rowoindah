@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cek DPT Pilkades 2027 - Desa Rowoindah</title>
+  <title>Info & Cek Data Warga - Desa Rowoindah</title>
   <style>
-    /* === GANTI TEMA WARNA CUKUP DI 2 BARIS INI === */
     :root {
-      --utama: #b91c1c;      /* Warna header, tombol, & fokus input */
-      --gelap: #991b1b;      /* Warna tombol saat ditekan/hover */
-      --latar: #f1f5f9;      /* Warna latar belakang halaman */
+      --utama: #15803d;      /* Hijau Zamrud serasi dengan logo */
+      --gelap: #14532d;      /* Hijau Tua */
+      --aksen: #d97706;      /* Emas hangat */
+      --latar: #f1f5f9;
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
@@ -18,36 +18,43 @@
       background: var(--latar); color: #1e293b;
       display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
     }
+    .container { width: 100%; max-width: 460px; margin-top: 6px; margin-bottom: 24px; }
     .card {
-      background: #ffffff; width: 100%; max-width: 440px;
-      border-radius: 18px; overflow: hidden;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
-      margin-top: 10px;
+      background: #ffffff; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      margin-bottom: 16px;
     }
     .header {
       background: linear-gradient(135deg, var(--utama), var(--gelap));
-      color: #ffffff; text-align: center;
-      padding: 24px 20px 20px;
+      color: #ffffff; text-align: center; padding: 24px 20px 20px;
     }
     .logo-desa {
-      width: 68px; height: 68px; object-fit: contain;
-      background: #ffffff; padding: 6px; border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-      margin-bottom: 10px;
+      width: 78px; height: 78px; object-fit: contain;
+      background: #ffffff; padding: 5px; border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); margin-bottom: 10px;
     }
     .badge-desa {
-      display: inline-block; background: rgba(255, 255, 255, 0.2);
-      color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      display: inline-block; background: rgba(255, 255, 255, 0.18);
+      color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;
       padding: 4px 12px; border-radius: 99px; margin-bottom: 6px;
     }
-    h1 { font-size: 21px; margin: 4px 0; color: #ffffff; }
+    h1 { font-size: 20px; margin: 4px 0; color: #ffffff; }
     .sub { font-size: 13px; color: rgba(255, 255, 255, 0.88); margin: 0; }
-    .body-card { padding: 22px 24px 24px; }
+    .body-card { padding: 20px 22px 22px; }
+
+    /* Kotak Pengumuman / Disclaimer */
+    .info-box {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid var(--utama);
+      border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: 12.5px; line-height: 1.5;
+    }
+    .info-box strong { color: var(--gelap); display: block; margin-bottom: 4px; font-size: 13px; }
+    .info-box ul { margin: 4px 0 0; padding-left: 18px; color: #334155; }
+    .info-box li { margin-bottom: 4px; }
+
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
     input[type="tel"] {
-      width: 100%; padding: 14px; font-size: 17px; letter-spacing: 1px;
-      border: 2px solid #cbd5e1; border-radius: 10px; outline: none;
-      transition: border-color 0.2s;
+      width: 100%; padding: 13px 14px; font-size: 17px; letter-spacing: 1px;
+      border: 2px solid #cbd5e1; border-radius: 10px; outline: none; transition: border-color 0.2s;
     }
     input[type="tel"]:focus { border-color: var(--utama); }
     .hint { font-size: 12px; color: #64748b; margin-top: 6px; margin-bottom: 14px; }
@@ -58,7 +65,9 @@
     }
     button:hover { background: var(--gelap); }
     button:disabled { background: #94a3b8; cursor: not-allowed; }
-    .result { margin-top: 20px; border-radius: 12px; padding: 16px; display: none; }
+
+    /* Hasil Pencarian */
+    .result { margin-top: 18px; border-radius: 12px; padding: 16px; display: none; }
     .res-ok { background: #f0fdf4; border: 1px solid #86efac; }
     .res-warn { background: #fefce8; border: 1px solid #fde047; }
     .res-err { background: #fef2f2; border: 1px solid #fca5a5; }
@@ -79,41 +88,104 @@
       margin-top: 14px; padding: 11px; border-radius: 8px;
       background: #16a34a; color: #fff; font-weight: 700; font-size: 13px;
     }
-    .footer { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 20px; line-height: 1.5; }
+
+    /* Kartu Komunitas & FAQ */
+    .section-title { font-size: 14px; font-weight: 700; color: #0f172a; margin: 0 0 10px; }
+    .fb-card {
+      background: #ffffff; border-radius: 16px; padding: 16px 20px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); margin-bottom: 16px;
+    }
+    .fb-desc { font-size: 12.5px; color: #475569; margin: 0 0 12px; line-height: 1.5; }
+    .fb-btn {
+      display: block; text-align: center; text-decoration: none;
+      padding: 11px; border-radius: 10px; background: #1877f2;
+      color: #ffffff; font-weight: 700; font-size: 13.5px;
+    }
+    .fb-btn:hover { background: #145dbf; }
+
+    details {
+      border-top: 1px solid #e2e8f0; padding: 10px 0; font-size: 13px;
+    }
+    details:first-of-type { border-top: none; padding-top: 2px; }
+    summary { font-weight: 600; color: #1e293b; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+    summary::after { content: '+'; color: var(--utama); font-weight: 700; font-size: 16px; }
+    details[open] summary::after { content: '−'; }
+    details p { margin: 8px 0 2px; color: #475569; line-height: 1.5; font-size: 12.5px; }
+
+    .footer { text-align: center; font-size: 11.5px; color: #64748b; line-height: 1.6; padding: 4px 10px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="header">
-      <!-- Logo otomatis disembunyikan jika file logo.png belum diunggah -->
-      <img src="logo.png" alt="Logo Desa Rowoindah" class="logo-desa" onerror="this.style.display='none'" />
-      <div><span class="badge-desa">PILKADES 2027</span></div>
-      <h1>Cek Data Pemilih</h1>
-      <p class="sub">Desa Rowoindah, Kec. Ajung, Kab. Jember</p>
+  <div class="container">
+    <!-- KARTU UTAMA -->
+    <div class="card">
+      <div class="header">
+        <img src="logo.png" alt="Logo Desa Rowoindah" class="logo-desa" onerror="this.style.display='none'" />
+        <div><span class="badge-desa">PORTAL CEK DATA KEPENDUDUKAN</span></div>
+        <h1>Desa Rowoindah</h1>
+        <p class="sub">Kec. Ajung, Kab. Jember, Jawa Timur</p>
+      </div>
+
+      <div class="body-card">
+        <div class="info-box">
+          <strong>Pemberitahuan Penting:</strong>
+          <ul>
+            <li>Layanan ini merupakan <b>inisiatif independen</b> oleh <b>F41Z</b> selaku anggota BPD Desa Rowoindah &amp; Admin Grup FB <i>Info Warga Rowoindah Jember</i>.</li>
+            <li>Hanya digunakan untuk <b>pengecekan mandiri data kependudukan sementara</b> (bukan penetapan DPT atau jadwal kegiatan resmi tertentu).</li>
+            <li>Privasi terjaga: pencarian wajib memakai 16 digit NIK sendiri dan sebagian angka disensor.</li>
+          </ul>
+        </div>
+
+        <label for="nik">Masukkan 16 Digit NIK Anda</label>
+        <input type="tel" id="nik" maxlength="16" placeholder="Contoh: 350917xxxxxxxxxx" inputmode="numeric" />
+        <div class="hint" id="counter">0 / 16 digit</div>
+
+        <button id="btnCek" onclick="cariData()">Cek Status Data Kependudukan</button>
+
+        <div id="hasil" class="result"></div>
+      </div>
     </div>
 
-    <div class="body-card">
-      <label for="nik">Masukkan 16 Digit NIK Anda</label>
-      <input type="tel" id="nik" maxlength="16" placeholder="Contoh: 350917xxxxxxxxxx" inputmode="numeric" />
-      <div class="hint" id="counter">0 / 16 digit</div>
+    <!-- KARTU KOMUNITAS FACEBOOK -->
+    <div class="fb-card">
+      <div class="section-title">Forum Info Warga Rowoindah</div>
+      <p class="fb-desc">
+        Ikuti perkembangan informasi desa, pengumuman warga, dan diskusi seputar Desa Rowoindah melalui grup Facebook komunitas kami.
+      </p>
+      <a class="fb-btn" target="_blank" rel="noopener" href="https://web.facebook.com/groups/593639800834193">
+        Buka Grup FB Info Warga Rowoindah Jember
+      </a>
+    </div>
 
-      <button id="btnCek" onclick="cariData()">Cek Status Pemilih</button>
+    <!-- KARTU FAQ INTERAKTIF -->
+    <div class="fb-card">
+      <div class="section-title">Pertanyaan yang Sering Diajukan (FAQ)</div>
+      <details>
+        <summary>Apakah data NIK saya aman saat dicek di sini?</summary>
+        <p>Aman. Database tidak dapat diunduh secara massal. Halaman ini hanya menampilkan Nama, Dusun, RT/RW, dan status pencatatan tanpa menampilkan tanggal lahir maupun NIK utuh.</p>
+      </details>
+      <details>
+        <summary>Kenapa NIK saya belum ditemukan?</summary>
+        <p>Bisa jadi data kependudukan Anda merupakan pembaruan terbaru (pindah masuk atau baru memiliki KTP/KK) yang belum masuk ke basis data sementara. Anda bisa melapor lewat tombol WhatsApp agar dicatat sebagai bahan masukan pembaruan.</p>
+      </details>
+      <details>
+        <summary>Bagaimana jika nama atau RT/RW saya keliru?</summary>
+        <p>Gunakan tombol "Laporkan Koreksi Data" yang muncul setelah pencarian, atau sampaikan langsung melalui pengurus RT/RW setempat dengan membawa fotokopi KK terbaru.</p>
+      </details>
+    </div>
 
-      <div id="hasil" class="result"></div>
-
-      <div class="footer">
-        Data pribadi dilindungi. Hanya menampilkan status pendaftaran &amp; wilayah.<br>
-        <strong>Dibuat oleh Faiz • Panitia Pilkades Desa Rowoindah 2027</strong>
-      </div>
+    <div class="footer">
+      Dikelola secara independen oleh <strong>F41Z</strong><br>
+      BPD Desa Rowoindah • Admin Info Warga Rowoindah Jember
     </div>
   </div>
 
   <script>
     // 1. TEMPEL KEMBALI URL APPS SCRIPT ANDA DI SINI (berakhiran /exec)
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxwAqo_mCQWi7DxMrC1MmlV9oXx9rqlvirG0Tj3gGYY1b1DZaV04rdSvDuE6mrX0ymm/exec';
+    const API_URL = 'TEMPEL_URL_APPS_SCRIPT_ANDA_DISINI';
 
-    // 2. NOMOR WA PANITIA (format 628...)
-    const NOMOR_WA_PANITIA = '6282230111144';
+    // 2. GANTI DENGAN NOMOR WA ADMIN / KONTAK KONFIRMASI (format 628...)
+    const NOMOR_WA_ADMIN = '6282230111144';
 
     const inputNik = document.getElementById('nik');
     const counter = document.getElementById('counter');
@@ -155,7 +227,7 @@
           '<div class="note">Gagal terhubung ke server data. Pastikan internet aktif lalu coba lagi.</div>';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Cek Status Pemilih';
+        btn.textContent = 'Cek Status Data Kependudukan';
       }
     }
 
@@ -170,30 +242,30 @@
       }
 
       if (!res.found) {
-        const pesanWa = encodeURIComponent('Halo Panitia Pilkades Rowoindah, saya sudah cek NIK (' + nikAsli + ') namun belum terdaftar di data pemilih. Mohon bantuan pendataan.');
+        const pesanWa = encodeURIComponent('Halo Admin Info Warga Rowoindah, saya sudah cek NIK (' + nikAsli + ') namun belum tercatat di data kependudukan sementara. Mohon bantuan info pembaruan data.');
         box.className = 'result res-err';
         box.innerHTML =
-          '<div class="status-pill pill-err">BELUM TERDAFTAR</div>' +
-          '<div class="note">NIK tidak ditemukan pada data pemilih saat ini. Pastikan angka NIK sudah benar, atau segera lapor ke Pantarlih/RT setempat untuk didaftarkan.</div>' +
-          '<a class="wa-btn" target="_blank" href="https://wa.me/' + NOMOR_WA_PANITIA + '?text=' + pesanWa + '">Lapor / Daftar via WhatsApp Panitia</a>';
+          '<div class="status-pill pill-err">BELUM TERCATAT</div>' +
+          '<div class="note">NIK tidak ditemukan pada data kependudukan sementara saat ini. Pastikan 16 digit NIK sudah benar, atau laporkan untuk catatan pembaruan data.</div>' +
+          '<a class="wa-btn" target="_blank" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">Konfirmasi via WhatsApp</a>';
         return;
       }
 
-      let boxClass = 'res-ok', pillClass = 'pill-ok', labelStatus = 'TERDAFTAR (' + res.status + ')', catatan = 'Data Anda sudah tercatat. Jika ada kesalahan nama atau RT/RW, silakan lapor ke panitia.';
+      let boxClass = 'res-ok', pillClass = 'pill-ok', labelStatus = 'TERCATAT (' + res.status + ')', catatan = 'Data Anda sudah tercatat di basis data sementara. Jika ada kesalahan nama atau RT/RW, silakan kirim masukan perbaikan.';
 
       if (res.status === 'GANDA' || res.status === 'CEK NIK') {
         boxClass = 'res-warn';
         pillClass = 'pill-warn';
-        labelStatus = 'PERLU VERIFIKASI (' + res.status + ')';
-        catatan = 'Data Anda sedang ditandai untuk pengecekan ulang oleh Pantarlih. Mohon siapkan KTP/KK saat petugas datang atau hubungi panitia.';
+        labelStatus = 'PERLU PENGECEKAN (' + res.status + ')';
+        catatan = 'Data Anda ditandai perlu pengecekan ulang. Mohon pastikan kesesuaian dengan KK/KTP terbaru.';
       } else if (res.status === 'MENINGGAL' || res.status === 'PINDAH') {
         boxClass = 'res-err';
         pillClass = 'pill-err';
-        labelStatus = 'TIDAK AKTIF (' + res.status + ')';
-        catatan = 'Status tercatat ' + res.status + '. Jika informasi ini keliru, segera hubungi panitia untuk perbaikan data.';
+        labelStatus = 'STATUS: ' + res.status;
+        catatan = 'Data tercatat dengan keterangan ' + res.status + '. Jika informasi ini keliru, silakan kirim konfirmasi koreksi.';
       }
 
-      const pesanWa = encodeURIComponent('Halo Panitia Pilkades Rowoindah, saya ' + res.nama + ' (Dusun ' + res.dusun + ' RT ' + res.rt + '/RW ' + res.rw + ') ingin melaporkan perbaikan data pemilih.');
+      const pesanWa = encodeURIComponent('Halo Admin Info Warga Rowoindah, saya ' + res.nama + ' (Dusun ' + res.dusun + ' RT ' + res.rt + '/RW ' + res.rw + ') ingin menyampaikan koreksi data kependudukan.');
 
       box.className = 'result ' + boxClass;
       box.innerHTML =
@@ -203,7 +275,7 @@
         '<div class="row"><span>Dusun</span><span>' + res.dusun + '</span></div>' +
         '<div class="row"><span>RT / RW</span><span>RT ' + res.rt + ' / RW ' + res.rw + '</span></div>' +
         '<div class="note">' + catatan + '</div>' +
-        '<a class="wa-btn" target="_blank" href="https://wa.me/' + NOMOR_WA_PANITIA + '?text=' + pesanWa + '">Usul Perbaikan Data via WhatsApp</a>';
+        '<a class="wa-btn" target="_blank" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">Laporkan Koreksi Data via WhatsApp</a>';
     }
   </script>
 </body>
