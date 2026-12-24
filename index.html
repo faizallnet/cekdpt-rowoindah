@@ -73,25 +73,25 @@
       margin-bottom: 16px;
     }
 
-.header {
-  position: relative;
-  background:
-    radial-gradient(circle at 50% 34%, rgba(254, 243, 199, 0.22) 0%, rgba(255, 255, 255, 0) 56%),
-    linear-gradient(155deg, var(--segar) 0%, var(--utama) 44%, var(--gelap) 100%);
-  color: #ffffff;
-  text-align: center;
-  padding: 22px 20px 42px;
-}
+    .header {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(254, 243, 199, 0.22) 0%, rgba(255, 255, 255, 0) 56%),
+        linear-gradient(155deg, var(--segar) 0%, var(--utama) 44%, var(--gelap) 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 22px 20px 42px;
+    }
 
-.logo-desa {
-  width: 230px;
-  max-width: 72%;
-  height: auto;
-  display: block;
-  margin: 0 auto 10px;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.30));
-}
+    .logo-desa {
+      width: 230px;
+      max-width: 72%;
+      height: auto;
+      display: block;
+      margin: 0 auto 10px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.30));
+    }
 
     .badge-top {
       display: inline-flex;
@@ -703,6 +703,191 @@
       border-radius: 99px;
     }
 
+
+    /* === CLOUDFLARE TURNSTILE (aktif otomatis saat TURNSTILE_SITE_KEY diisi) === */
+    .turnstile-wrap {
+      display: none;
+      margin: 0 0 12px;
+      text-align: center;
+    }
+
+    .turnstile-wrap.active {
+      display: block;
+    }
+
+    .turnstile-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teks-2);
+      text-align: left;
+      margin-bottom: 6px;
+    }
+
+    .turnstile-box {
+      display: flex;
+      justify-content: center;
+      min-height: 65px;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid var(--garis);
+      border-radius: 10px;
+      padding: 6px;
+      overflow-x: auto;
+    }
+
+    .turnstile-status {
+      font-size: 11px;
+      color: var(--teks-muted);
+      margin-top: 4px;
+      text-align: left;
+    }
+
+    .turnstile-status.ok {
+      color: var(--utama);
+      font-weight: 600;
+    }
+
+    .turnstile-status.warn {
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    /* === KARTU PINTASAN LAYANAN PUBLIK === */
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--garis);
+      border-radius: 13px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .shortcut-item:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    .shortcut-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .shortcut-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .shortcut-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--teks);
+      line-height: 1.25;
+    }
+
+    .shortcut-desc {
+      font-size: 11.5px;
+      color: var(--teks-muted);
+      line-height: 1.38;
+      margin-top: 2px;
+    }
+
+    .shortcut-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      padding: 6px 10px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .shortcut-tip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: #f0fdf4;
+      border: 1px dashed #86efac;
+      border-radius: 10px;
+      font-size: 11.5px;
+      color: var(--teks-2);
+      line-height: 1.4;
+    }
+
+    .btn-copy-mini {
+      background: #ffffff;
+      border: 1px solid #86efac;
+      color: var(--gelap);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .btn-copy-mini:hover {
+      background: #dcfce7;
+    }
+
+    .shortcut-note {
+      font-size: 11px;
+      color: var(--teks-muted);
+      margin: 8px 0 0;
+      line-height: 1.42;
+    }
+
+    /* === TOAST NOTIFIKASI === */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 20px);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+      z-index: 999;
+      line-height: 1.4;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
     @media (max-width: 360px) {
       .body-card { padding: 16px 16px 20px; }
       .stat-num { font-size: 16px; }
@@ -717,18 +902,18 @@
     <div class="hero-card">
       <div class="header">
         <picture>
-  <source srcset="logo.webp" type="image/webp">
-  <img
-    src="logo.png"
-    alt="Logo Desa Rowoindah"
-    class="logo-desa"
-    width="520"
-    height="483"
-    fetchpriority="high"
-    decoding="async"
-    onerror="this.style.display='none'"
-  />
-</picture>
+          <source srcset="logo.webp" type="image/webp">
+          <img
+            src="logo.png"
+            alt="Logo Desa Rowoindah"
+            class="logo-desa"
+            width="520"
+            height="484"
+            fetchpriority="high"
+            decoding="async"
+            onerror="this.style.display='none'"
+          />
+        </picture>
         <div>
           <span class="badge-top"><span class="badge-dot"></span>INISIATIF WARGA &amp; KOMUNITAS</span>
         </div>
@@ -776,6 +961,13 @@
             <div class="progress-fill" id="progressFill"></div>
           </div>
 
+          <!-- Slot Cloudflare Turnstile (otomatis tampil jika TURNSTILE_SITE_KEY diisi) -->
+          <div class="turnstile-wrap" id="turnstileWrap">
+            <div class="turnstile-label">Verifikasi Keamanan</div>
+            <div class="turnstile-box" id="turnstileWidget"></div>
+            <div class="turnstile-status" id="turnstileStatus">Memuat verifikasi keamanan...</div>
+          </div>
+
           <button type="button" class="btn-primary" id="btnCek" onclick="cariData()">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"></circle>
@@ -794,6 +986,53 @@
 
         <div id="hasil" class="result" role="status" aria-live="polite"></div>
       </div>
+    </div>
+
+    <!-- PINTASAN LAYANAN PUBLIK -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="icon-box blue">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </div>
+        <div>
+          <h2 class="section-title">Pintasan Layanan Publik</h2>
+          <p class="section-sub">Akses cepat ke halaman pengecekan resmi instansi terkait</p>
+        </div>
+      </div>
+
+      <a
+        class="shortcut-item"
+        href="https://bsu.kemnaker.go.id/#pengecekanMandiri"
+        target="_blank"
+        rel="noopener noreferrer"
+        onclick="salinNikSebelumBuka('BSU Kemnaker')"
+      >
+        <div class="shortcut-left">
+          <div class="shortcut-badge" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="shortcut-title">Cek BSU Kemnaker</div>
+            <div class="shortcut-desc">Pengecekan mandiri penerima Bantuan Subsidi Upah di bsu.kemnaker.go.id</div>
+          </div>
+        </div>
+        <span class="shortcut-arrow">Buka &#8599;</span>
+      </a>
+
+      <div class="shortcut-tip">
+        <span>Jika NIK 16 digit sudah diketik di atas, otomatis tersalin saat tautan dibuka — tinggal <strong>tempel (paste)</strong> di situs tujuan.</span>
+        <button type="button" class="btn-copy-mini" onclick="salinNikManual()">Salin NIK</button>
+      </div>
+      <p class="shortcut-note">
+        Tautan di atas mengarah langsung ke situs resmi yang dikelola instansi terkait (terbuka di tab baru). Portal ini hanya menyediakan pintasan agar warga lebih mudah mengaksesnya.
+      </p>
     </div>
 
     <!-- GAMBARAN ARSIP DASAR -->
@@ -966,12 +1205,25 @@
 
   </div>
 
-  <script>
-    // 1. TEMPEL KEMBALI URL APPS SCRIPT ANDA DI SINI (berakhiran /exec)
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxwAqo_mCQWi7DxMrC1MmlV9oXx9rqlvirG0Tj3gGYY1b1DZaV04rdSvDuE6mrX0ymm/exec';
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    // 2. Nomor WhatsApp Admin (format internasional tanpa + atau spasi)
+  <script>
+    // =========================================================================
+    // KONFIGURASI UTAMA (cukup edit 3 baris di bawah ini bila perlu)
+    // =========================================================================
+
+    // 1. TEMPEL URL APPS SCRIPT ANDA DI SINI (berakhiran /exec)
+    const API_URL = 'TEMPEL_URL_APPS_SCRIPT_ANDA_DISINI';
+
+    // 2. Nomor WhatsApp Admin (format internasional tanpa tanda + atau spasi)
     const NOMOR_WA_ADMIN = '6281249111226';
+
+    // 3. Cloudflare Turnstile Site Key (OPSIONAL)
+    //    Biarkan kosong '' bila belum daftar Cloudflare — pencarian tetap normal.
+    //    Setelah daftar gratis di dash.cloudflare.com -> Turnstile, tempel Site Key di sini.
+    const TURNSTILE_SITE_KEY = '';
+
+    // =========================================================================
 
     const inputNik = document.getElementById('nik');
     const counter = document.getElementById('counter');
@@ -979,6 +1231,13 @@
     const btnClear = document.getElementById('btnClear');
     const btnCek = document.getElementById('btnCek');
     const boxHasil = document.getElementById('hasil');
+    const toastEl = document.getElementById('toast');
+
+    const turnstileWrap = document.getElementById('turnstileWrap');
+    const turnstileStatus = document.getElementById('turnstileStatus');
+    let turnstileToken = '';
+    let turnstileWidgetId = null;
+    let toastTimer = null;
 
     const ikonWa = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.43-9.88 9.89-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>';
 
@@ -986,6 +1245,108 @@
       return String(teks || '').replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
+    }
+
+    function showToast(pesan) {
+      toastEl.textContent = pesan;
+      toastEl.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastEl.classList.remove('show');
+      }, 3200);
+    }
+
+    function salinTeksAman(teks) {
+      // Coba API Clipboard modern, sekaligus fallback untuk browser HP lama
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(teks).catch(function () {});
+        return true;
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = teks;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function salinNikSebelumBuka(namaLayanan) {
+      const nik = inputNik.value.replace(/\D/g, '').trim();
+      if (nik.length === 16) {
+        salinTeksAman(nik);
+        showToast('NIK 16 digit disalin! Tinggal tempel di halaman ' + namaLayanan + '.');
+      } else {
+        showToast('Membuka ' + namaLayanan + ' di tab baru...');
+      }
+      // Biarkan tautan <a> terbuka normal tanpa diblokir popup blocker HP
+    }
+
+    function salinNikManual() {
+      const nik = inputNik.value.replace(/\D/g, '').trim();
+      if (nik.length !== 16) {
+        showToast('Ketik 16 digit NIK dulu di kotak pencarian atas.');
+        inputNik.focus();
+        return;
+      }
+      salinTeksAman(nik);
+      showToast('NIK (' + nik.substring(0, 6) + '******' + nik.substring(12, 16) + ') berhasil disalin!');
+    }
+
+    // === INISIALISASI CLOUDFLARE TURNSTILE (HANYA BILA SITE KEY DIISI) ===
+    function initTurnstile() {
+      const key = String(TURNSTILE_SITE_KEY || '').trim();
+      if (!key) return;
+
+      turnstileWrap.classList.add('active');
+      window.onTurnstilePortalLoad = function () {
+        if (!window.turnstile) return;
+        turnstileWidgetId = window.turnstile.render('#turnstileWidget', {
+          sitekey: key,
+          theme: 'light',
+          callback: function (token) {
+            turnstileToken = token;
+            turnstileStatus.textContent = 'Verifikasi keamanan berhasil.';
+            turnstileStatus.className = 'turnstile-status ok';
+          },
+          'expired-callback': function () {
+            turnstileToken = '';
+            turnstileStatus.textContent = 'Verifikasi kedaluwarsa, silakan centang ulang.';
+            turnstileStatus.className = 'turnstile-status warn';
+          },
+          'error-callback': function () {
+            turnstileToken = '';
+            turnstileStatus.textContent = 'Verifikasi gagal dimuat. Periksa koneksi lalu coba lagi.';
+            turnstileStatus.className = 'turnstile-status warn';
+          }
+        });
+      };
+
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstilePortalLoad&render=explicit';
+      s.async = true;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+
+    initTurnstile();
+
+    function resetTurnstileJikaAktif() {
+      if (turnstileWidgetId !== null && window.turnstile) {
+        turnstileToken = '';
+        turnstileStatus.textContent = 'Selesaikan verifikasi untuk pencarian berikutnya.';
+        turnstileStatus.className = 'turnstile-status';
+        try {
+          window.turnstile.reset(turnstileWidgetId);
+        } catch (e) {}
+      }
     }
 
     function updateIndikatorNik() {
@@ -1047,11 +1408,25 @@
         return;
       }
 
+      const turnstileAktif = String(TURNSTILE_SITE_KEY || '').trim() !== '';
+      if (turnstileAktif && !turnstileToken) {
+        boxHasil.style.display = 'block';
+        boxHasil.className = 'result res-warn';
+        boxHasil.innerHTML =
+          '<div class="status-pill pill-warn">VERIFIKASI KEAMANAN</div>' +
+          '<div class="note">Silakan tunggu atau selesaikan kotak verifikasi Cloudflare di atas terlebih dahulu sebelum mengecek data.</div>';
+        return;
+      }
+
       setLoading(true);
       boxHasil.style.display = 'none';
 
       try {
-        const response = await fetch(API_URL + '?nik=' + encodeURIComponent(nik));
+        let url = API_URL + '?nik=' + encodeURIComponent(nik);
+        if (turnstileAktif && turnstileToken) {
+          url += '&turnstileToken=' + encodeURIComponent(turnstileToken);
+        }
+        const response = await fetch(url);
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const res = await response.json();
         tampilkanHasil(res, nik);
@@ -1063,6 +1438,7 @@
           '<div class="note">Belum berhasil terhubung ke server data saat ini. Silakan periksa koneksi internet dan coba beberapa saat lagi.</div>';
       } finally {
         setLoading(false);
+        if (turnstileAktif) resetTurnstileJikaAktif();
       }
     }
 
