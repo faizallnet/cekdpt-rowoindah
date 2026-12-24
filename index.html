@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cek DPT Pilkades 2027 - Desa Rowo Indah</title>
+  <title>Cek DPT Pilkades 2027 - Desa Rowoindah</title>
   <style>
     /* === GANTI TEMA WARNA CUKUP DI 2 BARIS INI === */
     :root {
@@ -86,10 +86,10 @@
   <div class="card">
     <div class="header">
       <!-- Logo otomatis disembunyikan jika file logo.png belum diunggah -->
-      <img src="logo.png" alt="Logo Desa Rowo Indah" class="logo-desa" onerror="this.style.display='none'" />
+      <img src="logo.png" alt="Logo Desa Rowoindah" class="logo-desa" onerror="this.style.display='none'" />
       <div><span class="badge-desa">PILKADES 2027</span></div>
       <h1>Cek Data Pemilih</h1>
-      <p class="sub">Desa Rowo Indah, Kec. Ajung, Kab. Jember</p>
+      <p class="sub">Desa Rowoindah, Kec. Ajung, Kab. Jember</p>
     </div>
 
     <div class="body-card">
@@ -103,7 +103,7 @@
 
       <div class="footer">
         Data pribadi dilindungi. Hanya menampilkan status pendaftaran &amp; wilayah.<br>
-        <strong>Dibuat oleh Faiz • Panitia Pilkades Desa Rowo Indah 2027</strong>
+        <strong>Dibuat oleh Faiz • Panitia Pilkades Desa Rowoindah 2027</strong>
       </div>
     </div>
   </div>
@@ -170,7 +170,7 @@
       }
 
       if (!res.found) {
-        const pesanWa = encodeURIComponent('Halo Panitia Pilkades Rowo Indah, saya sudah cek NIK (' + nikAsli + ') namun belum terdaftar di data pemilih. Mohon bantuan pendataan.');
+        const pesanWa = encodeURIComponent('Halo Panitia Pilkades Rowoindah, saya sudah cek NIK (' + nikAsli + ') namun belum terdaftar di data pemilih. Mohon bantuan pendataan.');
         box.className = 'result res-err';
         box.innerHTML =
           '<div class="status-pill pill-err">BELUM TERDAFTAR</div>' +
@@ -193,7 +193,7 @@
         catatan = 'Status tercatat ' + res.status + '. Jika informasi ini keliru, segera hubungi panitia untuk perbaikan data.';
       }
 
-      const pesanWa = encodeURIComponent('Halo Panitia Pilkades Rowo Indah, saya ' + res.nama + ' (Dusun ' + res.dusun + ' RT ' + res.rt + '/RW ' + res.rw + ') ingin melaporkan perbaikan data pemilih.');
+      const pesanWa = encodeURIComponent('Halo Panitia Pilkades Rowoindah, saya ' + res.nama + ' (Dusun ' + res.dusun + ' RT ' + res.rt + '/RW ' + res.rw + ') ingin melaporkan perbaikan data pemilih.');
 
       box.className = 'result ' + boxClass;
       box.innerHTML =
