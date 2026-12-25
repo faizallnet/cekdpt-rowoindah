@@ -2577,7 +2577,7 @@
 
     @media (min-width: 900px) {
       #searchResultView.active {
-        top: -38px;
+        top: -88px;
         left: -10px;
         right: -10px;
       }
@@ -3934,16 +3934,34 @@
     const searchFormView = document.getElementById('searchFormView');
     const searchResultView = document.getElementById('searchResultView');
 
+    function posisikanHasilMengambang() {
+      if (!searchResultView || !searchCard || !heroSection) return;
+      if (!searchResultView.classList.contains('active')) {
+        searchResultView.style.top = '';
+        return;
+      }
+      if (window.innerWidth >= 900) {
+        const heroTop = heroSection.getBoundingClientRect().top;
+        const cardTop = searchCard.getBoundingClientRect().top;
+        const offsetTop = Math.round(heroTop - cardTop + 16);
+        searchResultView.style.top = Math.min(0, offsetTop) + 'px';
+      } else {
+        searchResultView.style.top = '';
+      }
+    }
+
     function bukaModalHasil() {
       if (!searchFormView || !searchResultView) return;
       if (heroSection) heroSection.classList.add('has-floating-result');
       if (searchCard) searchCard.classList.add('is-result');
       searchResultView.classList.add('active');
+      posisikanHasilMengambang();
     }
 
     function tutupModalHasil(fokusInput) {
       if (!searchFormView || !searchResultView) return;
       searchResultView.classList.remove('active');
+      searchResultView.style.top = '';
       if (searchCard) searchCard.classList.remove('is-result');
       if (heroSection) heroSection.classList.remove('has-floating-result');
       if (fokusInput) {
@@ -3952,6 +3970,8 @@
         setTimeout(function () { inputNik.focus(); }, 100);
       }
     }
+
+    window.addEventListener('resize', posisikanHasilMengambang, { passive: true });
 
     document.addEventListener('click', function (e) {
       if (!searchResultView || !searchResultView.classList.contains('active')) return;
