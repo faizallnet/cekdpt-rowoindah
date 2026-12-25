@@ -344,38 +344,6 @@
         linear-gradient(140deg, #0d361e 0%, #092415 52%, #05140c 100%);
     }
 
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-      background-size: 24px 24px;
-      -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%);
-      mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%);
-      opacity: 0.7;
-      z-index: 0;
-    }
-
-    .hero-watermark {
-      position: absolute;
-      left: 44%;
-      top: 54%;
-      transform: translate(-50%, -50%);
-      width: 500px;
-      max-width: 85vw;
-      height: auto;
-      opacity: 0.065;
-      pointer-events: none;
-      user-select: none;
-      filter: saturate(0.7) contrast(1.05);
-      z-index: 0;
-    }
-
-    html[data-theme="dark"] .hero-watermark {
-      opacity: 0.055;
-    }
-
     .hero-grid {
       position: relative;
       z-index: 1;
@@ -1859,7 +1827,7 @@
     <div class="wrap nav-inner">
       <a href="#sec-nik" class="brand">
         <span class="brand-mark" id="navBrandMark">
-          <img src="logo.png" alt="Logo Desa Rowoindah" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+          <img src="logo.png" alt="Logo Desa Rowoindah" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://rowoindah.my.id/logo.png';}else{this.style.display='none';this.nextElementSibling.style.display='inline-flex';}">
           <svg style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"></path>
             <path d="M9 12l2 2 4-4"></path>
@@ -1927,14 +1895,6 @@
   <main>
     <!-- HERO SECTION FULL-WIDTH -->
     <section class="hero" id="sec-nik">
-      <img
-        src="logo.png"
-        alt=""
-        aria-hidden="true"
-        class="hero-watermark"
-        decoding="async"
-        onerror="this.style.display='none'"
-      />
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <div class="hero-emblem-row">
@@ -1949,7 +1909,7 @@
                   height="118"
                   fetchpriority="high"
                   decoding="async"
-                  onerror="this.closest('.logo-desa-wrap').style.display='none'"
+                  onerror="if(!this.dataset.fb){this.dataset.fb='1';var p=this.parentElement;if(p&&p.tagName==='PICTURE'){p.querySelectorAll('source').forEach(function(x){x.remove();});}this.src='https://rowoindah.my.id/logo.png';}else{this.closest('.logo-desa-wrap').style.display='none';}"
                 />
               </picture>
             </div>
