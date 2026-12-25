@@ -1870,15 +1870,44 @@
       -webkit-backdrop-filter: blur(16px);
     }
 
-    /* Spotless Hero Surface (Bebas 8-bit Color Banding) */
+    /* Hero dengan Cahaya Sudut Kiri Atas Eased Multi-Stop (Halus & Anti-Banding) */
     .hero {
-      background: #0d3b22;
+      background:
+        radial-gradient(
+          ellipse 62% 72% at 0% 0%,
+          rgba(52, 211, 153, 0.24) 0%,
+          rgba(34, 197, 94, 0.16) 22%,
+          rgba(22, 163, 74, 0.08) 46%,
+          rgba(21, 128, 61, 0.025) 70%,
+          transparent 100%
+        ),
+        #0d3b22;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     html[data-theme="dark"] .hero {
-      background: #071c11;
+      background:
+        radial-gradient(
+          ellipse 62% 72% at 0% 0%,
+          rgba(52, 211, 153, 0.19) 0%,
+          rgba(34, 197, 94, 0.12) 22%,
+          rgba(22, 163, 74, 0.055) 46%,
+          rgba(21, 128, 61, 0.015) 70%,
+          transparent 100%
+        ),
+        #071c11;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* Micro-dither tipis anti-banding untuk layar 8-bit */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
     }
 
     .hero h1 {
