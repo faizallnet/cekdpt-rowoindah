@@ -331,7 +331,7 @@
     /* === FULL-WIDTH HERO SECTION === */
     .hero {
       position: relative;
-      overflow: hidden;
+      overflow: visible;
       background:
         radial-gradient(circle at 12% 18%, rgba(253, 230, 138, 0.18), transparent 42%),
         radial-gradient(circle at 86% 80%, rgba(34, 197, 94, 0.22), transparent 44%),
@@ -2528,83 +2528,89 @@
       .pulse-dot, .skel { animation: none; }
     }
 
-    /* === IN-CARD VIEW SWITCH (BINGKAI RINGKAS & PAS DI DALAM HERO) === */
-    .card-view {
+    /* === FLOATING ON-TOP RESULT CARD (MENGAMBANG TANPA BLUR & TANPA MELAR HERO) === */
+    .hero.has-floating-result .hero-grid {
+      z-index: 40;
+    }
+
+    #searchFormView {
+      display: block;
+    }
+
+    .search-card.is-result,
+    html[data-theme="dark"] .search-card.is-result {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    .search-card.is-result #searchFormView {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #searchResultView {
       display: none;
     }
 
-    .card-view.active {
+    #searchResultView.active {
       display: block;
-      animation: viewSwitchIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      position: absolute;
+      top: -16px;
+      left: 0;
+      right: 0;
+      transform-origin: center center;
+      z-index: 50;
+      animation: viewCurtainOpen 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @keyframes viewSwitchIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes viewCurtainOpen {
+      from {
+        opacity: 0;
+        transform: scaleY(0.84);
+      }
+      to {
+        opacity: 1;
+        transform: scaleY(1);
+      }
     }
 
-    /* Desktop (>= 900px): In-Card Switch memanfaatkan ruang kosong hero tanpa mengubah tinggi hero */
     @media (min-width: 900px) {
-      .search-card.is-result {
-        padding: 12px 13px 13px;
-        margin-top: -34px;
-        margin-bottom: -34px;
-      }
-    }
-
-    /* Mobile (< 900px): Otomatis berubah jadi Modal Popup Kaca di tengah layar (tanpa duplikasi HTML) */
-    @media (max-width: 899px) {
-      #searchFormView.keep-on-mobile {
-        display: block;
-      }
       #searchResultView.active {
-        position: fixed;
-        inset: 0;
-        z-index: 1050;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        background: rgba(4, 18, 11, 0.58);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        animation: modalFadeIn 0.2s ease;
-      }
-      .result-sheet {
-        width: min(440px, 100%);
-        max-height: calc(100vh - 36px);
-        overflow-y: auto;
-        color: var(--teks);
-        background: rgba(255, 255, 255, 0.96);
-        border: 1px solid rgba(255, 255, 255, 0.85);
-        border-radius: 20px;
-        padding: 14px;
-        box-shadow: 0 24px 56px -14px rgba(4, 22, 12, 0.48);
-        animation: viewSwitchIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      html[data-theme="dark"] .result-sheet {
-        background: rgba(13, 27, 20, 0.96);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        top: -38px;
+        left: -10px;
+        right: -10px;
       }
     }
 
-    @keyframes modalFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    .result-sheet {
+      width: 100%;
+      color: var(--teks);
+      background: #ffffff;
+      border: 1px solid rgba(22, 163, 74, 0.26);
+      border-radius: var(--radius-lg);
+      padding: 20px 20px 18px;
+      box-shadow: 0 22px 46px -12px rgba(4, 22, 12, 0.34), 0 6px 16px -6px rgba(4, 22, 12, 0.14);
+    }
+
+    html[data-theme="dark"] .result-sheet {
+      background: #0e1e16;
+      border: 1px solid rgba(74, 222, 128, 0.22);
+      box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.62), 0 6px 18px -6px rgba(0, 0, 0, 0.42);
     }
 
     .result-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      padding-bottom: 8px;
+      gap: 10px;
+      margin-bottom: 13px;
+      padding-bottom: 11px;
       border-bottom: 1px solid var(--garis-halus);
     }
 
     .result-topbar-title {
-      font-size: 13.5px;
+      font-size: 15.5px;
       font-weight: 800;
       color: var(--teks);
       margin: 0;
@@ -2614,13 +2620,13 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 10px;
+      padding: 6.5px 12px;
       border-radius: 99px;
       border: 1px solid var(--garis);
       background: var(--panel);
       color: var(--teks-2);
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 12.8px;
       font-weight: 700;
       cursor: pointer;
       transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
@@ -2636,41 +2642,41 @@
       margin-top: 0;
       display: block;
       animation: none;
-      padding: 10px 11px;
-      border-radius: 12px;
+      padding: 16px;
+      border-radius: 14px;
     }
 
     #searchResultView .status-pill {
-      margin-bottom: 8px;
-      padding: 4px 10px;
-      font-size: 10.5px;
+      margin-bottom: 12px;
+      padding: 5.5px 12px;
+      font-size: 12px;
     }
 
     #searchResultView .result-grid {
-      padding: 2px 10px;
+      padding: 5px 14px;
     }
 
     #searchResultView .row {
-      padding: 5.5px 0;
-      font-size: 12.6px;
+      padding: 8.5px 0;
+      font-size: 14.3px;
     }
 
     #searchResultView .note {
-      font-size: 11.8px;
-      line-height: 1.42;
-      margin-top: 8px;
+      font-size: 13.3px;
+      line-height: 1.55;
+      margin-top: 12px;
     }
 
     .result-actions {
       display: grid;
-      gap: 7px;
-      margin-top: 10px;
+      gap: 9px;
+      margin-top: 13px;
     }
 
     .result-actions .wa-btn {
       margin-top: 0;
-      padding: 10px 12px;
-      font-size: 12.6px;
+      padding: 12px 15px;
+      font-size: 14px;
     }
   </style>
 </head>
@@ -3923,56 +3929,23 @@
       }, 1000);
     }
 
+    const heroSection = document.getElementById('sec-nik');
     const searchCard = document.querySelector('.search-card');
     const searchFormView = document.getElementById('searchFormView');
     const searchResultView = document.getElementById('searchResultView');
 
-    const mobileModalMq = window.matchMedia ? window.matchMedia('(max-width: 899px)') : null;
-
-    function isMobileViewport() {
-      return mobileModalMq ? mobileModalMq.matches : window.innerWidth <= 899;
-    }
-
-    function syncResultViewHost() {
-      if (!searchResultView || !searchCard) return;
-      const isOpen = searchResultView.classList.contains('active');
-      if (isOpen && isMobileViewport()) {
-        if (searchResultView.parentElement !== document.body) {
-          document.body.appendChild(searchResultView);
-        }
-        document.body.style.overflow = 'hidden';
-      } else {
-        if (searchResultView.parentElement !== searchCard) {
-          searchCard.appendChild(searchResultView);
-        }
-        document.body.style.overflow = '';
-      }
-    }
-
-    if (mobileModalMq) {
-      if (typeof mobileModalMq.addEventListener === 'function') {
-        mobileModalMq.addEventListener('change', syncResultViewHost);
-      } else if (typeof mobileModalMq.addListener === 'function') {
-        mobileModalMq.addListener(syncResultViewHost);
-      }
-    }
-
     function bukaModalHasil() {
       if (!searchFormView || !searchResultView) return;
+      if (heroSection) heroSection.classList.add('has-floating-result');
       if (searchCard) searchCard.classList.add('is-result');
-      searchFormView.classList.remove('active');
-      searchFormView.classList.add('keep-on-mobile');
       searchResultView.classList.add('active');
-      syncResultViewHost();
     }
 
     function tutupModalHasil(fokusInput) {
       if (!searchFormView || !searchResultView) return;
       searchResultView.classList.remove('active');
-      searchFormView.classList.remove('keep-on-mobile');
-      searchFormView.classList.add('active');
       if (searchCard) searchCard.classList.remove('is-result');
-      syncResultViewHost();
+      if (heroSection) heroSection.classList.remove('has-floating-result');
       if (fokusInput) {
         inputNik.value = '';
         updateIndikatorNik();
@@ -3980,13 +3953,12 @@
       }
     }
 
-    if (searchResultView) {
-      searchResultView.addEventListener('click', function (e) {
-        if (e.target === searchResultView && isMobileViewport()) {
-          tutupModalHasil(false);
-        }
-      });
-    }
+    document.addEventListener('click', function (e) {
+      if (!searchResultView || !searchResultView.classList.contains('active')) return;
+      if (searchCard && searchCard.contains(e.target)) return;
+      if (toastEl && toastEl.contains(e.target)) return;
+      tutupModalHasil(false);
+    });
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && searchResultView && searchResultView.classList.contains('active')) {
