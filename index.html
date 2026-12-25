@@ -2672,7 +2672,8 @@ function tampilkanHasil(res, nikAsli) {
       let sedangKirim = false;
       const daftarSapaan = ['boss', 'bro', 'bang', 'boy', 'bwang'];
       const sapaanSesi = daftarSapaan[Math.floor(Math.random() * daftarSapaan.length)];
-
+      teaserText.textContent = 'Bingung soal arsip 2019 atau arti status? Sini tanya Jarwo ' + sapaanSesi + '!';
+      
       function formatPesanChat(teks) {
         return String(teks || '')
           .replace(/&/g, '&amp;')
@@ -2695,36 +2696,36 @@ function tampilkanHasil(res, nikAsli) {
         return div;
       }
       
-function fallbackLokal(teksAsli) {
+      function fallbackLokal(teksAsli) {
         const q = String(teksAsli || '').trim().toLowerCase();
         if (q.includes('tgl') || q.includes('tanggal lahir') || q.includes('ulang tahun')) {
-          return 'Sori bro, demi privasi warga, portal ini memang gak nyimpen atau nampilin tanggal lahir.';
+          return 'Sori ' + sapaanSesi + ', demi privasi warga, portal ini memang gak nyimpen atau nampilin tanggal lahir.';
         }
         if (q.includes('status') || q.includes('hijau') || q.includes('merah') || q.includes('valid')) {
-          return 'Simpelnya gini bang: Hijau = aman tercatat di arsip 2019 tanpa catatan. Merah = ada catatan (Cek NIK, Ganda, Pindah, atau Meninggal) yang perlu dikonfirmasi ke WA Admin F41Z di 0812-4911-1226.';
+          return 'Simpelnya gini ' + sapaanSesi + ': Hijau = aman tercatat di arsip 2019 tanpa catatan. Merah = ada catatan (Cek NIK, Ganda, Pindah, atau Meninggal) yang perlu dikonfirmasi ke WA Admin F41Z di 0812-4911-1226.';
         }
         if (q.includes('2019') || q.includes('sumber') || q.includes('resmi') || q.includes('pantarlih')) {
-          return 'Ini portal mandiri bikinan Admin F41Z berbasis arsip DPT Pilkades 2019 bro, bukan sensus Pantarlih dan bukan web resmi Pemdes/Dukcapil.';
+          return 'Ini portal mandiri bikinan Admin F41Z berbasis arsip DPT Pilkades 2019 ' + sapaanSesi + ', bukan sensus Pantarlih dan bukan web resmi Pemdes/Dukcapil.';
         }
         if (q.includes('tidak ditemukan') || q.includes('belum ditemukan') || q.includes('tak muncul')) {
-          return 'Wajar boy kalau NIK belum muncul—bisa jadi baru cukup umur habis 2019, baru pindah masuk, atau ada selisih ketik di arsip lama. Langsung aja infoin ke WA Admin F41Z di 0812-4911-1226.';
+          return 'Wajar ' + sapaanSesi + ' kalau NIK belum muncul—bisa jadi baru cukup umur habis 2019, baru pindah masuk, atau ada selisih ketik di arsip lama. Langsung aja infoin ke WA Admin F41Z di 0812-4911-1226.';
         }
         if (q.includes('wa') || q.includes('admin') || q.includes('koreksi') || q.includes('lapor')) {
-          return 'Mau koreksi atau tambah data di database portal ini? Langsung chat WA Admin F41Z di 0812-4911-1226 ya bang.';
+          return 'Mau koreksi atau tambah data di database portal ini? Langsung chat WA Admin F41Z di 0812-4911-1226 ya ' + sapaanSesi + '.';
         }
-        return 'Waduh bro, jalur JARWO lagi agak padat nih. Buat bantuan cepat atau koreksi data, langsung gas ke WA Admin F41Z di 0812-4911-1226 aja ya.';
+        return 'Waduh ' + sapaanSesi + ', jalur JARWO lagi agak padat nih. Buat bantuan cepat atau koreksi data, langsung gas ke WA Admin F41Z di 0812-4911-1226 aja ya.';
       }
 
       async function kirimKeAi(teksUser) {
         if (sedangKirim) return;
 
-// Guard privasi di sisi browser
+        // Guard privasi di sisi browser
         if (teksUser.replace(/\D/g, '').length >= 16) {
-          addMsg('Eits bro, demi privasi jangan kirim 16 digit NIK di chat ini ya! Langsung aja ketik di kotak "Cek Status" di halaman utama.', 'bot');
+          addMsg('Eits ' + sapaanSesi + ', demi privasi jangan kirim 16 digit NIK di chat ini ya! Langsung aja ketik di kotak "Cek Status" di halaman utama.', 'bot');
           return;
         }
         if (/tanggal\s*lahir|tgl\s*lahir/i.test(teksUser)) {
-          addMsg('Sori bang, demi privasi warga, Jarwo dan portal ini gak nyimpen atau nampilin tanggal lahir.', 'bot');
+          addMsg('Sori ' + sapaanSesi + ', demi privasi warga, Jarwo dan portal ini gak nyimpen atau nampilin tanggal lahir.', 'bot');
           return;
         }
 
