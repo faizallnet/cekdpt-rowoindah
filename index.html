@@ -2610,23 +2610,23 @@ function tampilkanHasil(res, nikAsli) {
     }
   </script>
 
-  <!-- === WIDGET BUBBLE CHAT AI === -->
+<!-- === WIDGET BUBBLE CHAT AI === -->
   <div class="chat-fab-wrap">
     <div class="chat-teaser" id="chatTeaser">
-      <span id="chatTeaserText" style="cursor:pointer;">Ada yang mau ditanyakan soal arsip 2019 atau arti status?</span>
+      <span id="chatTeaserText" style="cursor:pointer;">Bingung soal arsip 2019 atau arti status? Sini tanya Jarwo bro!</span>
       <button type="button" class="chat-teaser-close" id="chatTeaserClose" aria-label="Tutup sapaan">&times;</button>
     </div>
-    <button type="button" class="chat-fab" id="chatFab" aria-label="Buka Asisten AI Rowoindah">
+    <button type="button" class="chat-fab" id="chatFab" aria-label="Buka Asisten Jarwo">
       <span class="chat-fab-dot" aria-hidden="true"></span>
-      <span>Tanya Asisten AI</span>
+      <span>Tanya JARWO</span>
     </button>
   </div>
 
-  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Asisten AI Info Warga Rowoindah">
+  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Asisten Jarwo Info Warga Rowoindah">
     <div class="chat-head">
       <div>
-        <div class="chat-head-title">Asisten AI Rowoindah</div>
-        <div class="chat-head-sub">Panduan cepat arsip 2019 &bull; Tanpa akses NIK/Tgl Lahir</div>
+        <div class="chat-head-title">Asisten Jarwo</div>
+        <div class="chat-head-sub">Bot santai Rowoindah &bull; Tanpa akses Kopi dan Rokok</div>
       </div>
       <button type="button" class="chat-close" id="chatClose" aria-label="Tutup chat">&times;</button>
     </div>
@@ -2695,36 +2695,36 @@ function tampilkanHasil(res, nikAsli) {
         return div;
       }
       
-      function fallbackLokal(teksAsli) {
+function fallbackLokal(teksAsli) {
         const q = String(teksAsli || '').trim().toLowerCase();
         if (q.includes('tgl') || q.includes('tanggal lahir') || q.includes('ulang tahun')) {
-          return 'Demi privasi warga, portal ini tidak menampilkan maupun memproses tanggal lahir.';
+          return 'Sori bro, demi privasi warga, portal ini memang gak nyimpen atau nampilin tanggal lahir.';
         }
         if (q.includes('status') || q.includes('hijau') || q.includes('merah') || q.includes('valid')) {
-          return 'Hijau berarti tercatat di arsip 2019 tanpa peringatan. Merah berarti ada catatan (Cek NIK, Ganda, Pindah, atau Meninggal) yang perlu dikonfirmasi ke WA Admin 0812-4911-1226.';
+          return 'Simpelnya gini bang: Hijau = aman tercatat di arsip 2019 tanpa catatan. Merah = ada catatan (Cek NIK, Ganda, Pindah, atau Meninggal) yang perlu dikonfirmasi ke WA Admin F41Z di 0812-4911-1226.';
         }
         if (q.includes('2019') || q.includes('sumber') || q.includes('resmi') || q.includes('pantarlih')) {
-          return 'Portal ini adalah inisiatif mandiri F41Z berbasis arsip DPT Pilkades 2019 (bukan sensus Pantarlih dan bukan situs resmi Pemdes/Dukcapil).';
+          return 'Ini portal mandiri bikinan Admin F41Z berbasis arsip DPT Pilkades 2019 bro, bukan sensus Pantarlih dan bukan web resmi Pemdes/Dukcapil.';
         }
         if (q.includes('tidak ditemukan') || q.includes('belum ditemukan') || q.includes('tak muncul')) {
-          return 'Wajar jika NIK belum muncul bila baru cukup umur setelah 2019, pindah masuk, atau ada selisih ketik di arsip lama. Anda bisa kirim info ke WA Admin 0812-4911-1226.';
+          return 'Wajar boy kalau NIK belum muncul—bisa jadi baru cukup umur habis 2019, baru pindah masuk, atau ada selisih ketik di arsip lama. Langsung aja infoin ke WA Admin F41Z di 0812-4911-1226.';
         }
         if (q.includes('wa') || q.includes('admin') || q.includes('koreksi') || q.includes('lapor')) {
-          return 'Untuk koreksi atau penambahan data di database portal ini, silakan hubungi WA Admin di 0812-4911-1226.';
+          return 'Mau koreksi atau tambah data di database portal ini? Langsung chat WA Admin F41Z di 0812-4911-1226 ya bang.';
         }
-        return 'Jalur asisten AI sedang sibuk. Untuk bantuan cepat atau koreksi data, silakan hubungi WA Admin di 0812-4911-1226.';
+        return 'Waduh bro, jalur JARWO lagi agak padat nih. Buat bantuan cepat atau koreksi data, langsung gas ke WA Admin F41Z di 0812-4911-1226 aja ya.';
       }
 
       async function kirimKeAi(teksUser) {
         if (sedangKirim) return;
 
-        // Guard privasi di sisi browser
+// Guard privasi di sisi browser
         if (teksUser.replace(/\D/g, '').length >= 16) {
-          addMsg('Demi privasi, jangan ketik 16 digit NIK di kolom chat ini. Silakan masukkan NIK langsung di kotak pencarian utama halaman ini ya.', 'bot');
+          addMsg('Eits bro, demi privasi jangan kirim 16 digit NIK di chat ini ya! Langsung aja ketik di kotak "Cek Referensi Data" di halaman utama.', 'bot');
           return;
         }
         if (/tanggal\s*lahir|tgl\s*lahir/i.test(teksUser)) {
-          addMsg('Demi privasi warga, portal ini tidak menyimpan atau menampilkan tanggal lahir pada layanan chat maupun hasil pencarian.', 'bot');
+          addMsg('Sori bang, demi privasi warga, Jarwo dan portal ini gak nyimpen atau nampilin tanggal lahir.', 'bot');
           return;
         }
 
@@ -2781,8 +2781,8 @@ function tampilkanHasil(res, nikAsli) {
       function bukaPanel() {
         teaser.classList.add('hidden');
         panel.classList.add('open');
-        if (!sudahSapa) {
-          addMsg('Halo! Saya Asisten AI Info Warga Desa Rowoindah. Silakan pilih pertanyaan cepat di bawah atau ketik pertanyaan singkat Anda.', 'bot');
+      if (!sudahSapa) {
+          addMsg('Halo bwangg..! Kenalin, gw Jarwo, asisten AI portal warga Rowoindah. Ada yang mau ditanyain soal arsip 2019, arti status, atau data RT/RW? Klik tombol cepat di bawah atau langsung ketik aja bang!', 'bot');
           sudahSapa = true;
         }
         setTimeout(function () { input.focus(); }, 150);
