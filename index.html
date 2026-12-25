@@ -2185,7 +2185,7 @@
       }
     }
 
-    function tampilkanHasil(res, nikAsli) {
+function tampilkanHasil(res, nikAsli) {
       boxHasil.style.display = 'block';
 
       if (res.error) {
@@ -2210,6 +2210,32 @@
 
       const statusRaw = String(res.status || '').trim();
       const statusTeks = statusRaw.toUpperCase().replace(/_/g, ' ');
+
+      // Pemetaan Jenis Kelamin & Status Perkawinan (sesuai kolom F & G di MASTER_2027)
+      const jkKode = String(res.jk || '').trim().toUpperCase();
+      const mapJk = {
+        L: 'Laki-laki',
+        P: 'Perempuan'
+      };
+      const labelJk = mapJk[jkKode] || (res.jk ? String(res.jk) : '-');
+
+      const nikahKode = String(res.statusNikah || '').trim().toUpperCase();
+      const mapNikah = {
+        K: 'Kawin',
+        B: 'Belum Kawin',
+        J: 'Janda',
+        D: 'Duda'
+      };
+      const labelStatusNikah = mapNikah[nikahKode] || (res.statusNikah ? String(res.statusNikah) : '-');
+
+      // Sumber arsip di akhir status verifikasi
+      const dusunUpper = String(res.dusun || '').trim().toUpperCase();
+      let sumberDpt = 'Arsip DPT 2019';
+      if (dusunUpper.includes('LANGSEPAN')) {
+        sumberDpt = 'DPT Dusun Langsepan';
+      } else if (dusunUpper.includes('ROWO')) {
+        sumberDpt = 'DPT Dusun Rowo';
+      }
 
       // Nilai awal = MERAH (peringatan) untuk catatan apa pun di luar daftar status normal
       let boxClass = 'res-err';
@@ -2286,6 +2312,8 @@
           break;
       }
 
+      const labelStatusLengkap = labelStatus + ' • Sumber: ' + sumberDpt;
+
       const tambahanPesanWa = (valClass === 'val-err')
         ? ' (Catatan status: ' + teksValidasi + ')'
         : '';
@@ -2297,10 +2325,12 @@
 
       boxHasil.className = 'result ' + boxClass;
       boxHasil.innerHTML =
-        '<div class="status-pill ' + pillClass + '">' + labelStatus + '</div>' +
+        '<div class="status-pill ' + pillClass + '">' + escapeHtml(labelStatusLengkap) + '</div>' +
         '<div class="result-grid">' +
           '<div class="row"><span>Nama</span><span>' + escapeHtml(res.nama) + '</span></div>' +
           '<div class="row"><span>NIK</span><span>' + escapeHtml(res.nikSensor) + '</span></div>' +
+          '<div class="row"><span>Jenis Kelamin</span><span>' + escapeHtml(labelJk) + '</span></div>' +
+          '<div class="row"><span>Status</span><span>' + escapeHtml(labelStatusNikah) + '</span></div>' +
           '<div class="row"><span>Dusun</span><span>' + escapeHtml(res.dusun) + '</span></div>' +
           '<div class="row"><span>RT / RW</span><span>RT ' + escapeHtml(res.rt) + ' / RW ' + escapeHtml(res.rw) + '</span></div>' +
           '<div class="row"><span>Status Validasi</span><span class="' + valClass + '">' + escapeHtml(teksValidasi) + '</span></div>' +
