@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#15803d" id="metaThemeColor">
+  <meta name="theme-color" content="#0f5132" id="metaThemeColor">
   <title>Info &amp; Cek Data Warga — Desa Rowoindah</title>
   <meta name="description" content="Portal mandiri berbasis komunitas untuk pengecekan referensi arsip data warga dan informasi seputar Desa Rowoindah, Kec. Ajung, Kab. Jember.">
-  
+
   <!-- Ikon Tab & Preview saat link dibagikan ke WhatsApp / Facebook -->
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
@@ -31,17 +31,18 @@
     })();
   </script>
 
-  <!-- Tipografi ringan & modern (fallback otomatis ke font sistem jika lambat/offline) -->
+  <!-- Tipografi modern -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --utama: #15803d;        /* Hijau Zamrud */
-      --gelap: #0f3f24;        /* Hijau Hutan Dalam */
-      --segar: #16a34a;        /* Hijau Cerah aksen */
-      --emas: #d97706;         /* Emas hangat senada logo */
+      --utama: #15803d;
+      --utama-hover: #166534;
+      --gelap: #0b3320;
+      --segar: #16a34a;
+      --emas: #d97706;
       --emas-muda: #fef3c7;
       --emas-teks: #b45309;
       --emas-border: #fde68a;
@@ -50,74 +51,67 @@
       --biru-border: #bfdbfe;
       --sage: #f0fdf4;
       --sage-border: #bbf7d0;
-      --latar: #f4f7f5;
+      --latar: #f6f8f7;
+      --latar-alt: #eef3f0;
       --kartu: #ffffff;
       --panel: #f8fafc;
       --input-bg: #ffffff;
+      --nav-bg: rgba(255, 255, 255, 0.86);
       --teks: #0f172a;
       --teks-2: #334155;
       --teks-muted: #64748b;
       --garis: #e2e8f0;
       --garis-halus: #edf2f7;
       --chip-bg: #e2e8f0;
-      --pill-bg: #ffffff;
-      --pill-border: #d1fae5;
-      --row-border: rgba(15, 23, 42, 0.09);
-      --result-grid-bg: rgba(255, 255, 255, 0.80);
-      --radius: 20px;
+      --row-border: rgba(15, 23, 42, 0.08);
+      --result-grid-bg: rgba(255, 255, 255, 0.85);
+      --bayangan-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.06);
       --bayangan: 0 12px 32px -10px rgba(15, 63, 36, 0.14);
-      --bayangan-kecil: 0 6px 20px -6px rgba(15, 23, 42, 0.07);
-      --grad-bg-1: rgba(22, 163, 74, 0.08);
-      --grad-bg-2: rgba(217, 119, 6, 0.07);
-      --footer-tag-bg: #e9eef0;
-      --footer-tag-teks: #475569;
+      --bayangan-lg: 0 24px 48px -16px rgba(6, 36, 20, 0.28);
       --val-ok-bg: #dcfce7;
       --val-ok-teks: #15803d;
       --val-err-bg: #fee2e2;
       --val-err-teks: #b91c1c;
+      --max-w: 1120px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
     }
 
     html[data-theme="dark"] {
-      --utama: #16a34a;
-      --gelap: #0b2c19;
+      --utama: #22c55e;
+      --utama-hover: #16a34a;
+      --gelap: #071e12;
       --segar: #22c55e;
       --emas: #f59e0b;
-      --emas-muda: rgba(245, 158, 11, 0.14);
+      --emas-muda: rgba(245, 158, 11, 0.15);
       --emas-teks: #fcd34d;
-      --emas-border: rgba(245, 158, 11, 0.30);
+      --emas-border: rgba(245, 158, 11, 0.32);
       --biru-muda: rgba(59, 130, 246, 0.15);
       --biru-teks: #93c5fd;
       --biru-border: rgba(59, 130, 246, 0.32);
-      --sage: rgba(34, 197, 94, 0.13);
+      --sage: rgba(34, 197, 94, 0.12);
       --sage-border: rgba(34, 197, 94, 0.28);
-      --latar: #0b1410;
+      --latar: #0a120e;
+      --latar-alt: #0f1b15;
       --kartu: #13201a;
-      --panel: #192a22;
-      --input-bg: #0f1b15;
-      --teks: #ecfdf5;
+      --panel: #182820;
+      --input-bg: #0d1712;
+      --nav-bg: rgba(10, 18, 14, 0.86);
+      --teks: #f1f5f9;
       --teks-2: #cbd5e1;
       --teks-muted: #94a3b8;
-      --garis: #253b31;
-      --garis-halus: #1f332a;
+      --garis: #23382e;
+      --garis-halus: #1c2f26;
       --chip-bg: #23382e;
-      --pill-bg: #172720;
-      --pill-border: #2a4739;
-      --row-border: rgba(226, 232, 240, 0.12);
-      --result-grid-bg: rgba(11, 20, 16, 0.52);
-      --bayangan: 0 14px 36px -10px rgba(0, 0, 0, 0.55);
-      --bayangan-kecil: 0 8px 22px -6px rgba(0, 0, 0, 0.40);
-      --grad-bg-1: rgba(34, 197, 94, 0.10);
-      --grad-bg-2: rgba(245, 158, 11, 0.08);
-      --footer-tag-bg: #192a22;
-      --footer-tag-teks: #94a3b8;
-      --val-ok-bg: rgba(34, 197, 94, 0.22);
+      --row-border: rgba(226, 232, 240, 0.11);
+      --result-grid-bg: rgba(10, 18, 14, 0.56);
+      --bayangan-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.35);
+      --bayangan: 0 16px 36px -10px rgba(0, 0, 0, 0.50);
+      --bayangan-lg: 0 24px 52px -14px rgba(0, 0, 0, 0.65);
+      --val-ok-bg: rgba(34, 197, 94, 0.20);
       --val-ok-teks: #86efac;
-      --val-err-bg: rgba(239, 68, 68, 0.24);
+      --val-err-bg: rgba(239, 68, 68, 0.22);
       --val-err-teks: #fca5a5;
-    }
-
-    html {
-      scroll-behavior: smooth;
     }
 
     * {
@@ -125,49 +119,139 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 78px;
+    }
+
     body {
       margin: 0;
-      padding: 14px 14px 36px;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 12% 4%, var(--grad-bg-1), transparent 36%),
-        radial-gradient(circle at 88% 12%, var(--grad-bg-2), transparent 32%),
-        var(--latar);
+      background-color: var(--latar);
       color: var(--teks);
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    .container {
+    .wrap {
       width: 100%;
-      max-width: 495px;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
     }
 
-    /* === BAR UTILITAS ATAS (Tanggal/Cuaca + Dark Mode + Share) === */
-    .top-bar {
+    /* === STICKY TOP NAVBAR === */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--garis);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .nav-inner {
+      height: 64px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--teks);
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #16a34a, #0f3f24);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fde68a;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--teks);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--teks-muted);
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teks-2);
+      padding: 7px 12px;
+      border-radius: 10px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--sage);
+      color: var(--utama);
+    }
+
+    .nav-right {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      flex-shrink: 0;
     }
 
     .local-strip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--kartu);
+      background: var(--panel);
       border: 1px solid var(--garis);
       border-radius: 99px;
       padding: 6px 12px;
       font-size: 11.5px;
       font-weight: 600;
       color: var(--teks-2);
-      box-shadow: var(--bayangan-kecil);
-      min-width: 0;
-      max-width: calc(100% - 84px);
+      max-width: 240px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -186,18 +270,11 @@
       text-overflow: ellipsis;
     }
 
-    .top-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--kartu);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--panel);
       border: 1px solid var(--garis);
       color: var(--teks-2);
       display: inline-flex;
@@ -205,215 +282,233 @@
       justify-content: center;
       cursor: pointer;
       padding: 0;
-      box-shadow: var(--bayangan-kecil);
       transition: transform 0.15s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
     }
 
     .icon-btn:hover {
       border-color: var(--segar);
       color: var(--utama);
-      transform: translateY(-1px);
+      background: var(--sage);
     }
 
-    .icon-btn:active {
-      transform: translateY(0);
-    }
-
-    /* === NAVIGASI PILL CEPAT === */
-    .quick-nav {
+    /* Mobile horizontal nav strip under navbar */
+    .mobile-subnav {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding: 2px 0 12px;
+      padding: 8px 20px;
+      background: var(--kartu);
+      border-bottom: 1px solid var(--garis);
       scrollbar-width: none;
     }
 
-    .quick-nav::-webkit-scrollbar {
-      display: none;
-    }
+    .mobile-subnav::-webkit-scrollbar { display: none; }
 
-    .qnav-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .mnav-pill {
       white-space: nowrap;
-      padding: 7px 13px;
-      border-radius: 99px;
+      text-decoration: none;
       font-size: 12px;
       font-weight: 700;
-      text-decoration: none;
-      background: var(--kartu);
-      border: 1px solid var(--garis);
       color: var(--teks-2);
-      box-shadow: var(--bayangan-kecil);
+      background: var(--panel);
+      border: 1px solid var(--garis);
+      padding: 6px 12px;
+      border-radius: 99px;
       transition: all 0.15s ease;
     }
 
-    .qnav-pill.active,
-    .qnav-pill:hover {
+    .mnav-pill.active,
+    .mnav-pill:hover {
       background: var(--utama);
       border-color: var(--utama);
       color: #ffffff;
     }
 
-    /* === KARTU UTAMA & HEADER === */
-    .hero-card {
-      background: var(--kartu);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--bayangan);
-      border: 1px solid var(--garis);
-      margin-bottom: 16px;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .header {
+    /* === FULL-WIDTH HERO SECTION === */
+    .hero {
       position: relative;
+      overflow: hidden;
       background:
-        radial-gradient(circle at 50% 34%, rgba(254, 243, 199, 0.22) 0%, rgba(255, 255, 255, 0) 56%),
-        linear-gradient(155deg, #16a34a 0%, #15803d 44%, #0f3f24 100%);
+        radial-gradient(circle at 12% 18%, rgba(253, 230, 138, 0.18), transparent 42%),
+        radial-gradient(circle at 86% 80%, rgba(34, 197, 94, 0.22), transparent 44%),
+        linear-gradient(140deg, #14532d 0%, #0f4425 48%, #072414 100%);
       color: #ffffff;
-      text-align: center;
-      padding: 22px 20px 42px;
+      padding: 36px 0 48px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    html[data-theme="dark"] .header {
+    html[data-theme="dark"] .hero {
       background:
-        radial-gradient(circle at 50% 34%, rgba(253, 230, 138, 0.15) 0%, rgba(255, 255, 255, 0) 56%),
-        linear-gradient(155deg, #14532d 0%, #0f3f24 52%, #071e11 100%);
+        radial-gradient(circle at 12% 18%, rgba(253, 230, 138, 0.11), transparent 40%),
+        radial-gradient(circle at 86% 80%, rgba(34, 197, 94, 0.16), transparent 42%),
+        linear-gradient(140deg, #0d361e 0%, #092415 52%, #05140c 100%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      text-align: center;
+    }
+
+    .hero-emblem-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
     .logo-desa {
-      width: 230px;
-      max-width: 72%;
-      height: auto;
-      display: block;
-      margin: 0 auto 10px;
+      width: 68px;
+      height: 68px;
       object-fit: contain;
-      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.30));
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.30));
     }
 
     .badge-top {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      backdrop-filter: blur(4px);
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
       color: #f8fafc;
       font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.45px;
-      padding: 5px 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 6px 13px;
       border-radius: 99px;
-      margin-bottom: 8px;
+      text-transform: uppercase;
     }
 
     .badge-dot {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #fde68a;
       box-shadow: 0 0 0 3px rgba(253, 230, 138, 0.25);
     }
 
-    h1 {
-      font-size: 24px;
+    .hero h1 {
+      font-size: clamp(28px, 4.2vw, 42px);
       font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 2px 0 4px;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin: 0 0 12px;
       color: #ffffff;
     }
 
-    .sub {
-      font-size: 13px;
-      font-weight: 500;
-      color: rgba(241, 245, 249, 0.9);
-      margin: 0;
+    .hero h1 span {
+      color: #fde68a;
     }
 
-    .header-wave {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -1px;
-      width: 100%;
-      height: 26px;
-      display: block;
-    }
-
-    .header-wave path {
-      fill: var(--kartu);
-      transition: fill 0.25s ease;
+    .hero-sub {
+      font-size: 15px;
+      color: rgba(241, 245, 249, 0.88);
+      max-width: 520px;
+      margin: 0 auto 20px;
+      line-height: 1.62;
     }
 
     .trust-pills {
-      position: relative;
-      z-index: 2;
       display: flex;
-      justify-content: center;
       flex-wrap: wrap;
-      gap: 6px;
-      margin: -14px 16px 6px;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
     }
 
     .pill {
-      background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
-      color: var(--teks);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 99px;
-      box-shadow: 0 4px 10px rgba(15, 63, 36, 0.10);
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ecfdf5;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 99px;
     }
 
-    .body-card {
-      padding: 18px 22px 24px;
-    }
-
-    .intro-lead {
-      font-size: 13px;
-      line-height: 1.55;
-      color: var(--teks-2);
-      text-align: center;
-      margin: 0 0 18px;
-    }
-
-    /* === FORM PENCARIAN NIK === */
-    .search-panel {
-      background: var(--panel);
-      border: 1px solid var(--garis);
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    label {
-      display: flex;
-      justify-content: space-between;
+    .hero-meta-strip {
+      display: inline-flex;
       align-items: center;
-      font-size: 13px;
-      font-weight: 700;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.20);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12.5px;
+      color: rgba(241, 245, 249, 0.86);
+    }
+
+    .hero-meta-strip strong {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    /* === KARTU PENCARIAN NIK DI HERO === */
+    .search-card {
+      background: var(--kartu);
       color: var(--teks);
-      margin-bottom: 8px;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--bayangan-lg);
+      border: 1px solid var(--garis);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .search-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--teks);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .search-card-sub {
+      font-size: 12.5px;
+      color: var(--teks-muted);
+      margin: 2px 0 0;
     }
 
     .digit-badge {
-      font-size: 11.5px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       color: var(--teks-muted);
       background: var(--chip-bg);
-      padding: 2px 8px;
+      padding: 4px 10px;
       border-radius: 99px;
+      flex-shrink: 0;
       transition: all 0.2s ease;
     }
 
     .digit-badge.ready {
       background: var(--val-ok-bg);
       color: var(--val-ok-teks);
+    }
+
+    .input-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--teks-2);
+      margin-bottom: 7px;
     }
 
     .input-wrap {
@@ -424,11 +519,11 @@
 
     input[type="tel"] {
       width: 100%;
-      padding: 14px 42px 14px 15px;
-      font-size: 17px;
-      font-weight: 600;
+      padding: 14px 44px 14px 16px;
+      font-size: 17.5px;
+      font-weight: 700;
       font-family: inherit;
-      letter-spacing: 1px;
+      letter-spacing: 1.2px;
       color: var(--teks);
       background: var(--input-bg);
       border: 1.8px solid var(--garis);
@@ -438,8 +533,8 @@
     }
 
     input[type="tel"]::placeholder {
-      font-weight: 400;
-      letter-spacing: 0.3px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
       color: #94a3b8;
       font-size: 14.5px;
     }
@@ -467,16 +562,14 @@
       padding: 0;
     }
 
-    .btn-clear:hover {
-      filter: brightness(0.92);
-    }
+    .btn-clear:hover { filter: brightness(0.92); }
 
     .progress-track {
       height: 4px;
       width: 100%;
       background: var(--chip-bg);
       border-radius: 99px;
-      margin: 10px 0 12px;
+      margin: 10px 0 14px;
       overflow: hidden;
     }
 
@@ -488,51 +581,7 @@
       transition: width 0.2s ease, background 0.2s ease;
     }
 
-    .progress-fill.done {
-      background: var(--segar);
-    }
-
-    /* === CLOUDFLARE TURNSTILE (nonaktif jika site key kosong) === */
-    .turnstile-wrap {
-      display: none;
-      margin: 0 0 10px;
-      text-align: center;
-    }
-
-    .turnstile-wrap.active {
-      display: block;
-    }
-
-    .turnstile-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--teks-2);
-      text-align: left;
-      margin-bottom: 4px;
-    }
-
-    .turnstile-box {
-      display: block;
-      width: 100%;
-      min-height: 65px;
-      background: transparent;
-      border: none;
-      padding: 0;
-    }
-
-    .turnstile-status {
-      display: none;
-      font-size: 11px;
-      color: var(--teks-muted);
-      margin-top: 4px;
-      text-align: left;
-    }
-
-    .turnstile-status.warn {
-      display: block;
-      color: var(--emas-teks);
-      font-weight: 600;
-    }
+    .progress-fill.done { background: var(--segar); }
 
     .btn-primary {
       width: 100%;
@@ -558,9 +607,7 @@
       transform: translateY(-1px);
     }
 
-    .btn-primary:active {
-      transform: translateY(0);
-    }
+    .btn-primary:active { transform: translateY(0); }
 
     .btn-primary:disabled,
     .btn-primary.is-busy {
@@ -568,11 +615,6 @@
       box-shadow: none;
       cursor: not-allowed;
       transform: none;
-    }
-
-    .result.is-updating {
-      opacity: 0.6;
-      transition: opacity 0.2s ease;
     }
 
     .spinner {
@@ -584,33 +626,36 @@
       animation: spin 0.7s linear infinite;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     .privacy-mini {
       display: flex;
       align-items: flex-start;
-      gap: 7px;
-      margin-top: 12px;
-      font-size: 11.5px;
-      line-height: 1.45;
+      gap: 8px;
+      margin-top: 13px;
+      font-size: 11.8px;
+      line-height: 1.48;
       color: var(--teks-muted);
     }
 
     .privacy-mini svg {
       flex-shrink: 0;
-      margin-top: 1px;
+      margin-top: 2px;
       color: var(--segar);
     }
 
     /* === HASIL PENCARIAN === */
     .result {
-      margin-top: 18px;
+      margin-top: 16px;
       border-radius: 14px;
       padding: 16px;
       display: none;
       animation: fadeSlide 0.25s ease-out;
+    }
+
+    .result.is-updating {
+      opacity: 0.6;
+      transition: opacity 0.2s ease;
     }
 
     @keyframes fadeSlide {
@@ -618,51 +663,21 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .res-ok {
-      background: #f0fdf4;
-      border: 1px solid #86efac;
-    }
+    .res-ok { background: #f0fdf4; border: 1px solid #86efac; }
+    .res-warn { background: #fffbeb; border: 1px solid #fcd34d; }
+    .res-soft { background: #f8fafc; border: 1px solid #cbd5e1; }
+    .res-err { background: #fef2f2; border: 1px solid #fca5a5; }
 
-    .res-warn {
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-    }
-
-    .res-soft {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-    }
-
-    .res-err {
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-    }
-
-    html[data-theme="dark"] .res-ok {
-      background: rgba(22, 163, 74, 0.14);
-      border-color: rgba(74, 222, 128, 0.35);
-    }
-
-    html[data-theme="dark"] .res-warn {
-      background: rgba(245, 158, 11, 0.13);
-      border-color: rgba(251, 191, 36, 0.35);
-    }
-
-    html[data-theme="dark"] .res-soft {
-      background: #172720;
-      border-color: #2f4b3e;
-    }
-
-    html[data-theme="dark"] .res-err {
-      background: rgba(220, 38, 38, 0.16);
-      border-color: rgba(248, 113, 113, 0.40);
-    }
+    html[data-theme="dark"] .res-ok { background: rgba(22, 163, 74, 0.14); border-color: rgba(74, 222, 128, 0.35); }
+    html[data-theme="dark"] .res-warn { background: rgba(245, 158, 11, 0.13); border-color: rgba(251, 191, 36, 0.35); }
+    html[data-theme="dark"] .res-soft { background: #172720; border-color: #2f4b3e; }
+    html[data-theme="dark"] .res-err { background: rgba(220, 38, 38, 0.16); border-color: rgba(248, 113, 113, 0.40); }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.3px;
       padding: 5px 11px;
@@ -715,7 +730,7 @@
     .note {
       font-size: 12.5px;
       margin-top: 12px;
-      line-height: 1.5;
+      line-height: 1.52;
       color: var(--teks-2);
     }
 
@@ -737,87 +752,194 @@
 
     .wa-btn:hover { background: #15803d; }
 
-    /* === KARTU SEKUNDER === */
-    .section-card {
+    /* === SECTION RHYTHM & HEADERS === */
+    .band {
+      padding: 44px 0;
+    }
+
+    .band.alt {
+      background: var(--latar-alt);
+      border-top: 1px solid var(--garis);
+      border-bottom: 1px solid var(--garis);
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .sec-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--utama);
+      margin-bottom: 4px;
+    }
+
+    .sec-title {
+      font-size: clamp(20px, 2.6vw, 25px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--teks);
+      margin: 0;
+    }
+
+    .sec-desc {
+      font-size: 13.5px;
+      color: var(--teks-muted);
+      margin: 4px 0 0;
+    }
+
+    .surface-card {
       background: var(--kartu);
-      border-radius: 18px;
-      padding: 18px 20px;
-      box-shadow: var(--bayangan-kecil);
       border: 1px solid var(--garis);
-      margin-bottom: 14px;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--bayangan-sm);
       transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
-    .section-head {
+    /* === PINTASAN LAYANAN PUBLIK (GRID 4 KOLOM DESKTOP) === */
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .shortcut-card {
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: 16px;
+      padding: 18px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--bayangan-sm);
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .shortcut-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--segar);
+      box-shadow: var(--bayangan);
+    }
+
+    .shortcut-top {
+      display: flex;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
     }
 
-    .section-head-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .icon-box {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: var(--sage);
-      border: 1px solid var(--sage-border);
-      color: var(--utama);
+    .shortcut-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--biru-muda);
+      color: var(--biru-teks);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
-    .icon-box.gold {
-      background: var(--emas-muda);
-      border-color: var(--emas-border);
-      color: var(--emas-teks);
-    }
+    .shortcut-badge.green { background: var(--sage); color: var(--utama); }
+    .shortcut-badge.gold { background: var(--emas-muda); color: var(--emas-teks); }
 
-    .icon-box.blue {
-      background: var(--biru-muda);
-      border-color: var(--biru-border);
-      color: var(--biru-teks);
-    }
-
-    .icon-box.red {
-      background: var(--val-err-bg);
-      border-color: rgba(239, 68, 68, 0.32);
-      color: var(--val-err-teks);
-    }
-
-    .section-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--teks);
-      margin: 0;
-    }
-
-    .section-sub {
+    .shortcut-ext {
       font-size: 11.5px;
+      font-weight: 700;
       color: var(--teks-muted);
-      margin: 1px 0 0;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: var(--panel);
+      border: 1px solid var(--garis);
     }
 
+    .shortcut-card:hover .shortcut-ext {
+      color: var(--utama);
+      border-color: var(--sage-border);
+      background: var(--sage);
+    }
+
+    .shortcut-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--teks);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .shortcut-desc {
+      font-size: 12.5px;
+      color: var(--teks-muted);
+      line-height: 1.48;
+    }
+
+    .shortcut-tip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: var(--sage);
+      border: 1px dashed var(--sage-border);
+      border-radius: 14px;
+      font-size: 12.5px;
+      color: var(--teks-2);
+    }
+
+    .btn-copy-mini {
+      background: var(--kartu);
+      border: 1px solid var(--sage-border);
+      color: var(--teks);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-copy-mini:hover {
+      background: var(--utama);
+      border-color: var(--utama);
+      color: #ffffff;
+    }
+
+    .muted-note {
+      font-size: 12px;
+      color: var(--teks-muted);
+      margin: 10px 0 0;
+      line-height: 1.5;
+    }
+
+    /* === REKAP ANONIM ARSIP (DASHBOARD BENTO) === */
     .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 10.5px;
+      gap: 6px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--val-ok-teks);
       background: var(--val-ok-bg);
-      padding: 4px 9px;
+      padding: 5px 12px;
       border-radius: 99px;
-      flex-shrink: 0;
     }
 
     .live-pill.offline {
@@ -826,267 +948,85 @@
     }
 
     .live-dot {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: currentColor;
     }
 
-    /* === PINTASAN LAYANAN PUBLIK (GRID 2x2 RINGKAS) === */
-    .shortcut-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .shortcut-badge.green {
-      background: var(--sage);
-      color: var(--utama);
-    }
-
-    .shortcut-badge.gold {
-      background: var(--emas-muda);
-      color: var(--emas-teks);
-    }
-
-    .shortcut-item {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: flex-start;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--garis);
-      border-radius: 13px;
-      padding: 11px 12px;
-      text-decoration: none;
-      color: inherit;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
-    }
-
-    .shortcut-item:hover {
-      border-color: #60a5fa;
-      background: var(--biru-muda);
-      transform: translateY(-1px);
-    }
-
-    .shortcut-left {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 7px;
-      min-width: 0;
-    }
-
-    .shortcut-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: var(--biru-muda);
-      color: var(--biru-teks);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .shortcut-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--teks);
-      line-height: 1.25;
-    }
-
-    .shortcut-desc {
-      font-size: 11px;
-      color: var(--teks-muted);
-      line-height: 1.38;
-      margin-top: 2px;
-    }
-
-    .shortcut-arrow {
-      display: none;
-    }
-
-    .shortcut-tip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-      padding: 9px 12px;
-      background: var(--sage);
-      border: 1px dashed var(--sage-border);
-      border-radius: 10px;
-      font-size: 11.5px;
-      color: var(--teks-2);
-      line-height: 1.4;
-    }
-
-    .btn-copy-mini {
-      background: var(--kartu);
-      border: 1px solid var(--sage-border);
-      color: var(--teks);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background 0.15s ease;
-    }
-
-    .btn-copy-mini:hover {
-      background: var(--val-ok-bg);
-      color: var(--val-ok-teks);
-    }
-
-    .shortcut-note {
-      font-size: 11px;
-      color: var(--teks-muted);
-      margin: 8px 0 0;
-      line-height: 1.42;
-    }
-
-    /* === KONTAK DARURAT LOKAL === */
-    .emergency-list {
-      display: grid;
-      gap: 9px;
-    }
-
-    .emergency-item {
-      background: var(--panel);
-      border: 1px solid var(--garis);
-      border-radius: 13px;
-      padding: 12px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .emergency-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .emergency-name {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--teks);
-      line-height: 1.25;
-    }
-
-    .emergency-desc {
-      font-size: 11.5px;
-      color: var(--teks-muted);
-      margin-top: 2px;
-      line-height: 1.38;
-    }
-
-    .emergency-tag {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 99px;
-      background: var(--val-err-bg);
-      color: var(--val-err-teks);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .emergency-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .em-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      text-decoration: none;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--garis);
-      background: var(--kartu);
-      color: var(--teks);
-      transition: transform 0.12s ease, border-color 0.2s ease;
-    }
-
-    .em-btn:hover {
-      border-color: var(--segar);
-      transform: translateY(-1px);
-    }
-
-    .em-btn.call {
-      background: var(--biru-muda);
-      border-color: var(--biru-border);
-      color: var(--biru-teks);
-    }
-
-    .em-btn.wa {
-      background: var(--sage);
-      border-color: var(--sage-border);
-      color: var(--val-ok-teks);
-    }
-    
-    /* === STATISTIK & MINI-GRAFIK BAR DUSUN === */
-    .stats-grid {
+    .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
-    .stat-item {
-      background: var(--panel);
+    .kpi-card {
+      background: var(--kartu);
       border: 1px solid var(--garis);
-      border-radius: 12px;
-      padding: 11px 8px;
+      border-radius: 16px;
+      padding: 16px 14px;
       text-align: center;
+      box-shadow: var(--bayangan-sm);
     }
 
-    .stat-num {
-      font-size: 18px;
+    .kpi-num {
+      font-size: clamp(22px, 3vw, 28px);
       font-weight: 800;
       color: var(--teks);
       line-height: 1.15;
+      letter-spacing: -0.02em;
     }
 
-    .stat-label {
-      font-size: 11px;
+    .kpi-label {
+      font-size: 12px;
       font-weight: 600;
       color: var(--teks-muted);
-      margin-top: 3px;
+      margin-top: 4px;
+    }
+
+    .bento-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card-subhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-subhead h3 {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--teks);
     }
 
     .bar-block {
-      margin-bottom: 12px;
+      margin-bottom: 18px;
     }
+
+    .bar-block:last-child { margin-bottom: 0; }
 
     .bar-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--teks-2);
-      margin-bottom: 5px;
+      margin-bottom: 7px;
       gap: 8px;
     }
 
-    .bar-meta strong {
-      color: var(--teks);
-    }
+    .bar-meta strong { color: var(--teks); }
 
     .bar-track {
-      height: 10px;
+      height: 12px;
       border-radius: 99px;
       background: var(--chip-bg);
       overflow: hidden;
@@ -1116,21 +1056,21 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 6px;
-      font-size: 11.5px;
+      margin-top: 8px;
+      font-size: 12px;
       color: var(--teks-2);
     }
 
     .legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       font-weight: 600;
     }
 
     .legend-dot {
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       border-radius: 3px;
       flex-shrink: 0;
     }
@@ -1138,28 +1078,10 @@
     .legend-dot.rowo { background: #16a34a; }
     .legend-dot.lang { background: #d97706; }
 
-    /* Rekap Anonim Data Bermasalah */
-    .divider-soft {
-      height: 1px;
-      background: var(--garis-halus);
-      margin: 14px 0 12px;
-    }
-
-    .issue-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--teks);
-      margin-bottom: 8px;
-      gap: 8px;
-    }
-
     .issue-total-pill {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 99px;
       background: var(--emas-muda);
       color: var(--emas-teks);
@@ -1170,74 +1092,157 @@
     .issue-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 10px;
     }
 
     .issue-tile {
       background: var(--panel);
       border: 1px solid var(--garis);
-      border-radius: 11px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 13px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
     .issue-name {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--teks-2);
-      line-height: 1.3;
+      line-height: 1.35;
     }
 
     .issue-val {
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--emas-teks);
       flex-shrink: 0;
     }
 
-    .issue-val.warn-red {
-      color: var(--val-err-teks);
+    .issue-val.warn-red { color: var(--val-err-teks); }
+
+    /* === KONTAK DARURAT LOKAL === */
+    .emergency-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
     }
 
-    .stat-caption {
-      font-size: 11.3px;
+    .emergency-card {
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--bayangan-sm);
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .emergency-card:hover {
+      border-color: rgba(239, 68, 68, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .emergency-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .emergency-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--teks);
+      line-height: 1.25;
+    }
+
+    .emergency-desc {
+      font-size: 12.5px;
       color: var(--teks-muted);
-      line-height: 1.48;
-      margin: 10px 0 0;
+      margin-top: 4px;
+      line-height: 1.45;
     }
 
-    /* === POIN CATATAN BIJAK === */
+    .emergency-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: var(--val-err-bg);
+      color: var(--val-err-teks);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .emergency-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .em-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--garis);
+      background: var(--panel);
+      color: var(--teks);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .em-btn:hover { transform: translateY(-1px); filter: brightness(0.96); }
+
+    .em-btn.call {
+      background: var(--biru-muda);
+      border-color: var(--biru-border);
+      color: var(--biru-teks);
+    }
+
+    .em-btn.wa {
+      background: var(--sage);
+      border-color: var(--sage-border);
+      color: var(--val-ok-teks);
+    }
+
+    /* === TENTANG PORTAL & KOMUNITAS === */
     .note-list {
       list-style: none;
       padding: 0;
       margin: 0;
       display: grid;
-      gap: 10px;
+      gap: 12px;
     }
 
     .note-list li {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      font-size: 12.7px;
-      line-height: 1.52;
+      gap: 12px;
+      font-size: 13.5px;
+      line-height: 1.58;
       color: var(--teks-2);
       background: var(--panel);
-      padding: 10px 12px;
-      border-radius: 11px;
+      padding: 13px 14px;
+      border-radius: 13px;
       border: 1px solid var(--garis-halus);
     }
 
     .note-bullet {
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
       background: var(--val-ok-bg);
       color: var(--val-ok-teks);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -1246,49 +1251,48 @@
       margin-top: 1px;
     }
 
-    /* === KOMUNITAS, KONTAK, & BAGIKAN === */
     .community-desc {
-      font-size: 12.7px;
+      font-size: 13.5px;
       color: var(--teks-2);
-      margin: 0 0 12px;
-      line-height: 1.52;
+      margin: 0 0 16px;
+      line-height: 1.6;
     }
 
     .action-stack {
       display: grid;
-      gap: 8px;
+      gap: 10px;
     }
 
     .btn-fb {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 9px;
       text-decoration: none;
-      padding: 12px 14px;
-      border-radius: 11px;
+      padding: 13px 16px;
+      border-radius: 12px;
       background: #1877f2;
       color: #ffffff;
       font-weight: 700;
-      font-size: 13.5px;
-      transition: background 0.2s ease;
+      font-size: 13.8px;
+      transition: background 0.2s ease, transform 0.15s ease;
     }
 
-    .btn-fb:hover { background: #145dbf; }
+    .btn-fb:hover { background: #145dbf; transform: translateY(-1px); }
 
     .btn-wa-outline {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 9px;
       text-decoration: none;
-      padding: 11px 14px;
-      border-radius: 11px;
+      padding: 12px 16px;
+      border-radius: 12px;
       background: var(--sage);
       border: 1.5px solid var(--sage-border);
       color: var(--teks);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 13.5px;
       transition: background 0.2s ease;
     }
 
@@ -1300,22 +1304,21 @@
     .share-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 2px;
+      gap: 10px;
     }
 
     .btn-share-sub {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 10px;
-      border-radius: 10px;
+      gap: 7px;
+      padding: 11px 12px;
+      border-radius: 11px;
       background: var(--panel);
       border: 1px solid var(--garis);
       color: var(--teks-2);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
@@ -1328,39 +1331,44 @@
     }
 
     /* === FAQ ACCORDION === */
-    details {
-      border-top: 1px solid var(--garis-halus);
-      padding: 11px 0;
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
     }
 
-    details:first-of-type {
-      border-top: none;
-      padding-top: 2px;
+    details.faq-item {
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: 14px;
+      padding: 15px 18px;
+      box-shadow: var(--bayangan-sm);
+      transition: border-color 0.2s ease;
     }
 
-    details:last-of-type {
-      padding-bottom: 2px;
+    details.faq-item[open] {
+      border-color: var(--sage-border);
     }
 
-    summary {
-      font-size: 13px;
-      font-weight: 600;
+    details.faq-item summary {
+      font-size: 14px;
+      font-weight: 700;
       color: var(--teks);
       cursor: pointer;
       list-style: none;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       line-height: 1.4;
     }
 
-    summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::-webkit-details-marker { display: none; }
 
     .faq-toggle {
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
       background: var(--panel);
       border: 1px solid var(--garis);
       color: var(--segar);
@@ -1368,97 +1376,89 @@
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 16px;
       flex-shrink: 0;
       transition: transform 0.2s ease, background 0.2s ease;
     }
 
-    details[open] .faq-toggle {
+    details.faq-item[open] .faq-toggle {
       background: var(--val-ok-bg);
       transform: rotate(45deg);
     }
 
-    details p {
-      margin: 8px 0 2px;
+    details.faq-item p {
+      margin: 10px 0 2px;
       color: var(--teks-2);
-      line-height: 1.58;
-      font-size: 12.6px;
+      line-height: 1.62;
+      font-size: 13.2px;
     }
 
-    /* === STRIP COUNTER PENGUNJUNG === */
-    .visitor-bar {
+    /* === FOOTER PROFESIONAL === */
+    .site-footer {
+      background: var(--kartu);
+      border-top: 1px solid var(--garis);
+      padding: 32px 0 92px;
+    }
+
+    .footer-inner {
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .footer-brand {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--teks);
+    }
+
+    .footer-meta {
+      font-size: 12.5px;
+      color: var(--teks-muted);
+      line-height: 1.6;
+    }
+
+    .footer-meta strong { color: var(--teks-2); }
+
+    .footer-badges {
+      display: flex;
+      flex-wrap: wrap;
       justify-content: center;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      background: var(--kartu);
-      border: 1px solid var(--garis);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-top: 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--bayangan-kecil);
-      font-size: 12px;
-      color: var(--teks-2);
+      gap: 10px;
     }
-
-    .visitor-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-weight: 600;
-    }
-
-    .visitor-item strong {
-      color: var(--teks);
-      font-weight: 800;
-    }
-
-    .visitor-sep {
-      color: var(--garis);
-    }
-
-    /* === FOOTER === */
-    .footer {
-      text-align: center;
-      padding: 6px 12px 4px;
-      font-size: 11.5px;
-      color: var(--teks-muted);
-      line-height: 1.65;
-    }
-
-    .footer strong { color: var(--teks-2); }
 
     .footer-tag {
-      display: inline-block;
-      margin-top: 6px;
-      font-size: 10.8px;
-      color: var(--footer-tag-teks);
-      background: var(--footer-tag-bg);
-      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--teks-2);
+      background: var(--panel);
+      border: 1px solid var(--garis);
+      padding: 5px 12px;
       border-radius: 99px;
     }
 
-    /* === TOAST NOTIFIKASI === */
+    /* === TOAST NOTIFIKASI (TIDAK TABRAKAN DENGAN FAB CHAT) === */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 22px;
-      transform: translate(-50%, 20px);
+      bottom: 84px;
+      transform: translate(-50%, 16px);
       background: #0f172a;
       color: #f8fafc;
-      font-size: 12.5px;
+      font-size: 12.8px;
       font-weight: 600;
-      padding: 11px 16px;
+      padding: 11px 18px;
       border-radius: 12px;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.34);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
-      max-width: calc(100vw - 28px);
+      max-width: calc(100vw - 32px);
       text-align: center;
-      z-index: 999;
+      z-index: 1010;
       line-height: 1.4;
     }
 
@@ -1467,10 +1467,10 @@
       transform: translate(-50%, 0);
     }
 
-    /* === BUBBLE CHAT AI ASISTEN WARGA (ALA MESSENGER) === */
+    /* === BUBBLE CHAT AI ASISTEN JARWO === */
     .chat-fab-wrap {
       position: fixed;
-      right: 16px;
+      right: 18px;
       bottom: 18px;
       z-index: 990;
       display: flex;
@@ -1484,11 +1484,11 @@
       color: var(--teks);
       border: 1px solid var(--garis);
       border-radius: 14px;
-      padding: 9px 12px;
-      font-size: 12px;
+      padding: 10px 13px;
+      font-size: 12.2px;
       font-weight: 600;
-      line-height: 1.4;
-      max-width: 230px;
+      line-height: 1.42;
+      max-width: 240px;
       box-shadow: var(--bayangan);
       display: flex;
       align-items: flex-start;
@@ -1496,15 +1496,23 @@
       animation: chatPop 0.25s ease-out;
     }
 
-    .chat-teaser.hidden {
-      display: none;
+    .chat-teaser.hidden { display: none; }
+
+    .chat-teaser-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
     }
 
     .chat-teaser-close {
       background: transparent;
       border: none;
       color: var(--teks-muted);
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1;
       cursor: pointer;
       padding: 0 2px;
@@ -1519,7 +1527,7 @@
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 999px;
-      padding: 12px 16px;
+      padding: 12px 18px;
       font-family: inherit;
       font-size: 13px;
       font-weight: 700;
@@ -1528,10 +1536,7 @@
       transition: transform 0.15s ease, filter 0.15s ease;
     }
 
-    .chat-fab:hover {
-      transform: translateY(-2px);
-      filter: brightness(0.96);
-    }
+    .chat-fab:hover { transform: translateY(-2px); filter: brightness(0.96); }
 
     .chat-fab-dot {
       width: 8px;
@@ -1543,25 +1548,23 @@
 
     .chat-panel {
       position: fixed;
-      right: 16px;
-      bottom: 76px;
+      right: 18px;
+      bottom: 78px;
       z-index: 995;
-      width: min(355px, calc(100vw - 24px));
-      height: min(490px, calc(100vh - 108px));
+      width: min(365px, calc(100vw - 24px));
+      height: min(500px, calc(100vh - 110px));
       background: var(--kartu);
       color: var(--teks);
       border: 1px solid var(--garis);
       border-radius: 18px;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
       display: none;
       flex-direction: column;
       overflow: hidden;
       animation: chatPop 0.2s ease-out;
     }
 
-    .chat-panel.open {
-      display: flex;
-    }
+    .chat-panel.open { display: flex; }
 
     @keyframes chatPop {
       from { opacity: 0; transform: translateY(10px) scale(0.98); }
@@ -1571,7 +1574,7 @@
     .chat-head {
       background: linear-gradient(135deg, #16a34a, #0f3f24);
       color: #ffffff;
-      padding: 13px 14px;
+      padding: 14px 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1580,7 +1583,7 @@
     }
 
     .chat-head-title {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -1623,8 +1626,8 @@
       max-width: 88%;
       padding: 9px 12px;
       border-radius: 13px;
-      font-size: 12.6px;
-      line-height: 1.48;
+      font-size: 12.8px;
+      line-height: 1.5;
       word-wrap: break-word;
       white-space: pre-wrap;
     }
@@ -1661,7 +1664,7 @@
 
     .chat-chip {
       font-family: inherit;
-      font-size: 11px;
+      font-size: 11.2px;
       font-weight: 600;
       padding: 5px 10px;
       border-radius: 999px;
@@ -1694,32 +1697,27 @@
       border-radius: 10px;
       padding: 9px 11px;
       font-family: inherit;
-      font-size: 12.6px;
+      font-size: 12.8px;
       background: var(--input-bg);
       color: var(--teks);
       outline: none;
     }
 
-    .chat-input:focus {
-      border-color: var(--segar);
-    }
+    .chat-input:focus { border-color: var(--segar); }
 
     .chat-send {
       background: #15803d;
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 0 13px;
+      padding: 0 14px;
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .chat-send:disabled {
-      background: #64748b;
-      cursor: not-allowed;
-    }
+    .chat-send:disabled { background: #64748b; cursor: not-allowed; }
 
     .chat-foot-note {
       font-size: 10.5px;
@@ -1729,61 +1727,82 @@
       background: var(--kartu);
     }
 
-    /* === LAYOUT RESPONSIF DESKTOP (2 KOLOM) === */
-    .desktop-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0;
+    /* === RESPONSIVE BREAKPOINTS === */
+    @media (min-width: 640px) {
+      .shortcut-grid { grid-template-columns: repeat(2, 1fr); }
+      .emergency-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
-    @media (min-width: 860px) {
-      .container {
-        max-width: 1040px;
+    @media (min-width: 900px) {
+      .nav-links { display: inline-flex; }
+      .mobile-subnav { display: none; }
+
+      .hero { padding: 56px 0 64px; }
+      .hero-grid {
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 44px;
       }
-      .header {
-        padding: 20px 28px 36px;
+      .hero-copy { text-align: left; }
+      .hero-sub { margin: 0 0 22px; }
+      .trust-pills { justify-content: flex-start; }
+      .hero-meta-strip { justify-content: flex-start; }
+
+      .shortcut-grid { grid-template-columns: repeat(4, 1fr); }
+      .bento-2 { grid-template-columns: 1fr 1fr; }
+      .emergency-grid { grid-template-columns: repeat(3, 1fr); }
+      .faq-grid { grid-template-columns: repeat(2, 1fr); align-items: start; }
+
+      .site-footer { padding: 36px 0 44px; }
+      .footer-inner {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
       }
-      .logo-desa {
-        width: 145px;
-      }
-      .desktop-grid {
-        grid-template-columns: 1.05fr 0.95fr;
-        align-items: start;
-        gap: 18px;
-      }
-      .col-left > .section-card:last-child,
-      .col-right > .section-card:last-child {
-        margin-bottom: 0;
-      }
+      .toast { bottom: 26px; }
     }
 
-    @media (max-width: 400px) {
-      .shortcut-list {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 375px) {
-      .body-card { padding: 16px 16px 20px; }
-      .section-card { padding: 16px 16px; }
-      .stat-num { font-size: 16px; }
-      h1 { font-size: 21px; }
+    @media (max-width: 480px) {
+      .local-strip { max-width: 145px; font-size: 10.8px; padding: 5px 9px; }
+      .search-card { padding: 18px; }
       .issue-grid { grid-template-columns: 1fr; }
       .share-row { grid-template-columns: 1fr; }
-      .local-strip { font-size: 10.8px; padding: 6px 10px; }
+      .brand-sub { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
 
-    <!-- BAR UTILITAS ATAS: TANGGAL/CUACA LOKAL + DARK MODE + BAGIKAN -->
-    <div class="top-bar">
-      <div class="local-strip" id="localStrip" title="Tanggal WIB &amp; perkiraan cuaca lokal Kec. Ajung / Rowoindah">
-        <span class="local-dot" aria-hidden="true"></span>
-        <span class="local-strip-text" id="localStripText">Memuat tanggal lokal...</span>
-      </div>
-      <div class="top-actions">
+  <!-- STICKY TOP NAVBAR -->
+  <header class="navbar">
+    <div class="wrap nav-inner">
+      <a href="#sec-nik" class="brand">
+        <span class="brand-mark" id="navBrandMark">
+          <img src="logo.png" alt="Logo Desa Rowoindah" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+          <svg style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Desa Rowoindah</span>
+          <span class="brand-sub">rowoindah.my.id</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a class="nav-link active" href="#sec-nik">Cek NIK</a>
+        <a class="nav-link" href="#sec-bansos">Layanan Publik</a>
+        <a class="nav-link" href="#sec-arsip">Rekap Arsip</a>
+        <a class="nav-link" href="#sec-darurat">Darurat</a>
+        <a class="nav-link" href="#sec-info">Tentang</a>
+        <a class="nav-link" href="#sec-faq">FAQ</a>
+      </nav>
+
+      <div class="nav-right">
+        <div class="local-strip" id="localStrip" title="Tanggal WIB &amp; perkiraan cuaca lokal Kec. Ajung / Rowoindah">
+          <span class="local-dot" aria-hidden="true"></span>
+          <span class="local-strip-text" id="localStripText">Memuat info lokal...</span>
+        </div>
         <button type="button" class="icon-btn" id="btnShareTop" onclick="bagikanPortal()" aria-label="Bagikan portal" title="Bagikan rowoindah.my.id">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="18" cy="5" r="3"></circle>
@@ -1812,47 +1831,43 @@
       </div>
     </div>
 
-    <!-- NAVIGASI CEPAT -->
-    <nav class="quick-nav" aria-label="Navigasi cepat">
-      <a class="qnav-pill active" href="#sec-nik">Cek NIK</a>
-      <a class="qnav-pill" href="#sec-bansos">Bansos</a>
-      <a class="qnav-pill" href="#sec-darurat">Darurat</a>
-      <a class="qnav-pill" href="#sec-arsip">Arsip 2019</a>
-      <a class="qnav-pill" href="#sec-info">Info &amp; FAQ</a>
+    <!-- Mobile Quick-Jump Strip -->
+    <nav class="mobile-subnav" aria-label="Navigasi cepat mobile">
+      <a class="mnav-pill active" href="#sec-nik">Cek NIK</a>
+      <a class="mnav-pill" href="#sec-bansos">Layanan</a>
+      <a class="mnav-pill" href="#sec-arsip">Arsip 2019</a>
+      <a class="mnav-pill" href="#sec-darurat">Darurat</a>
+      <a class="mnav-pill" href="#sec-info">Tentang</a>
+      <a class="mnav-pill" href="#sec-faq">FAQ</a>
     </nav>
+  </header>
 
-    <!-- GRID UTAMA (1 KOLOM DI HP, 2 KOLOM DI DESKTOP) -->
-    <div class="desktop-grid">
-
-      <!-- ================= KOLOM KIRI ================= -->
-      <div class="col-left" id="sec-nik">
-
-        <!-- KARTU UTAMA -->
-        <div class="hero-card">
-          <div class="header">
+  <main>
+    <!-- HERO SECTION FULL-WIDTH -->
+    <section class="hero" id="sec-nik">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="hero-emblem-row">
             <picture>
               <source srcset="logo.webp" type="image/webp">
               <img
                 src="logo.png"
                 alt="Logo Desa Rowoindah"
                 class="logo-desa"
-                width="520"
-                height="484"
+                width="68"
+                height="68"
                 fetchpriority="high"
                 decoding="async"
-                onerror="this.style.display='none'"
+                onerror="this.parentElement.style.display='none'"
               />
             </picture>
-            <div>
-              <span class="badge-top"><span class="badge-dot"></span>INISIATIF WARGA &amp; KOMUNITAS</span>
-            </div>
-            <h1>Desa Rowoindah</h1>
-            <p class="sub">Kec. Ajung, Kab. Jember, Jawa Timur</p>
-
-            <svg class="header-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,26 C360,68 1080,-10 1440,30 L1440,60 L0,60 Z"></path>
-            </svg>
+            <span class="badge-top"><span class="badge-dot"></span>Inisiatif Warga &amp; Komunitas</span>
           </div>
+
+          <h1>Info &amp; Cek Data Warga <span>Desa Rowoindah</span></h1>
+          <p class="hero-sub">
+            Portal mandiri bagi warga <strong>Kec. Ajung, Kab. Jember</strong> untuk mengecek referensi arsip data kependudukan (basis 2019), pintasan layanan publik resmi, serta kontak darurat lokal dalam satu halaman cepat.
+          </p>
 
           <div class="trust-pills">
             <span class="pill">Independen</span>
@@ -1860,496 +1875,431 @@
             <span class="pill">Privasi Terjaga</span>
           </div>
 
-          <div class="body-card">
-            <p class="intro-lead">
-              Halaman bantu mandiri untuk mengecek referensi arsip data warga <strong>Desa Rowoindah</strong> secara cepat, praktis, dan terbuka bagi siapa saja.
+          <div class="hero-meta-strip" aria-label="Statistik kunjungan portal">
+            <span>Total Kunjungan: <strong id="visitTotal">&mdash;</strong></span>
+            <span aria-hidden="true">&bull;</span>
+            <span>Hari Ini: <strong id="visitToday">&mdash;</strong></span>
+          </div>
+        </div>
+
+        <!-- KARTU PENCARIAN NIK -->
+        <div class="search-card">
+          <div class="search-card-head">
+            <div>
+              <h2 class="search-card-title">Cek Status Arsip Warga</h2>
+              <p class="search-card-sub">Masukkan 16 digit NIK sesuai KTP atau KK</p>
+            </div>
+            <span class="digit-badge" id="counter">0 / 16</span>
+          </div>
+
+          <label for="nik" class="input-label">Nomor Induk Kependudukan (NIK)</label>
+          <div class="input-wrap">
+            <input
+              type="tel"
+              id="nik"
+              maxlength="16"
+              placeholder="Ketik 16 digit NIK..."
+              inputmode="numeric"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Masukkan 16 digit NIK"
+            />
+            <button type="button" class="btn-clear" id="btnClear" aria-label="Hapus isian NIK">&times;</button>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+
+          <button type="button" class="btn-primary" id="btnCek" onclick="cariData()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>Cek Status</span>
+          </button>
+
+          <div class="privacy-mini">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Pencarian per individu. Hasil hanya menampilkan nama, dusun/RT/RW, status validasi, dan NIK tersensor tanpa tanggal lahir.</span>
+          </div>
+
+          <div id="hasil" class="result" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PINTASAN LAYANAN PUBLIK -->
+    <section class="band" id="sec-bansos">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Akses Cepat Instansi Resmi</div>
+            <h2 class="sec-title">Pintasan Layanan Publik</h2>
+            <p class="sec-desc">Terbuka langsung ke situs atau WhatsApp resmi instansi terkait di tab baru</p>
+          </div>
+        </div>
+
+        <div class="shortcut-grid">
+          <a class="shortcut-card" href="https://bsu.kemnaker.go.id/#pengecekanMandiri" target="_blank" rel="noopener noreferrer" onclick="salinNikSebelumBuka('BSU Kemnaker')">
+            <div class="shortcut-top">
+              <div class="shortcut-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+              </div>
+              <span class="shortcut-ext">Buka &#8599;</span>
+            </div>
+            <div>
+              <div class="shortcut-title">Cek BSU Kemnaker</div>
+              <div class="shortcut-desc">Pengecekan mandiri penerima Bantuan Subsidi Upah di bsu.kemnaker.go.id</div>
+            </div>
+          </a>
+
+          <a class="shortcut-card" href="https://cekbansos.kemensos.go.id/" target="_blank" rel="noopener noreferrer" onclick="salinNikSebelumBuka('Cek Bansos Kemensos')">
+            <div class="shortcut-top">
+              <div class="shortcut-badge green" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <span class="shortcut-ext">Buka &#8599;</span>
+            </div>
+            <div>
+              <div class="shortcut-title">Cek Bansos Kemensos</div>
+              <div class="shortcut-desc">Cek penerima PKH, BPNT / Sembako, &amp; PBI-JK di cekbansos.kemensos.go.id</div>
+            </div>
+          </a>
+
+          <a class="shortcut-card" href="https://pip.kemendikdasmen.go.id/" target="_blank" rel="noopener noreferrer" onclick="salinNikSebelumBuka('PIP Sekolah')">
+            <div class="shortcut-top">
+              <div class="shortcut-badge gold" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+              </div>
+              <span class="shortcut-ext">Buka &#8599;</span>
+            </div>
+            <div>
+              <div class="shortcut-title">Cek PIP Sekolah</div>
+              <div class="shortcut-desc">Cek bantuan pendidikan anak SD, SMP, &amp; SMA/SMK memakai NISN &amp; NIK</div>
+            </div>
+          </a>
+
+          <a class="shortcut-card" href="https://wa.me/628118165165?text=Halo%20PANDAWA" target="_blank" rel="noopener noreferrer" onclick="salinNikSebelumBuka('PANDAWA BPJS Kesehatan')">
+            <div class="shortcut-top">
+              <div class="shortcut-badge green" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                </svg>
+              </div>
+              <span class="shortcut-ext">Chat &#8599;</span>
+            </div>
+            <div>
+              <div class="shortcut-title">Cek BPJS Kesehatan (JKN)</div>
+              <div class="shortcut-desc">Cek status aktif/PBI lewat layanan WhatsApp resmi PANDAWA (0811-8165-165)</div>
+            </div>
+          </a>
+        </div>
+
+        <div class="shortcut-tip-bar">
+          <span><strong>Tip Praktis:</strong> Jika NIK 16 digit sudah diketik di atas, otomatis tersalin saat tautan dibuka &mdash; tinggal tempel (<em>paste</em>) di halaman tujuan.</span>
+          <button type="button" class="btn-copy-mini" onclick="salinNikManual()">Salin NIK</button>
+        </div>
+        <p class="muted-note">
+          Portal ini hanya menyediakan pintasan agar warga lebih mudah mengakses situs resmi instansi terkait.
+        </p>
+      </div>
+    </section>
+
+    <!-- REKAP ANONIM ARSIP DATA -->
+    <section class="band alt" id="sec-arsip">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Transparansi Tanpa Data Pribadi</div>
+            <h2 class="sec-title">Rekap Anonim Arsip Data</h2>
+            <p class="sec-desc">Ringkasan angka sebaran wilayah &amp; catatan teknis tanpa menampilkan nama maupun NIK</p>
+          </div>
+          <span class="live-pill offline" id="liveBadge"><span class="live-dot"></span><span id="liveBadgeText">Basis 2019</span></span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-num" id="statTotal">3.767</div>
+            <div class="kpi-label">Arsip DPT</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-num">2</div>
+            <div class="kpi-label">Dusun</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-num">10</div>
+            <div class="kpi-label">RW (001&ndash;010)</div>
+          </div>
+        </div>
+
+        <div class="bento-2">
+          <!-- Kiri: Sebaran Dusun & Progres -->
+          <div class="surface-card">
+            <div class="card-subhead">
+              <h3>Sebaran Wilayah &amp; Progres</h3>
+            </div>
+
+            <div class="bar-block">
+              <div class="bar-meta">
+                <span>Proporsi per Dusun</span>
+                <strong id="barDusunSummary">Rowo 51,3% &bull; Langsepan 48,7%</strong>
+              </div>
+              <div class="bar-track" aria-label="Perbandingan jumlah data Dusun Rowo dan Dusun Langsepan">
+                <div class="bar-seg-rowo" id="barRowo" style="width: 51.3%;"></div>
+                <div class="bar-seg-lang" id="barLang" style="width: 48.7%;"></div>
+              </div>
+              <div class="bar-legend">
+                <span class="legend-item"><span class="legend-dot rowo"></span>Rowo (RW 001&ndash;005): <span id="statRowo">1.932</span></span>
+                <span class="legend-item"><span class="legend-dot lang"></span>Langsepan (RW 006&ndash;010): <span id="statLang">1.835</span></span>
+              </div>
+            </div>
+
+            <div class="bar-block">
+              <div class="bar-meta">
+                <span>Progres Pemeriksaan Status</span>
+                <strong id="statProgresText">Menunggu data...</strong>
+              </div>
+              <div class="bar-track" aria-label="Persentase entri yang sudah diberi penanda status">
+                <div class="bar-seg-check" id="barProgres" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanan: Catatan Teknis -->
+          <div class="surface-card">
+            <div class="card-subhead">
+              <h3>Catatan Teknis Dirapikan</h3>
+              <span class="issue-total-pill" id="issueTotalPill">Memuat...</span>
+            </div>
+
+            <div class="issue-grid">
+              <div class="issue-tile">
+                <span class="issue-name">NIK Kosong / &ne; 16 Digit</span>
+                <span class="issue-val warn-red" id="issNikKurang">&mdash;</span>
+              </div>
+              <div class="issue-tile">
+                <span class="issue-name">Indikasi Ganda</span>
+                <span class="issue-val" id="issGanda">&mdash;</span>
+              </div>
+              <div class="issue-tile">
+                <span class="issue-name">Status: CEK NIK</span>
+                <span class="issue-val" id="issCekNik">&mdash;</span>
+              </div>
+              <div class="issue-tile">
+                <span class="issue-name">Cek NIK (Ganda)</span>
+                <span class="issue-val warn-red" id="issCekNikGanda">&mdash;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="muted-note" id="statCaption">
+          Basis awal DPT &amp; DPTb tahun 2019 (bukan statistik penduduk resmi terkini). Daftar nama bermasalah sengaja <strong>tidak dipajang terbuka</strong> demi menjaga privasi warga; kategori sensitif juga tidak ditampilkan di ringkasan ini.
+        </p>
+      </div>
+    </section>
+
+    <!-- KONTAK DARURAT LOKAL -->
+    <section class="band" id="sec-darurat">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Layanan Cepat 24 Jam</div>
+            <h2 class="sec-title">Kontak Darurat Lokal</h2>
+            <p class="sec-desc">Nomor penting wilayah Kec. Ajung &amp; Kab. Jember &mdash; ketuk tombol untuk langsung menghubungi</p>
+          </div>
+        </div>
+
+        <div class="emergency-grid">
+          <div class="emergency-card">
+            <div class="emergency-top">
+              <div>
+                <div class="emergency-name">Puskesmas Ajung</div>
+                <div class="emergency-desc">Layanan kesehatan &amp; UGD Kecamatan Ajung</div>
+              </div>
+              <span class="emergency-tag">24 Jam</span>
+            </div>
+            <div class="emergency-actions">
+              <a class="em-btn call" href="tel:0331757681">Telp (0331) 757681</a>
+              <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6285141058979">WA 0851-4105-8979</a>
+            </div>
+          </div>
+
+          <div class="emergency-card">
+            <div class="emergency-top">
+              <div>
+                <div class="emergency-name">PSC 119 Dinkes Jember</div>
+                <div class="emergency-desc">Alternatif ambulans darurat medis gratis</div>
+              </div>
+              <span class="emergency-tag">24 Jam</span>
+            </div>
+            <div class="emergency-actions">
+              <a class="em-btn call" href="tel:112">Darurat 112</a>
+              <a class="em-btn call" href="tel:0331425222">(0331) 425-222</a>
+              <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6282132666119">WA 0821-3266-6119</a>
+            </div>
+          </div>
+
+          <div class="emergency-card">
+            <div class="emergency-top">
+              <div>
+                <div class="emergency-name">Damkar Jember</div>
+                <div class="emergency-desc">Pemadam kebakaran &amp; evakuasi darurat</div>
+              </div>
+              <span class="emergency-tag">24 Jam</span>
+            </div>
+            <div class="emergency-actions">
+              <a class="em-btn call" href="tel:113">113 / 112</a>
+              <a class="em-btn call" href="tel:0331321213">(0331) 321213</a>
+              <a class="em-btn call" href="tel:0331326726">(0331) 326726</a>
+              <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6282122119113">WA 0821-2211-9113</a>
+            </div>
+          </div>
+
+          <div class="emergency-card">
+            <div class="emergency-top">
+              <div>
+                <div class="emergency-name">Polri / Polres Jember</div>
+                <div class="emergency-desc">Layanan darurat kepolisian (Polsek Ajung &amp; Polres)</div>
+              </div>
+              <span class="emergency-tag">24 Jam</span>
+            </div>
+            <div class="emergency-actions">
+              <a class="em-btn call" href="tel:110">Darurat Polri 110</a>
+              <a class="em-btn call" href="tel:0331484285">Polres (0331) 484285</a>
+            </div>
+          </div>
+
+          <div class="emergency-card">
+            <div class="emergency-top">
+              <div>
+                <div class="emergency-name">PLN Gangguan</div>
+                <div class="emergency-desc">Lapor listrik padam / gangguan (atau via PLN Mobile)</div>
+              </div>
+              <span class="emergency-tag">24 Jam</span>
+            </div>
+            <div class="emergency-actions">
+              <a class="em-btn call" href="tel:0331123">Telp (0331) 123</a>
+              <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/628122123123">WA 08122-123-123</a>
+            </div>
+          </div>
+        </div>
+
+        <p class="muted-note">
+          Catatan: Nomor piket langsung Polsek Ajung / Bhabinkamtibmas dan Ambulans Desa Rowoindah akan ditambahkan setelah dikonfirmasi aktif.
+        </p>
+      </div>
+    </section>
+
+    <!-- TENTANG PORTAL & RUANG KOMUNITAS -->
+    <section class="band alt" id="sec-info">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Komunitas &amp; Pengelolaan</div>
+            <h2 class="sec-title">Tentang Portal &amp; Ruang Warga</h2>
+            <p class="sec-desc">Penjelasan transparan mengenai pengelolaan portal dan saluran komunikasi warga</p>
+          </div>
+        </div>
+
+        <div class="bento-2">
+          <div class="surface-card">
+            <div class="card-subhead">
+              <h3>Sekilas Tentang Portal Ini</h3>
+            </div>
+            <ul class="note-list">
+              <li>
+                <span class="note-bullet">1</span>
+                <span>Portal ini adalah <strong>inisiatif personal &amp; independen</strong> yang dikelola oleh <strong>F41Z</strong> selaku Admin Grup Facebook <em>Info Warga Rowoindah Jember</em>, sehingga bersifat fleksibel dan tidak terikat dengan struktur pemerintahan desa maupun kepengurusan RT/RW.</span>
+              </li>
+              <li>
+                <span class="note-bullet">2</span>
+                <span>Data dasar bersumber dari <strong>arsip data pemilih Desa Rowoindah tahun 2019</strong>. Sangat wajar bila terdapat perbedaan dengan kondisi sekarang&mdash;misalnya warga baru cukup umur, perubahan status perkawinan, pindah domisili, atau telah berpulang.</span>
+              </li>
+              <li>
+                <span class="note-bullet">3</span>
+                <span>Masukan maupun koreksi melalui WhatsApp semata-mata membantu merapikan <strong>basis data mandiri di portal ini</strong>, dan tidak menggantikan proses administrasi resmi pada dokumen KTP/KK maupun pendataan instansi terkait.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-subhead">
+              <h3>Ruang Warga &amp; Komunikasi</h3>
+            </div>
+            <p class="community-desc">
+              Portal ini sengaja tidak memakai kolom komentar terbuka agar warga tidak keliru menuliskan data pribadi di ruang publik. Diskusi santai tetap lewat grup Facebook komunitas, dan koreksi data langsung ke WhatsApp admin.
             </p>
 
-            <div class="search-panel">
-              <label for="nik">
-                <span>Nomor Induk Kependudukan (NIK)</span>
-                <span class="digit-badge" id="counter">0 / 16</span>
-              </label>
-
-              <div class="input-wrap">
-                <input
-                  type="tel"
-                  id="nik"
-                  maxlength="16"
-                  placeholder="Ketik 16 digit NIK..."
-                  inputmode="numeric"
-                  autocomplete="off"
-                  spellcheck="false"
-                  aria-label="Masukkan 16 digit NIK"
-                />
-                <button type="button" class="btn-clear" id="btnClear" aria-label="Hapus isian NIK">&times;</button>
-              </div>
-
-              <div class="progress-track" aria-hidden="true">
-                <div class="progress-fill" id="progressFill"></div>
-              </div>
-
-              <!-- Cloudflare Turnstile (nonaktif) -->
-              <div class="turnstile-wrap" id="turnstileWrap">
-                <div class="turnstile-label">Verifikasi Keamanan</div>
-                <div class="turnstile-box" id="turnstileWidget"></div>
-                <div class="turnstile-status" id="turnstileStatus"></div>
-              </div>
-
-              <button type="button" class="btn-primary" id="btnCek" onclick="cariData()">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <div class="action-stack">
+              <a class="btn-fb" target="_blank" rel="noopener noreferrer" href="https://web.facebook.com/groups/593639800834193">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
                 </svg>
-                <span>Cek Status</span>
-              </button>
-
-              <div class="privacy-mini">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                </svg>
-                <span>Pencarian dilakukan per individu dengan 16 digit NIK. Hasil hanya menampilkan nama, wilayah dusun/RT/RW, status validasi, serta sebagian angka NIK yang disensor.</span>
-              </div>
-            </div>
-
-            <div id="hasil" class="result" role="status" aria-live="polite"></div>
-          </div>
-        </div>
-
-        <!-- PINTASAN LAYANAN PUBLIK -->
-        <div class="section-card" id="sec-bansos">
-          <div class="section-head">
-            <div class="section-head-left">
-              <div class="icon-box blue">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                  <polyline points="15 3 21 3 21 9"></polyline>
-                  <line x1="10" y1="14" x2="21" y2="3"></line>
-                </svg>
-              </div>
-              <div>
-                <h2 class="section-title">Pintasan Layanan Publik</h2>
-                <p class="section-sub">Akses cepat ke halaman pengecekan resmi instansi terkait</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="shortcut-list">
-            <!-- 1. BSU Kemnaker -->
-            <a
-              class="shortcut-item"
-              href="https://bsu.kemnaker.go.id/#pengecekanMandiri"
-              target="_blank"
-              rel="noopener noreferrer"
-              onclick="salinNikSebelumBuka('BSU Kemnaker')"
-            >
-              <div class="shortcut-left">
-                <div class="shortcut-badge" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                    <line x1="2" y1="10" x2="22" y2="10"></line>
-                  </svg>
-                </div>
-                <div>
-                  <div class="shortcut-title">Cek BSU Kemnaker</div>
-                  <div class="shortcut-desc">Bantuan Subsidi Upah di bsu.kemnaker.go.id</div>
-                </div>
-              </div>
-              <span class="shortcut-arrow">Buka &#8599;</span>
-            </a>
-
-            <!-- 2. Cek Bansos Kemensos -->
-            <a
-              class="shortcut-item"
-              href="https://cekbansos.kemensos.go.id/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onclick="salinNikSebelumBuka('Cek Bansos Kemensos')"
-            >
-              <div class="shortcut-left">
-                <div class="shortcut-badge green" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                </div>
-                <div>
-                  <div class="shortcut-title">Cek Bansos Kemensos</div>
-                  <div class="shortcut-desc">PKH, BPNT / Sembako, &amp; PBI-JK</div>
-                </div>
-              </div>
-              <span class="shortcut-arrow">Buka &#8599;</span>
-            </a>
-
-            <!-- 3. Cek PIP Sekolah -->
-            <a
-              class="shortcut-item"
-              href="https://pip.kemendikdasmen.go.id/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onclick="salinNikSebelumBuka('PIP Sekolah')"
-            >
-              <div class="shortcut-left">
-                <div class="shortcut-badge gold" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-                  </svg>
-                </div>
-                <div>
-                  <div class="shortcut-title">Cek PIP Sekolah</div>
-                  <div class="shortcut-desc">Bantuan SD, SMP, SMA/SMK (NISN &amp; NIK)</div>
-                </div>
-              </div>
-              <span class="shortcut-arrow">Buka &#8599;</span>
-            </a>
-
-            <!-- 4. Cek BPJS Kesehatan (JKN via WA Resmi PANDAWA) -->
-            <a
-              class="shortcut-item"
-              href="https://wa.me/628118165165?text=Halo%20PANDAWA"
-              target="_blank"
-              rel="noopener noreferrer"
-              onclick="salinNikSebelumBuka('PANDAWA BPJS Kesehatan')"
-            >
-              <div class="shortcut-left">
-                <div class="shortcut-badge green" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
-                  </svg>
-                </div>
-                <div>
-                  <div class="shortcut-title">BPJS Kesehatan (JKN)</div>
-                  <div class="shortcut-desc">WA resmi PANDAWA BPJS (0811-8165-165)</div>
-                </div>
-              </div>
-              <span class="shortcut-arrow">Chat &#8599;</span>
-            </a>
-          </div>
-
-          <div class="shortcut-tip">
-            <span>Jika NIK 16 digit sudah diketik di atas, otomatis tersalin saat tautan dibuka — tinggal <strong>tempel (paste)</strong> di situs tujuan.</span>
-            <button type="button" class="btn-copy-mini" onclick="salinNikManual()">Salin NIK</button>
-          </div>
-          <p class="shortcut-note">
-            Tautan di atas mengarah langsung ke situs resmi yang dikelola instansi terkait (terbuka di tab baru). Portal ini hanya menyediakan pintasan agar warga lebih mudah mengaksesnya.
-          </p>
-        </div>
-
-      </div>
-
-      <!-- ================= KOLOM KANAN ================= -->
-      <div class="col-right">
-
-        <!-- KONTAK DARURAT LOKAL -->
-        <div class="section-card" id="sec-darurat">
-          <div class="section-head">
-            <div class="section-head-left">
-              <div class="icon-box red">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                </svg>
-              </div>
-              <div>
-                <h2 class="section-title">Kontak Darurat Lokal</h2>
-                <p class="section-sub">Layanan cepat Kec. Ajung &amp; Kab. Jember (ketuk untuk hubungi)</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="emergency-list">
-            <!-- Puskesmas Ajung -->
-            <div class="emergency-item">
-              <div class="emergency-top">
-                <div>
-                  <div class="emergency-name">Puskesmas Ajung</div>
-                  <div class="emergency-desc">Layanan kesehatan &amp; UGD Kecamatan Ajung</div>
-                </div>
-                <span class="emergency-tag">24 Jam</span>
-              </div>
-              <div class="emergency-actions">
-                <a class="em-btn call" href="tel:0331757681">Telp (0331) 757681</a>
-                <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6285141058979">WA 0851-4105-8979</a>
-              </div>
-            </div>
-
-            <!-- PSC 119 Dinkes Jember -->
-            <div class="emergency-item">
-              <div class="emergency-top">
-                <div>
-                  <div class="emergency-name">PSC 119 Dinkes Jember</div>
-                  <div class="emergency-desc">Alternatif ambulans darurat medis gratis</div>
-                </div>
-                <span class="emergency-tag">24 Jam</span>
-              </div>
-              <div class="emergency-actions">
-                <a class="em-btn call" href="tel:112">Darurat 112</a>
-                <a class="em-btn call" href="tel:0331425222">(0331) 425-222</a>
-                <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6282132666119">WA 0821-3266-6119</a>
-              </div>
-            </div>
-
-            <!-- Damkar Jember -->
-            <div class="emergency-item">
-              <div class="emergency-top">
-                <div>
-                  <div class="emergency-name">Damkar Jember</div>
-                  <div class="emergency-desc">Pemadam kebakaran &amp; evakuasi darurat</div>
-                </div>
-                <span class="emergency-tag">24 Jam</span>
-              </div>
-              <div class="emergency-actions">
-                <a class="em-btn call" href="tel:113">113 / 112</a>
-                <a class="em-btn call" href="tel:0331321213">(0331) 321213</a>
-                <a class="em-btn call" href="tel:0331326726">(0331) 326726</a>
-                <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6282122119113">WA 0821-2211-9113</a>
-              </div>
-            </div>
-
-            <!-- Polsek Ajung / Polri -->
-            <div class="emergency-item">
-              <div class="emergency-top">
-                <div>
-                  <div class="emergency-name">Polri / Polres Jember</div>
-                  <div class="emergency-desc">Layanan darurat kepolisian (Polsek Ajung &amp; Polres)</div>
-                </div>
-                <span class="emergency-tag">24 Jam</span>
-              </div>
-              <div class="emergency-actions">
-                <a class="em-btn call" href="tel:110">Darurat Polri 110</a>
-                <a class="em-btn call" href="tel:0331484285">Polres (0331) 484285</a>
-              </div>
-            </div>
-
-            <!-- PLN Gangguan -->
-            <div class="emergency-item">
-              <div class="emergency-top">
-                <div>
-                  <div class="emergency-name">PLN Gangguan</div>
-                  <div class="emergency-desc">Lapor listrik padam / gangguan (atau via aplikasi PLN Mobile)</div>
-                </div>
-                <span class="emergency-tag">24 Jam</span>
-              </div>
-              <div class="emergency-actions">
-                <a class="em-btn call" href="tel:0331123">Telp (0331) 123</a>
-                <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/628122123123">WA 08122-123-123</a>
-              </div>
-            </div>
-          </div>
-
-          <p class="shortcut-note">
-            Catatan: Nomor piket langsung Polsek Ajung / Bhabinkamtibmas dan Ambulans Desa Rowoindah akan ditambahkan setelah dikonfirmasi aktif.
-          </p>
-        </div>
-        
-        <!-- GAMBARAN ARSIP & REKAP ANONIM -->
-        <div class="section-card" id="sec-arsip">
-          <div class="section-head">
-            <div class="section-head-left">
-              <div class="icon-box gold">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3 3v18h18"></path>
-                  <path d="M7 16v-5"></path>
-                  <path d="M12 16V8"></path>
-                  <path d="M17 16v-3"></path>
-                </svg>
-              </div>
-              <div>
-                <h2 class="section-title">Rekap Anonim Arsip Data</h2>
-                <p class="section-sub">Ringkasan angka tanpa nama maupun NIK</p>
-              </div>
-            </div>
-            <span class="live-pill offline" id="liveBadge"><span class="live-dot"></span><span id="liveBadgeText">Basis 2019</span></span>
-          </div>
-
-          <div class="stats-grid">
-            <div class="stat-item">
-              <div class="stat-num" id="statTotal">3.767</div>
-              <div class="stat-label">Arsip DPT</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-num">2</div>
-              <div class="stat-label">Dusun</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-num">10</div>
-              <div class="stat-label">RW (001–010)</div>
-            </div>
-          </div>
-
-          <!-- Mini-grafik batang proporsi dusun -->
-          <div class="bar-block">
-            <div class="bar-meta">
-              <span>Sebaran per Dusun</span>
-              <strong id="barDusunSummary">Rowo 51,3% &bull; Langsepan 48,7%</strong>
-            </div>
-            <div class="bar-track" aria-label="Perbandingan jumlah data Dusun Rowo dan Dusun Langsepan">
-              <div class="bar-seg-rowo" id="barRowo" style="width: 51.3%;"></div>
-              <div class="bar-seg-lang" id="barLang" style="width: 48.7%;"></div>
-            </div>
-            <div class="bar-legend">
-              <span class="legend-item"><span class="legend-dot rowo"></span>Rowo (RW 001–005): <span id="statRowo">1.932</span></span>
-              <span class="legend-item"><span class="legend-dot lang"></span>Langsepan (RW 006–010): <span id="statLang">1.835</span></span>
-            </div>
-          </div>
-
-          <!-- Progres pemeriksaan -->
-          <div class="bar-block" style="margin-bottom: 0;">
-            <div class="bar-meta">
-              <span>Progres Pemeriksaan Status</span>
-              <strong id="statProgresText">Menunggu data...</strong>
-            </div>
-            <div class="bar-track" aria-label="Persentase entri yang sudah diberi penanda status">
-              <div class="bar-seg-check" id="barProgres" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <!-- Rekap anonim data bermasalah teknis -->
-          <div class="divider-soft"></div>
-          <div class="issue-title">
-            <span>Catatan Teknis yang Sedang Dirapikan</span>
-            <span class="issue-total-pill" id="issueTotalPill">Memuat...</span>
-          </div>
-
-          <div class="issue-grid">
-            <div class="issue-tile">
-              <span class="issue-name">NIK Kosong / &ne; 16 Digit</span>
-              <span class="issue-val warn-red" id="issNikKurang">&mdash;</span>
-            </div>
-            <div class="issue-tile">
-              <span class="issue-name">Indikasi Ganda</span>
-              <span class="issue-val" id="issGanda">&mdash;</span>
-            </div>
-            <div class="issue-tile">
-              <span class="issue-name">Status: CEK NIK</span>
-              <span class="issue-val" id="issCekNik">&mdash;</span>
-            </div>
-            <div class="issue-tile">
-              <span class="issue-name">Cek NIK (Ganda)</span>
-              <span class="issue-val warn-red" id="issCekNikGanda">&mdash;</span>
-            </div>
-          </div>
-
-          <p class="stat-caption" id="statCaption">
-            Basis awal DPT &amp; DPTb tahun 2019 (bukan statistik penduduk resmi terkini). Daftar nama bermasalah sengaja <strong>tidak dipajang terbuka</strong> demi menjaga privasi warga; kategori sensitif juga tidak ditampilkan di ringkasan ini.
-          </p>
-        </div>
-
-        <!-- SEKILAS TENTANG PORTAL -->
-        <div class="section-card" id="sec-info">
-          <div class="section-head">
-            <div class="section-head-left">
-              <div class="icon-box">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="16" x2="12" y2="12"></line>
-                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                </svg>
-              </div>
-              <div>
-                <h2 class="section-title">Sekilas Tentang Portal Ini</h2>
-                <p class="section-sub">Catatan pengelolaan agar sama-sama jelas &amp; nyaman</p>
-              </div>
-            </div>
-          </div>
-
-          <ul class="note-list">
-            <li>
-              <span class="note-bullet">1</span>
-              <span>Portal ini adalah <strong>inisiatif personal &amp; independen</strong> yang dikelola oleh <strong>F41Z</strong> selaku Admin Grup Facebook <em>Info Warga Rowoindah Jember</em>, sehingga bersifat fleksibel dan tidak terikat dengan struktur atau kebijakan pemerintahan desa maupun kepengurusan RT/RW.</span>
-            </li>
-            <li>
-              <span class="note-bullet">2</span>
-              <span>Data dasar bersumber dari <strong>arsip data pemilih Desa Rowoindah tahun 2019</strong>. Sangat wajar bila terdapat banyak perbedaan dengan kondisi sekarang—misalnya warga yang baru memenuhi syarat usia, perubahan status perkawinan, pindah domisili, atau warga yang telah berpulang.</span>
-            </li>
-            <li>
-              <span class="note-bullet">3</span>
-              <span>Masukan maupun koreksi yang disampaikan warga melalui WhatsApp semata-mata membantu merapikan <strong>basis data mandiri di portal ini</strong>, dan tidak menggantikan proses administrasi resmi pada dokumen KTP/KK maupun pendataan instansi terkait.</span>
-            </li>
-          </ul>
-        </div>
-
-        <!-- KOMUNITAS & KONTAK -->
-        <div class="section-card">
-          <div class="section-head">
-            <div class="section-head-left">
-              <div class="icon-box blue">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-              </div>
-              <div>
-                <h2 class="section-title">Ruang Warga &amp; Komunikasi</h2>
-                <p class="section-sub">Berbagi info seputar Desa Rowoindah dengan santai</p>
-              </div>
-            </div>
-          </div>
-
-          <p class="community-desc">
-            Portal ini sengaja tidak memakai kolom komentar terbuka agar warga tidak keliru menuliskan data pribadi di ruang publik. Diskusi santai tetap lewat grup Facebook komunitas, dan koreksi data langsung ke WhatsApp admin.
-          </p>
-
-          <div class="action-stack">
-            <a class="btn-fb" target="_blank" rel="noopener noreferrer" href="https://web.facebook.com/groups/593639800834193">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
-              </svg>
-              <span>Gabung Grup FB Info Warga Rowoindah Jember</span>
-            </a>
-            <a class="btn-wa-outline" target="_blank" rel="noopener noreferrer" href="https://wa.me/6281249111226?text=Halo%20Admin%20Info%20Warga%20Rowoindah%2C%20saya%20ingin%20bertanya%20atau%20memberi%20masukan%20terkait%20portal%20rowoindah.my.id.">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.43-9.88 9.89-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
-              </svg>
-              <span>Sapa Admin via WhatsApp (0812-4911-1226)</span>
-            </a>
-            <div class="share-row">
-              <a class="btn-share-sub" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=Cek%20referensi%20arsip%20data%20warga%20Desa%20Rowoindah%20(basis%202019)%20%26%20pintasan%20Cek%20Bansos%20di%20https%3A%2F%2Frowoindah.my.id">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.43-9.88 9.89-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88z"/>
-                </svg>
-                <span>Bagikan ke WA</span>
+                <span>Gabung Grup FB Info Warga Rowoindah Jember</span>
               </a>
-              <button type="button" class="btn-share-sub" onclick="salinLinkPortal()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+
+              <a class="btn-wa-outline" target="_blank" rel="noopener noreferrer" href="https://wa.me/6281249111226?text=Halo%20Admin%20Info%20Warga%20Rowoindah%2C%20saya%20ingin%20bertanya%20atau%20memberi%20masukan%20terkait%20portal%20rowoindah.my.id.">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.43-9.88 9.89-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
                 </svg>
-                <span>Salin Link Web</span>
-              </button>
+                <span>Sapa Admin via WhatsApp (0812-4911-1226)</span>
+              </a>
+
+              <div class="share-row">
+                <a class="btn-share-sub" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=Cek%20referensi%20arsip%20data%20warga%20Desa%20Rowoindah%20(basis%202019)%20%26%20pintasan%20Cek%20BSU%20Kemnaker%20di%20https%3A%2F%2Frowoindah.my.id">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.43-9.88 9.89-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88z"/>
+                  </svg>
+                  <span>Bagikan ke WA</span>
+                </a>
+                <button type="button" class="btn-share-sub" onclick="salinLinkPortal()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>Salin Link Web</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- FAQ INTERAKTIF -->
-        <div class="section-card">
-          <div class="section-head">
-            <div class="section-head-left">
-              <div class="icon-box">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                </svg>
-              </div>
-              <div>
-                <h2 class="section-title">Pertanyaan Umum (FAQ)</h2>
-                <p class="section-sub">Ketuk pertanyaan untuk melihat penjelasannya</p>
-              </div>
-            </div>
+    <!-- FAQ -->
+    <section class="band" id="sec-faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Bantuan &amp; Penjelasan</div>
+            <h2 class="sec-title">Pertanyaan Umum (FAQ)</h2>
+            <p class="sec-desc">Ketuk pertanyaan untuk melihat penjelasannya</p>
           </div>
+        </div>
 
-          <details>
+        <div class="faq-grid">
+          <details class="faq-item">
             <summary>
               <span>Dari mana sumber data pada halaman ini?</span>
               <span class="faq-toggle">+</span>
             </summary>
-            <p>Basis datanya berasal dari arsip <strong>DPT &amp; DPTb Pilkades tahun 2019</strong> Desa Rowoindah yang dirapikan kembali secara mandiri. Karena jarak waktunya cukup jauh dari kondisi hari ini, wajar sekali jika banyak data yang belum sesuai—seperti warga yang baru cukup umur, perubahan status menikah/cerai, warga yang pindah domisili, telah berpulang, atau penyesuaian RT/RW.</p>
+            <p>Basis datanya berasal dari arsip <strong>DPT &amp; DPTb Pilkades tahun 2019</strong> Desa Rowoindah yang dirapikan kembali secara mandiri. Karena jarak waktunya cukup jauh dari kondisi hari ini, wajar sekali jika banyak data yang belum sesuai&mdash;seperti warga yang baru cukup umur, perubahan status menikah/cerai, pindah domisili, telah berpulang, atau penyesuaian RT/RW.</p>
           </details>
 
-          <details>
+          <details class="faq-item">
             <summary>
               <span>Apakah web ini terikat dengan Pemerintah Desa atau RT/RW?</span>
               <span class="faq-toggle">+</span>
@@ -2357,7 +2307,7 @@
             <p><strong>Tidak.</strong> Portal ini murni dikelola secara mandiri oleh F41Z di luar jalur resmi Pemerintah Desa, pengurus RT/RW, maupun Dukcapil. Tujuannya sekadar menyediakan sarana pengecekan awal dan referensi komunitas yang ringan, terbuka, serta fleksibel bagi warga yang membutuhkannya.</p>
           </details>
 
-          <details>
+          <details class="faq-item">
             <summary>
               <span>Mengapa tidak bisa mencari berdasarkan nama saja?</span>
               <span class="faq-toggle">+</span>
@@ -2365,7 +2315,7 @@
             <p>Demi menjaga privasi warga. Pencarian bebas bermodal nama berisiko menampilkan daftar warga lain yang kebetulan bernama sama atau memudahkan pengambilan data secara massal. Jika warga lupa NIK atau masuk kategori arsip NIK belum lengkap, silakan konfirmasi langsung lewat WhatsApp admin.</p>
           </details>
 
-          <details>
+          <details class="faq-item">
             <summary>
               <span>Mengapa NIK saya belum ditemukan saat dicek?</span>
               <span class="faq-toggle">+</span>
@@ -2373,7 +2323,7 @@
             <p>Selain kemungkinan salah ketik satu angka, penyebab tersering adalah data dasar yang dipakai masih mengacu pada <strong>arsip tahun 2019</strong>. Warga yang baru memiliki KTP setelah 2019, baru pindah masuk, atau belum masuk dalam arsip tersebut otomatis belum tercatat. Anda bisa mengirim info via WhatsApp jika berkenan datanya ditambahkan di database portal ini.</p>
           </details>
 
-          <details>
+          <details class="faq-item">
             <summary>
               <span>Apa yang terjadi jika saya mengirim koreksi lewat WhatsApp?</span>
               <span class="faq-toggle">+</span>
@@ -2381,56 +2331,84 @@
             <p>Admin hanya dapat membantu mencatat atau memperbarui data tersebut di dalam <strong>database pribadi portal ini saja</strong>. Untuk pembaruan resmi pada KTP, KK, atau administrasi kependudukan lainnya, warga tetap dapat mengurusnya melalui layanan resmi kependudukan sesuai ketentuan yang berlaku.</p>
           </details>
 
-          <details>
+          <details class="faq-item">
             <summary>
               <span>Bagaimana privasi NIK &amp; statistik kunjungan dikelola?</span>
               <span class="faq-toggle">+</span>
             </summary>
-            <p>Portal ini tidak menyediakan daftar terbuka ataupun fitur unduh massal. Pengecekan dilakukan satu per satu menggunakan 16 digit NIK sendiri, lalu hasil yang ditampilkan terbatas pada Nama, Dusun, RT/RW, dan status validasi tanpa tanggal lahir maupun NIK utuh. Penghitung kunjungan dan statistik web hanya merekam jumlah kunjungan umum tanpa menyimpan NIK yang Anda cari.</p>
+            <p>Portal ini tidak menyediakan daftar terbuka ataupun fitur unduh massal. Pengecekan dilakukan satu per satu menggunakan 16 digit NIK sendiri, lalu hasil yang ditampilkan terbatas pada Nama, Dusun, RT/RW, dan status validasi tanpa tanggal lahir maupun NIK utuh. Penghitung kunjungan hanya merekam jumlah kunjungan umum tanpa menyimpan NIK yang Anda cari.</p>
           </details>
         </div>
+      </div>
+    </section>
+  </main>
 
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <div class="footer-brand">rowoindah.my.id &bull; Inisiatif Warga Mandiri</div>
+        <div class="footer-meta">Dikelola oleh <strong>F41Z</strong> &bull; Admin Grup FB Info Warga Rowoindah Jember</div>
+      </div>
+      <div class="footer-badges">
+        <span class="footer-tag">Bukan situs resmi Pemerintah Desa Rowoindah</span>
       </div>
     </div>
-
-    <!-- COUNTER PENGUNJUNG -->
-    <div class="visitor-bar" aria-label="Statistik kunjungan portal">
-      <span class="visitor-item">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-          <circle cx="12" cy="12" r="3"></circle>
-        </svg>
-        <span>Total Kunjungan:</span>
-        <strong id="visitTotal">&mdash;</strong>
-      </span>
-      <span class="visitor-sep" aria-hidden="true">&bull;</span>
-      <span class="visitor-item">
-        <span>Hari Ini:</span>
-        <strong id="visitToday">&mdash;</strong>
-      </span>
-    </div>
-
-    <!-- FOOTER -->
-    <div class="footer">
-      <div><strong>rowoindah.my.id</strong> &bull; Inisiatif Warga Mandiri</div>
-      <div>Dikelola oleh <strong>F41Z</strong> &bull; Admin Grup FB Info Warga Rowoindah Jember</div>
-      <div class="footer-tag">Bukan situs resmi Pemerintah Desa Rowoindah</div>
-    </div>
-
-  </div>
+  </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- WIDGET BUBBLE CHAT AI ASISTEN JARWO -->
+  <div class="chat-fab-wrap">
+    <div class="chat-teaser" id="chatTeaser">
+      <button type="button" class="chat-teaser-btn" id="chatTeaserText">Bingung soal arsip 2019 atau arti status? Sini tanya Jarwo bro!</button>
+      <button type="button" class="chat-teaser-close" id="chatTeaserClose" aria-label="Tutup sapaan">&times;</button>
+    </div>
+    <button type="button" class="chat-fab" id="chatFab" aria-label="Buka Asisten Jarwo">
+      <span class="chat-fab-dot" aria-hidden="true"></span>
+      <span>Tanya JARWO</span>
+    </button>
+  </div>
+
+  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Asisten Jarwo Info Warga Rowoindah">
+    <div class="chat-head">
+      <div>
+        <div class="chat-head-title">Asisten Jarwo</div>
+        <div class="chat-head-sub">Bot santai Rowoindah &bull; Tanpa akses Kopi dan Rokok</div>
+      </div>
+      <button type="button" class="chat-close" id="chatClose" aria-label="Tutup chat">&times;</button>
+    </div>
+
+    <div class="chat-body" id="chatBody"></div>
+
+    <div class="chat-quick" id="chatQuick">
+      <button type="button" class="chat-chip" data-q="Apa arti status hijau dan merah?">Arti Status</button>
+      <button type="button" class="chat-chip" data-q="Dari mana sumber data arsip 2019 ini?">Arsip 2019</button>
+      <button type="button" class="chat-chip" data-q="Kenapa NIK saya belum ditemukan?">NIK Tak Muncul</button>
+      <button type="button" class="chat-chip" data-q="Bagaimana cara koreksi data ke admin?">Koreksi / WA</button>
+    </div>
+
+    <form class="chat-form" id="chatForm">
+      <input
+        type="text"
+        class="chat-input"
+        id="chatInput"
+        maxlength="350"
+        placeholder="Tulis pertanyaan singkat..."
+        autocomplete="off"
+      />
+      <button type="submit" class="chat-send" id="chatSend">Kirim</button>
+    </form>
+    <div class="chat-foot-note">Jangan kirim 16 digit NIK di chat. Gunakan kotak pencarian utama.</div>
+  </div>
+
   <script>
     // =========================================================================
-    // KONFIGURASI UTAMA (seluruh kunci publik sudah terpasang siap pakai)
+    // KONFIGURASI UTAMA
     // =========================================================================
-
     const API_URL = 'https://script.google.com/macros/s/AKfycbxwAqo_mCQWi7DxMrC1MmlV9oXx9rqlvirG0Tj3gGYY1b1DZaV04rdSvDuE6mrX0ymm/exec';
     const NOMOR_WA_ADMIN = '6281249111226';
-    const TURNSTILE_SITE_KEY = '';
     const PORTAL_URL = 'https://rowoindah.my.id';
-
     // =========================================================================
 
     const inputNik = document.getElementById('nik');
@@ -2441,22 +2419,10 @@
     const boxHasil = document.getElementById('hasil');
     const toastEl = document.getElementById('toast');
 
-    const turnstileWrap = document.getElementById('turnstileWrap');
-    const turnstileStatus = document.getElementById('turnstileStatus');
-    let turnstileToken = '';
-    let turnstileWidgetId = null;
     let toastTimer = null;
 
     const fmtAngka = new Intl.NumberFormat('id-ID');
     const ikonWa = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.43-9.88 9.89-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>';
-
-    // Sorot pill navigasi aktif saat diklik
-    document.querySelectorAll('.qnav-pill').forEach(function (pill) {
-      pill.addEventListener('click', function () {
-        document.querySelectorAll('.qnav-pill').forEach(function (p) { p.classList.remove('active'); });
-        pill.classList.add('active');
-      });
-    });
 
     function escapeHtml(teks) {
       return String(teks || '').replace(/[&<>"']/g, function (c) {
@@ -2504,7 +2470,7 @@
       document.getElementById('iconMoon').style.display = dark ? 'none' : 'block';
       document.getElementById('iconSun').style.display = dark ? 'block' : 'none';
       const metaTheme = document.getElementById('metaThemeColor');
-      if (metaTheme) metaTheme.setAttribute('content', dark ? '#0b1410' : '#15803d');
+      if (metaTheme) metaTheme.setAttribute('content', dark ? '#0a120e' : '#0f5132');
     }
 
     function toggleTheme() {
@@ -2516,9 +2482,38 @@
 
     syncThemeUI();
 
+    /* === ACTIVE NAV SCROLL SPY === */
+    (function initNavSpy() {
+      const sections = ['sec-nik', 'sec-bansos', 'sec-arsip', 'sec-darurat', 'sec-info', 'sec-faq'];
+      const desktopLinks = document.querySelectorAll('.nav-link');
+      const mobileLinks = document.querySelectorAll('.mnav-pill');
+
+      function setActive(id) {
+        desktopLinks.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+        mobileLinks.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) setActive(entry.target.id);
+          });
+        }, { rootMargin: '-25% 0px -60% 0px', threshold: 0 });
+
+        sections.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) observer.observe(el);
+        });
+      }
+    })();
+
     /* === BAGIKAN & SALIN LINK === */
     function bagikanPortal() {
-      const teks = 'Cek referensi arsip data warga Desa Rowoindah (basis 2019) & pintasan Cek Bansos di ' + PORTAL_URL;
+      const teks = 'Cek referensi arsip data warga Desa Rowoindah (basis 2019) & pintasan Cek BSU Kemnaker di ' + PORTAL_URL;
       if (navigator.share) {
         navigator.share({
           title: 'Info & Cek Data Warga — Desa Rowoindah',
@@ -2676,7 +2671,7 @@
 
     muatStatistikPortal();
 
-    /* === PINTASAN BANSOS & SALIN NIK === */
+    /* === PINTASAN BSU & SALIN NIK === */
     function salinNikSebelumBuka(namaLayanan) {
       const nik = inputNik.value.replace(/\D/g, '').trim();
       if (nik.length === 16) {
@@ -2698,54 +2693,6 @@
       showToast('NIK (' + nik.substring(0, 6) + '******' + nik.substring(12, 16) + ') berhasil disalin!');
     }
 
-    /* === CLOUDFLARE TURNSTILE === */
-    function initTurnstile() {
-      const key = String(TURNSTILE_SITE_KEY || '').trim();
-      if (!key) return;
-
-      turnstileWrap.classList.add('active');
-      window.onTurnstilePortalLoad = function () {
-        if (!window.turnstile) return;
-        turnstileWidgetId = window.turnstile.render('#turnstileWidget', {
-          sitekey: key,
-          theme: isDarkMode() ? 'dark' : 'light',
-          size: 'flexible',
-          callback: function (token) {
-            turnstileToken = token;
-            turnstileStatus.textContent = '';
-            turnstileStatus.className = 'turnstile-status';
-          },
-          'expired-callback': function () {
-            turnstileToken = '';
-            turnstileStatus.textContent = 'Verifikasi kedaluwarsa, silakan centang ulang.';
-            turnstileStatus.className = 'turnstile-status warn';
-          },
-          'error-callback': function () {
-            turnstileToken = '';
-            turnstileStatus.textContent = 'Verifikasi gagal dimuat. Periksa koneksi lalu coba lagi.';
-            turnstileStatus.className = 'turnstile-status warn';
-          }
-        });
-      };
-
-      const s = document.createElement('script');
-      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstilePortalLoad&render=explicit';
-      s.async = true;
-      s.defer = true;
-      document.head.appendChild(s);
-    }
-
-    initTurnstile();
-
-    function resetTurnstileJikaAktif() {
-      if (turnstileWidgetId !== null && window.turnstile) {
-        turnstileToken = '';
-        turnstileStatus.textContent = '';
-        turnstileStatus.className = 'turnstile-status';
-        try { window.turnstile.reset(turnstileWidgetId); } catch (e) {}
-      }
-    }
-
     /* === INPUT NIK & PENCARIAN === */
     function updateIndikatorNik() {
       const clean = inputNik.value.replace(/\D/g, '').slice(0, 16);
@@ -2762,13 +2709,12 @@
     }
 
     inputNik.addEventListener('input', updateIndikatorNik);
-
     inputNik.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') cariData();
     });
 
-    /* === ANTI-SPAM & KONTROL SESI (TANPA CLOUDFLARE) === */
-    const JEDA_CEK_DETIK = 3; // Sesuai jeda sesi 3 detik di Code.gs
+    /* === PENGAMAN 3 LAPIS (ANTI-SPAM, VALIDASI NIK, TOKEN SESI) === */
+    const JEDA_CEK_DETIK = 3;
     let klikLog = [];
     let sedangCek = false;
     let cooldownSampai = 0;
@@ -2845,14 +2791,16 @@
     async function cariData() {
       const now = Date.now();
 
-      // Klik 3x berturut-turut dalam 10 detik -> abaikan diam-diam tanpa msg box
-      klikLog = klikLog.filter(function (t) { return (now - t) < 10000; });
-      if (klikLog.length >= 3) return;
-      klikLog.push(now);
-      if (klikLog.length >= 3) return;
-
-      // Sedang proses atau masih dalam jeda 3 detik -> abaikan diam-diam
+      // Sedang proses atau masih dalam jeda 3 detik -> abaikan
       if (sedangCek || now < cooldownSampai) return;
+
+      // Maksimal 3 percobaan per 10 detik
+      klikLog = klikLog.filter(function (t) { return (now - t) < 10000; });
+      if (klikLog.length >= 3) {
+        showToast('Terlalu cepat bro, tunggu beberapa detik sebelum cek lagi.');
+        return;
+      }
+      klikLog.push(now);
 
       const nik = inputNik.value.replace(/\D/g, '').trim();
 
@@ -2875,7 +2823,6 @@
       }
 
       setLoading(true);
-      // Hasil sebelumnya tidak ditutup, hanya diredupkan sebentar
       if (boxHasil.style.display === 'block') {
         boxHasil.classList.add('is-updating');
       }
@@ -2887,7 +2834,6 @@
         if (!response.ok) throw new Error('HTTP ' + response.status);
         let res = await response.json();
 
-        // Jika token kedaluwarsa (>30 menit), perbarui otomatis 1x
         if (res && res.errorCode === 'SESSION_EXPIRED') {
           token = await pastikanTokenSesi(true);
           url = API_URL + '?nik=' + encodeURIComponent(nik) + '&st=' + encodeURIComponent(token);
@@ -2910,7 +2856,7 @@
         mulaiCooldownTombol(JEDA_CEK_DETIK);
       }
     }
-    
+
     function tampilkanHasil(res, nikAsli) {
       boxHasil.style.display = 'block';
       window.LAST_CHECK_CONTEXT = null;
@@ -2976,7 +2922,6 @@
           catatan = 'Nama ini ditemukan pada arsip data portal tanpa catatan peringatan. Jika ada perubahan data (seperti pindah alamat, RT/RW, atau ejaan nama), Anda bisa mengirim catatan koreksi ke admin untuk pembaruan di database portal ini.';
           labelTombolWa = 'Sampaikan Koreksi via WhatsApp';
           break;
-
         case 'AKTIF':
           boxClass = 'res-ok';
           pillClass = 'pill-ok';
@@ -2986,7 +2931,6 @@
           catatan = 'Data ini sudah ditandai aktif pada database portal tanpa catatan peringatan. Jika ada perubahan alamat, RT/RW, atau ejaan nama, silakan kirim masukan ke admin.';
           labelTombolWa = 'Sampaikan Koreksi via WhatsApp';
           break;
-
         case 'BARU':
           boxClass = 'res-ok';
           pillClass = 'pill-ok';
@@ -2996,31 +2940,26 @@
           catatan = 'Data ini tercatat sebagai tambahan data baru pada database portal. Jika ada kekeliruan penulisan nama atau RT/RW, silakan beri tahu admin.';
           labelTombolWa = 'Sampaikan Koreksi via WhatsApp';
           break;
-
         case 'MENINGGAL':
           labelStatus = 'PERINGATAN • MENINGGAL';
           teksValidasi = 'Meninggal';
           catatan = 'Pada arsip portal ini tertera keterangan telah berpulang (meninggal dunia). Apabila keterangan tersebut keliru, silakan sampaikan konfirmasi ke admin agar segera diperbaiki.';
           break;
-
         case 'PINDAH':
           labelStatus = 'PERINGATAN • PINDAH';
           teksValidasi = 'Pindah';
           catatan = 'Pada arsip portal ini tertera keterangan pindah domisili. Apabila informasi tersebut kurang sesuai, silakan konfirmasi ke admin agar data di portal ini dapat diperbarui.';
           break;
-
         case 'GANDA':
           labelStatus = 'PERINGATAN • DATA GANDA';
           teksValidasi = 'Ganda';
           catatan = 'Data ini ditandai indikasi ganda pada arsip lama. Silakan bantu konfirmasi ke admin dengan menyebutkan data yang sesuai agar catatan portal ini bisa dirapikan.';
           break;
-
         case 'CEK NIK':
           labelStatus = 'PERINGATAN • CEK NIK';
           teksValidasi = 'Cek NIK';
           catatan = 'NIK pada arsip ini diberi tanda perlu pengecekan ulang (kemungkinan belum lengkap atau ada selisih angka pada arsip lama). Silakan konfirmasi ke admin agar bisa disesuaikan.';
           break;
-
         case 'CEK NIK (GANDA)':
           labelStatus = 'PERINGATAN • CEK NIK (GANDA)';
           teksValidasi = 'Cek NIK (Ganda)';
@@ -3035,11 +2974,8 @@
         status: teksValidasi,
         sumber: sumberDpt
       };
-  
-      const tambahanPesanWa = (valClass === 'val-err')
-        ? ' (Catatan status: ' + teksValidasi + ')'
-        : '';
 
+      const tambahanPesanWa = (valClass === 'val-err') ? ' (Catatan status: ' + teksValidasi + ')' : '';
       const pesanWa = encodeURIComponent(
         'Halo Admin Info Warga Rowoindah, saya ingin menyampaikan catatan/koreksi untuk arsip di rowoindah.my.id atas nama ' +
         res.nama + ' (Dusun ' + res.dusun + ' RT ' + res.rt + '/RW ' + res.rw + ')' + tambahanPesanWa + '.'
@@ -3060,53 +2996,8 @@
         '<div class="note">' + catatan + '</div>' +
         '<a class="wa-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">' + ikonWa + '<span>' + labelTombolWa + '</span></a>';
     }
-  </script>
 
-  <!-- === WIDGET BUBBLE CHAT AI === -->
-  <div class="chat-fab-wrap">
-    <div class="chat-teaser" id="chatTeaser">
-      <span id="chatTeaserText" style="cursor:pointer;">Bingung soal arsip 2019 atau arti status? Sini tanya Jarwo bro!</span>
-      <button type="button" class="chat-teaser-close" id="chatTeaserClose" aria-label="Tutup sapaan">&times;</button>
-    </div>
-    <button type="button" class="chat-fab" id="chatFab" aria-label="Buka Asisten Jarwo">
-      <span class="chat-fab-dot" aria-hidden="true"></span>
-      <span>Tanya JARWO</span>
-    </button>
-  </div>
-
-  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Asisten Jarwo Info Warga Rowoindah">
-    <div class="chat-head">
-      <div>
-        <div class="chat-head-title">Asisten Jarwo</div>
-        <div class="chat-head-sub">Bot santai Rowoindah &bull; Tanpa akses Kopi dan Rokok</div>
-      </div>
-      <button type="button" class="chat-close" id="chatClose" aria-label="Tutup chat">&times;</button>
-    </div>
-
-    <div class="chat-body" id="chatBody"></div>
-
-    <div class="chat-quick" id="chatQuick">
-      <button type="button" class="chat-chip" data-q="Apa arti status hijau dan merah?">Arti Status</button>
-      <button type="button" class="chat-chip" data-q="Dari mana sumber data arsip 2019 ini?">Arsip 2019</button>
-      <button type="button" class="chat-chip" data-q="Kenapa NIK saya belum ditemukan?">NIK Tak Muncul</button>
-      <button type="button" class="chat-chip" data-q="Bagaimana cara koreksi data ke admin?">Koreksi / WA</button>
-    </div>
-
-    <form class="chat-form" id="chatForm">
-      <input
-        type="text"
-        class="chat-input"
-        id="chatInput"
-        maxlength="350"
-        placeholder="Tulis pertanyaan singkat..."
-        autocomplete="off"
-      />
-      <button type="submit" class="chat-send" id="chatSend">Kirim</button>
-    </form>
-    <div class="chat-foot-note">Jangan kirim 16 digit NIK di chat. Gunakan kotak pencarian utama.</div>
-  </div>
-
-  <script>
+    /* === ASISTEN JARWO === */
     (function () {
       const fab = document.getElementById('chatFab');
       const panel = document.getElementById('chatPanel');
@@ -3127,7 +3018,7 @@
       const daftarSapaan = ['boss', 'bro', 'bang', 'boy', 'bwang'];
       const sapaanSesi = daftarSapaan[Math.floor(Math.random() * daftarSapaan.length)];
       teaserText.textContent = 'Bingung soal arsip 2019 atau arti status? Sini tanya Jarwo ' + sapaanSesi + '!';
-      
+
       function formatPesanChat(teks) {
         return String(teks || '')
           .replace(/&/g, '&amp;')
@@ -3136,7 +3027,7 @@
           .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
           .replace(/^\s*[\*\-]\s+/gm, '• ');
       }
-      
+
       function addMsg(teks, dari, extraClass) {
         const div = document.createElement('div');
         div.className = 'chat-msg ' + dari + (extraClass ? ' ' + extraClass : '');
@@ -3149,7 +3040,7 @@
         body.scrollTop = body.scrollHeight;
         return div;
       }
-      
+
       function fallbackLokal(teksAsli) {
         const q = String(teksAsli || '').trim().toLowerCase();
         if (q.includes('tgl') || q.includes('tanggal lahir') || q.includes('ulang tahun')) {
@@ -3218,7 +3109,7 @@
 
           loadingBubble.classList.remove('typing');
           loadingBubble.innerHTML = formatPesanChat(balasan);
-          
+
           if (data && data.ok) {
             chatHistory.push({ role: 'model', text: balasan });
             if (chatHistory.length > 6) chatHistory.shift();
@@ -3275,7 +3166,8 @@
       });
     })();
   </script>
-  
-  <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3ed63f96b09543f9b03183a659e80c90"}'></script><!-- End Cloudflare Web Analytics -->
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3ed63f96b09543f9b03183a659e80c90"}'></script>
 </body>
 </html>
