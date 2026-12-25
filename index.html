@@ -1330,6 +1330,268 @@
       .share-row { grid-template-columns: 1fr; }
       .local-strip { font-size: 10.8px; padding: 6px 10px; }
     }
+
+    /* === BUBBLE CHAT AI ASISTEN WARGA (ALA MESSENGER) === */
+    .chat-fab-wrap {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 990;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .chat-teaser {
+      background: var(--kartu);
+      color: var(--teks);
+      border: 1px solid var(--garis);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      max-width: 230px;
+      box-shadow: var(--bayangan);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      animation: chatPop 0.25s ease-out;
+    }
+
+    .chat-teaser.hidden {
+      display: none;
+    }
+
+    .chat-teaser-close {
+      background: transparent;
+      border: none;
+      color: var(--teks-muted);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .chat-fab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(15, 63, 36, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .chat-fab:hover {
+      transform: translateY(-2px);
+      filter: brightness(0.96);
+    }
+
+    .chat-fab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fde68a;
+      box-shadow: 0 0 0 3px rgba(253, 230, 138, 0.3);
+    }
+
+    .chat-panel {
+      position: fixed;
+      right: 16px;
+      bottom: 76px;
+      z-index: 995;
+      width: min(355px, calc(100vw - 24px));
+      height: min(490px, calc(100vh - 108px));
+      background: var(--kartu);
+      color: var(--teks);
+      border: 1px solid var(--garis);
+      border-radius: 18px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: chatPop 0.2s ease-out;
+    }
+
+    .chat-panel.open {
+      display: flex;
+    }
+
+    @keyframes chatPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .chat-head {
+      background: linear-gradient(135deg, #16a34a, #0f3f24);
+      color: #ffffff;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .chat-head-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chat-head-sub {
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .chat-close {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #ffffff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      background: var(--panel);
+    }
+
+    .chat-msg {
+      max-width: 88%;
+      padding: 9px 12px;
+      border-radius: 13px;
+      font-size: 12.6px;
+      line-height: 1.48;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    .chat-msg.bot {
+      align-self: flex-start;
+      background: var(--kartu);
+      color: var(--teks);
+      border: 1px solid var(--garis);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: #15803d;
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-msg.typing {
+      color: var(--teks-muted);
+      font-style: italic;
+    }
+
+    .chat-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--kartu);
+      border-top: 1px solid var(--garis-halus);
+      flex-shrink: 0;
+    }
+
+    .chat-chip {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--sage-border);
+      background: var(--sage);
+      color: var(--teks);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .chat-chip:hover {
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+      padding: 9px 10px 10px;
+      background: var(--kartu);
+      border-top: 1px solid var(--garis);
+      flex-shrink: 0;
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid var(--garis);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 12.6px;
+      background: var(--input-bg);
+      color: var(--teks);
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--segar);
+    }
+
+    .chat-send {
+      background: #15803d;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 13px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-send:disabled {
+      background: #64748b;
+      cursor: not-allowed;
+    }
+
+    .chat-foot-note {
+      font-size: 10.5px;
+      color: var(--teks-muted);
+      text-align: center;
+      padding: 4px 10px 7px;
+      background: var(--kartu);
+    }
   </style>
 </head>
 <body>
@@ -2187,6 +2449,7 @@
 
 function tampilkanHasil(res, nikAsli) {
       boxHasil.style.display = 'block';
+      window.LAST_CHECK_CONTEXT = null; // <-- reset dulu tiap cek baru
 
       if (res.error) {
         boxHasil.className = 'result res-warn';
@@ -2314,6 +2577,13 @@ function tampilkanHasil(res, nikAsli) {
 
       const labelStatusLengkap = labelStatus + ' • ' + sumberDpt;
 
+      // === TEMPEL BARIS POINT 3 DI SINI ===
+      window.LAST_CHECK_CONTEXT = {
+        dusun: res.dusun,
+        status: teksValidasi,
+        sumber: sumberDpt
+      };
+  
       const tambahanPesanWa = (valClass === 'val-err')
         ? ' (Catatan status: ' + teksValidasi + ')'
         : '';
@@ -2339,6 +2609,209 @@ function tampilkanHasil(res, nikAsli) {
         '<a class="wa-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">' + ikonWa + '<span>' + labelTombolWa + '</span></a>';
     }
   </script>
+
+  <!-- === WIDGET BUBBLE CHAT AI === -->
+  <div class="chat-fab-wrap">
+    <div class="chat-teaser" id="chatTeaser">
+      <span id="chatTeaserText" style="cursor:pointer;">Ada yang mau ditanyakan soal arsip 2019 atau arti status?</span>
+      <button type="button" class="chat-teaser-close" id="chatTeaserClose" aria-label="Tutup sapaan">&times;</button>
+    </div>
+    <button type="button" class="chat-fab" id="chatFab" aria-label="Buka Asisten AI Rowoindah">
+      <span class="chat-fab-dot" aria-hidden="true"></span>
+      <span>Tanya Asisten AI</span>
+    </button>
+  </div>
+
+  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Asisten AI Info Warga Rowoindah">
+    <div class="chat-head">
+      <div>
+        <div class="chat-head-title">Asisten AI Rowoindah</div>
+        <div class="chat-head-sub">Panduan cepat arsip 2019 &bull; Tanpa akses NIK/Tgl Lahir</div>
+      </div>
+      <button type="button" class="chat-close" id="chatClose" aria-label="Tutup chat">&times;</button>
+    </div>
+
+    <div class="chat-body" id="chatBody"></div>
+
+    <div class="chat-quick" id="chatQuick">
+      <button type="button" class="chat-chip" data-q="Apa arti status hijau dan merah?">Arti Status</button>
+      <button type="button" class="chat-chip" data-q="Dari mana sumber data arsip 2019 ini?">Arsip 2019</button>
+      <button type="button" class="chat-chip" data-q="Kenapa NIK saya belum ditemukan?">NIK Tak Muncul</button>
+      <button type="button" class="chat-chip" data-q="Bagaimana cara koreksi data ke admin?">Koreksi / WA</button>
+    </div>
+
+    <form class="chat-form" id="chatForm">
+      <input
+        type="text"
+        class="chat-input"
+        id="chatInput"
+        maxlength="350"
+        placeholder="Tulis pertanyaan singkat..."
+        autocomplete="off"
+      />
+      <button type="submit" class="chat-send" id="chatSend">Kirim</button>
+    </form>
+    <div class="chat-foot-note">Jangan kirim 16 digit NIK di chat. Gunakan kotak pencarian utama.</div>
+  </div>
+
+  <script>
+    (function () {
+      const fab = document.getElementById('chatFab');
+      const panel = document.getElementById('chatPanel');
+      const closeBtn = document.getElementById('chatClose');
+      const teaser = document.getElementById('chatTeaser');
+      const teaserText = document.getElementById('chatTeaserText');
+      const teaserClose = document.getElementById('chatTeaserClose');
+      const body = document.getElementById('chatBody');
+      const form = document.getElementById('chatForm');
+      const input = document.getElementById('chatInput');
+      const quick = document.getElementById('chatQuick');
+      const sendBtn = document.getElementById('chatSend');
+
+      const apiEndpoint = (typeof API_URL !== 'undefined') ? API_URL : '';
+      const chatHistory = [];
+      let sudahSapa = false;
+      let sedangKirim = false;
+
+      function addMsg(teks, dari, extraClass) {
+        const div = document.createElement('div');
+        div.className = 'chat-msg ' + dari + (extraClass ? ' ' + extraClass : '');
+        div.textContent = teks;
+        body.appendChild(div);
+        body.scrollTop = body.scrollHeight;
+        return div;
+      }
+
+      function fallbackLokal(teksAsli) {
+        const q = String(teksAsli || '').trim().toLowerCase();
+        if (q.includes('tgl') || q.includes('tanggal lahir') || q.includes('ulang tahun')) {
+          return 'Demi privasi warga, portal ini tidak menampilkan maupun memproses tanggal lahir.';
+        }
+        if (q.includes('status') || q.includes('hijau') || q.includes('merah') || q.includes('valid')) {
+          return 'Hijau berarti tercatat di arsip 2019 tanpa peringatan. Merah berarti ada catatan (Cek NIK, Ganda, Pindah, atau Meninggal) yang perlu dikonfirmasi ke WA Admin 0812-4911-1226.';
+        }
+        if (q.includes('2019') || q.includes('sumber') || q.includes('resmi') || q.includes('pantarlih')) {
+          return 'Portal ini adalah inisiatif mandiri F41Z berbasis arsip DPT Pilkades 2019 (bukan sensus Pantarlih dan bukan situs resmi Pemdes/Dukcapil).';
+        }
+        if (q.includes('tidak ditemukan') || q.includes('belum ditemukan') || q.includes('tak muncul')) {
+          return 'Wajar jika NIK belum muncul bila baru cukup umur setelah 2019, pindah masuk, atau ada selisih ketik di arsip lama. Anda bisa kirim info ke WA Admin 0812-4911-1226.';
+        }
+        if (q.includes('wa') || q.includes('admin') || q.includes('koreksi') || q.includes('lapor')) {
+          return 'Untuk koreksi atau penambahan data di database portal ini, silakan hubungi WA Admin di 0812-4911-1226.';
+        }
+        return 'Jalur asisten AI sedang sibuk. Untuk bantuan cepat atau koreksi data, silakan hubungi WA Admin di 0812-4911-1226.';
+      }
+
+      async function kirimKeAi(teksUser) {
+        if (sedangKirim) return;
+
+        // Guard privasi di sisi browser
+        if (teksUser.replace(/\D/g, '').length >= 16) {
+          addMsg('Demi privasi, jangan ketik 16 digit NIK di kolom chat ini. Silakan masukkan NIK langsung di kotak pencarian utama halaman ini ya.', 'bot');
+          return;
+        }
+        if (/tanggal\s*lahir|tgl\s*lahir/i.test(teksUser)) {
+          addMsg('Demi privasi warga, portal ini tidak menyimpan atau menampilkan tanggal lahir pada layanan chat maupun hasil pencarian.', 'bot');
+          return;
+        }
+
+        if (!apiEndpoint) {
+          addMsg(fallbackLokal(teksUser), 'bot');
+          return;
+        }
+
+        sedangKirim = true;
+        sendBtn.disabled = true;
+        chatHistory.push({ role: 'user', text: teksUser });
+        if (chatHistory.length > 6) chatHistory.shift();
+
+        const loadingBubble = addMsg('Sedang mengetik...', 'bot', 'typing');
+
+        try {
+          const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+          const timer = controller ? setTimeout(function () { controller.abort(); }, 22000) : null;
+
+          const resp = await fetch(apiEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'chat',
+              messages: chatHistory,
+              lastContext: window.LAST_CHECK_CONTEXT || null
+            }),
+            signal: controller ? controller.signal : undefined
+          });
+
+          if (timer) clearTimeout(timer);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+
+          const data = await resp.json();
+          const balasan = (data && data.reply) ? String(data.reply).trim() : fallbackLokal(teksUser);
+
+          loadingBubble.classList.remove('typing');
+          loadingBubble.textContent = balasan;
+
+          if (data && data.ok) {
+            chatHistory.push({ role: 'model', text: balasan });
+            if (chatHistory.length > 6) chatHistory.shift();
+          }
+        } catch (err) {
+          loadingBubble.classList.remove('typing');
+          loadingBubble.textContent = fallbackLokal(teksUser);
+        } finally {
+          sedangKirim = false;
+          sendBtn.disabled = false;
+          body.scrollTop = body.scrollHeight;
+        }
+      }
+
+      function bukaPanel() {
+        teaser.classList.add('hidden');
+        panel.classList.add('open');
+        if (!sudahSapa) {
+          addMsg('Halo! Saya Asisten AI Info Warga Desa Rowoindah. Silakan pilih pertanyaan cepat di bawah atau ketik pertanyaan singkat Anda.', 'bot');
+          sudahSapa = true;
+        }
+        setTimeout(function () { input.focus(); }, 150);
+      }
+
+      function tutupPanel() {
+        panel.classList.remove('open');
+      }
+
+      fab.addEventListener('click', function () {
+        panel.classList.contains('open') ? tutupPanel() : bukaPanel();
+      });
+
+      closeBtn.addEventListener('click', tutupPanel);
+      teaserText.addEventListener('click', bukaPanel);
+      teaserClose.addEventListener('click', function () {
+        teaser.classList.add('hidden');
+      });
+
+      quick.addEventListener('click', function (e) {
+        const btn = e.target.closest('.chat-chip');
+        if (!btn || sedangKirim) return;
+        const q = btn.getAttribute('data-q');
+        addMsg(q, 'user');
+        kirimKeAi(q);
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const val = input.value.trim();
+        if (!val || sedangKirim) return;
+        addMsg(val, 'user');
+        input.value = '';
+        kirimKeAi(val);
+      });
+
+      // Jika ingin panel chat langsung terbuka otomatis saat halaman dibuka,
+      // hapus tanda // di baris bawah ini:
+      // setTimeout(bukaPanel, 1200);
+    })();
+  </script>
+  
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3ed63f96b09543f9b03183a659e80c90"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
