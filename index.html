@@ -2672,6 +2672,8 @@ function tampilkanHasil(res, nikAsli) {
       const chatHistory = [];
       let sudahSapa = false;
       let sedangKirim = false;
+      const daftarSapaan = ['boss', 'bro', 'bang', 'boy', 'bwang'];
+      const sapaanSesi = daftarSapaan[Math.floor(Math.random() * daftarSapaan.length)];
 
       function formatPesanChat(teks) {
         return String(teks || '')
