@@ -521,11 +521,17 @@
       transform: translateY(0);
     }
 
-    .btn-primary:disabled {
+    .btn-primary:disabled,
+    .btn-primary.is-busy {
       background: #64748b;
       box-shadow: none;
       cursor: not-allowed;
       transform: none;
+    }
+
+    .result.is-updating {
+      opacity: 0.6;
+      transition: opacity 0.2s ease;
     }
 
     .spinner {
@@ -2221,6 +2227,7 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (!data || !data.ok) return;
+          if (data.sessionToken) window.__ROWO_SESSION_TOKEN = data.sessionToken;
 
           if (shouldHit) {
             try { sessionStorage.setItem('rowoindah_visit_counted', '1'); } catch (e) {}
@@ -2381,6 +2388,61 @@
       if (e.key === 'Enter') cariData();
     });
 
+/* === ANTI-SPAM & KONTROL SESI (TANPA CLOUDFLARE) === */
+    const JEDA_CEK_DETIK = 3; // Sesuai jeda sesi 3 detik di Code.gs
+    let klikLog = [];
+    let sedangCek = false;
+    let cooldownSampai = 0;
+    let cooldownTimer = null;
+
+    function isNikNgawur(nik) {
+      if (!/^\d{16}$/.test(nik)) return true;
+      if (/^(\d)\1{15}$/.test(nik)) return true;
+      if (/^00/.test(nik)) return true;
+      const pola = [
+        '1234567890123456',
+        '0123456789012345',
+        '9876543210987654',
+        '1234567812345678',
+        '0000000000000001'
+      ];
+      return pola.indexOf(nik) !== -1;
+    }
+
+    async function pastikanTokenSesi(paksaBaru) {
+      if (!paksaBaru && window.__ROWO_SESSION_TOKEN) {
+        return window.__ROWO_SESSION_TOKEN;
+      }
+      const r = await fetch(API_URL + '?action=token');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (d && d.sessionToken) {
+        window.__ROWO_SESSION_TOKEN = d.sessionToken;
+        return d.sessionToken;
+      }
+      return '';
+    }
+
+    function mulaiCooldownTombol(detik) {
+      if (cooldownTimer) clearInterval(cooldownTimer);
+      cooldownSampai = Date.now() + (detik * 1000);
+      let sisa = detik;
+      btnCek.classList.add('is-busy');
+      btnCek.innerHTML = '<span>Tunggu ' + sisa + ' detik...</span>';
+
+      cooldownTimer = setInterval(function () {
+        sisa--;
+        if (sisa <= 0) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+          cooldownSampai = 0;
+          setLoading(false);
+        } else {
+          btnCek.innerHTML = '<span>Tunggu ' + sisa + ' detik...</span>';
+        }
+      }, 1000);
+    }
+
     btnClear.addEventListener('click', function () {
       inputNik.value = '';
       updateIndikatorNik();
@@ -2389,10 +2451,12 @@
     });
 
     function setLoading(aktif) {
-      btnCek.disabled = aktif;
+      sedangCek = aktif;
       if (aktif) {
+        btnCek.classList.add('is-busy');
         btnCek.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Memeriksa data...</span>';
       } else {
+        btnCek.classList.remove('is-busy');
         btnCek.innerHTML =
           '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' +
           '<span>Cek Status</span>';
@@ -2400,6 +2464,17 @@
     }
 
     async function cariData() {
+      const now = Date.now();
+
+      // Klik 3x berturut-turut dalam 10 detik -> abaikan diam-diam tanpa msg box
+      klikLog = klikLog.filter(function (t) { return (now - t) < 10000; });
+      if (klikLog.length >= 3) return;
+      klikLog.push(now);
+      if (klikLog.length >= 3) return;
+
+      // Sedang proses atau masih dalam jeda 3 detik -> abaikan diam-diam
+      if (sedangCek || now < cooldownSampai) return;
+
       const nik = inputNik.value.replace(/\D/g, '').trim();
 
       if (nik.length !== 16) {
@@ -2411,40 +2486,52 @@
         return;
       }
 
-      const turnstileAktif = String(TURNSTILE_SITE_KEY || '').trim() !== '';
-      if (turnstileAktif && !turnstileToken) {
+      if (isNikNgawur(nik)) {
         boxHasil.style.display = 'block';
         boxHasil.className = 'result res-warn';
         boxHasil.innerHTML =
-          '<div class="status-pill pill-warn">VERIFIKASI KEAMANAN</div>' +
-          '<div class="note">Silakan tunggu atau selesaikan kotak verifikasi Cloudflare di atas terlebih dahulu sebelum mengecek data.</div>';
+          '<div class="status-pill pill-warn">FORMAT TIDAK VALID</div>' +
+          '<div class="note">NIK tidak valid. Silakan periksa kembali 16 digit angka pada KTP atau Kartu Keluarga Anda.</div>';
         return;
       }
 
       setLoading(true);
-      boxHasil.style.display = 'none';
+      // Hasil sebelumnya tidak ditutup, hanya diredupkan sebentar
+      if (boxHasil.style.display === 'block') {
+        boxHasil.classList.add('is-updating');
+      }
 
       try {
-        let url = API_URL + '?nik=' + encodeURIComponent(nik);
-        if (turnstileAktif && turnstileToken) {
-          url += '&turnstileToken=' + encodeURIComponent(turnstileToken);
-        }
-        const response = await fetch(url);
+        let token = await pastikanTokenSesi(false);
+        let url = API_URL + '?nik=' + encodeURIComponent(nik) + '&st=' + encodeURIComponent(token);
+        let response = await fetch(url);
         if (!response.ok) throw new Error('HTTP ' + response.status);
-        const res = await response.json();
+        let res = await response.json();
+
+        // Jika token kedaluwarsa (>30 menit), perbarui otomatis 1x
+        if (res && res.errorCode === 'SESSION_EXPIRED') {
+          token = await pastikanTokenSesi(true);
+          url = API_URL + '?nik=' + encodeURIComponent(nik) + '&st=' + encodeURIComponent(token);
+          response = await fetch(url);
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          res = await response.json();
+        }
+
+        boxHasil.classList.remove('is-updating');
         tampilkanHasil(res, nik);
       } catch (err) {
+        boxHasil.classList.remove('is-updating');
         boxHasil.style.display = 'block';
         boxHasil.className = 'result res-err';
         boxHasil.innerHTML =
           '<div class="status-pill pill-err">KONEKSI TERGANGGU</div>' +
           '<div class="note">Belum berhasil terhubung ke server data saat ini. Silakan periksa koneksi internet dan coba beberapa saat lagi.</div>';
       } finally {
-        setLoading(false);
-        if (turnstileAktif) resetTurnstileJikaAktif();
+        sedangCek = false;
+        mulaiCooldownTombol(JEDA_CEK_DETIK);
       }
     }
-
+    
 function tampilkanHasil(res, nikAsli) {
       boxHasil.style.display = 'block';
       window.LAST_CHECK_CONTEXT = null; // <-- reset dulu tiap cek baru
