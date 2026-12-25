@@ -1888,21 +1888,34 @@
       -webkit-backdrop-filter: blur(16px);
     }
 
-    /* Clean Velvety Emerald Hero with Silky Ambient Light Gradient (Polos & Halus) */
+    /* Deep Velvet Emerald-Obsidian Hero with Architectural Hairline Grid & Aurora */
     .hero {
       background:
-        radial-gradient(ellipse 72% 62% at 18% 12%, rgba(253, 230, 138, 0.16), transparent 62%),
-        radial-gradient(ellipse 64% 68% at 84% 85%, rgba(34, 197, 94, 0.24), transparent 66%),
-        radial-gradient(ellipse 55% 50% at 52% 45%, rgba(20, 83, 45, 0.45), transparent 72%),
-        linear-gradient(148deg, #124829 0%, #0b331d 50%, #061d10 100%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        radial-gradient(ellipse 65% 55% at 14% 16%, rgba(253, 230, 138, 0.18), transparent 60%),
+        radial-gradient(ellipse 55% 60% at 88% 82%, rgba(16, 185, 129, 0.26), transparent 62%),
+        linear-gradient(142deg, #0d3b22 0%, #072616 48%, #04150c 100%);
+      border-bottom: 1px solid rgba(253, 230, 138, 0.16);
     }
 
     html[data-theme="dark"] .hero {
       background:
-        radial-gradient(ellipse 72% 62% at 18% 12%, rgba(253, 230, 138, 0.11), transparent 62%),
-        radial-gradient(ellipse 64% 68% at 84% 85%, rgba(34, 197, 94, 0.18), transparent 66%),
-        linear-gradient(148deg, #0c351e 0%, #072113 52%, #04120a 100%);
+        radial-gradient(ellipse 65% 55% at 14% 16%, rgba(253, 230, 138, 0.13), transparent 60%),
+        radial-gradient(ellipse 55% 60% at 88% 82%, rgba(16, 185, 129, 0.20), transparent 62%),
+        linear-gradient(142deg, #092b18 0%, #051c10 52%, #030e08 100%);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+      background-size: 48px 48px;
+      -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 42%, #000 25%, transparent 100%);
+      mask-image: radial-gradient(ellipse 85% 80% at 50% 42%, #000 25%, transparent 100%);
+      z-index: 0;
     }
 
     .hero-orb {
@@ -2106,15 +2119,39 @@
         background-color 0.25s ease;
     }
 
+    .shortcut-card::before,
+    .emergency-card::before,
+    .kpi-card::before,
+    .surface-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(34, 197, 94, 0.12),
+        rgba(245, 158, 11, 0.05) 40%,
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .shortcut-card:hover::before,
+    .emergency-card:hover::before,
+    .kpi-card:hover::before,
+    .surface-card:hover::before {
+      opacity: 1;
+    }
+
     .shortcut-card:hover,
     .emergency-card:hover,
     .kpi-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(22, 163, 74, 0.34);
-      background: var(--glass-strong);
+      transform: translateY(-5px);
+      border-color: rgba(22, 163, 74, 0.42);
       box-shadow:
         var(--glass-shine),
-        0 18px 36px -14px rgba(15, 63, 36, 0.18);
+        0 20px 40px -14px rgba(15, 63, 36, 0.22);
     }
 
     .kpi-num {
@@ -2942,6 +2979,18 @@
       }, { rootMargin: '0px 0px 40px 0px', threshold: 0.01 });
 
       targets.forEach(function (el) { io.observe(el); });
+    })();
+
+    /* === INTERACTIVE GLASS SPOTLIGHT (DESKTOP) === */
+    (function initGlassSpotlight() {
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
+      document.addEventListener('pointermove', function (e) {
+        const card = e.target.closest('.shortcut-card, .emergency-card, .kpi-card, .surface-card');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+      }, { passive: true });
     })();
 
     /* === BAGIKAN & SALIN LINK === */
