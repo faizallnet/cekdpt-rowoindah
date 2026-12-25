@@ -344,7 +344,41 @@
         linear-gradient(140deg, #0d361e 0%, #092415 52%, #05140c 100%);
     }
 
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 24px 24px;
+      -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%);
+      mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%);
+      opacity: 0.7;
+      z-index: 0;
+    }
+
+    .hero-watermark {
+      position: absolute;
+      left: 44%;
+      top: 54%;
+      transform: translate(-50%, -50%);
+      width: 500px;
+      max-width: 85vw;
+      height: auto;
+      opacity: 0.065;
+      pointer-events: none;
+      user-select: none;
+      filter: saturate(0.7) contrast(1.05);
+      z-index: 0;
+    }
+
+    html[data-theme="dark"] .hero-watermark {
+      opacity: 0.055;
+    }
+
     .hero-grid {
+      position: relative;
+      z-index: 1;
       display: grid;
       grid-template-columns: 1fr;
       gap: 28px;
@@ -357,16 +391,52 @@
 
     .hero-emblem-row {
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 16px;
     }
 
+    .logo-desa-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-desa-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253, 230, 138, 0.30) 0%, rgba(34, 197, 94, 0.14) 48%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
     .logo-desa {
-      width: 68px;
-      height: 68px;
+      position: relative;
+      z-index: 1;
+      width: 112px;
+      height: auto;
+      display: block;
       object-fit: contain;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.30));
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.38)) drop-shadow(0 0 16px rgba(253, 230, 138, 0.22));
+    }
+
+    .hero-emblem-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-loc-note {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(241, 245, 249, 0.82);
+      letter-spacing: 0.01em;
     }
 
     .badge-top {
@@ -1743,6 +1813,18 @@
         gap: 44px;
       }
       .hero-copy { text-align: left; }
+      .hero-emblem-row {
+        flex-direction: row;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+      .hero-emblem-meta {
+        align-items: flex-start;
+      }
+      .logo-desa {
+        width: 126px;
+      }
       .hero-sub { margin: 0 0 22px; }
       .trust-pills { justify-content: flex-start; }
       .hero-meta-strip { justify-content: flex-start; }
@@ -1845,23 +1927,36 @@
   <main>
     <!-- HERO SECTION FULL-WIDTH -->
     <section class="hero" id="sec-nik">
+      <img
+        src="logo.png"
+        alt=""
+        aria-hidden="true"
+        class="hero-watermark"
+        decoding="async"
+        onerror="this.style.display='none'"
+      />
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <div class="hero-emblem-row">
-            <picture>
-              <source srcset="logo.webp" type="image/webp">
-              <img
-                src="logo.png"
-                alt="Logo Desa Rowoindah"
-                class="logo-desa"
-                width="68"
-                height="68"
-                fetchpriority="high"
-                decoding="async"
-                onerror="this.parentElement.style.display='none'"
-              />
-            </picture>
-            <span class="badge-top"><span class="badge-dot"></span>Inisiatif Warga &amp; Komunitas</span>
+            <div class="logo-desa-wrap">
+              <picture>
+                <source srcset="logo.webp" type="image/webp">
+                <img
+                  src="logo.png"
+                  alt="Logo Desa Rowoindah"
+                  class="logo-desa"
+                  width="126"
+                  height="118"
+                  fetchpriority="high"
+                  decoding="async"
+                  onerror="this.closest('.logo-desa-wrap').style.display='none'"
+                />
+              </picture>
+            </div>
+            <div class="hero-emblem-meta">
+              <span class="badge-top"><span class="badge-dot"></span>Inisiatif Warga &amp; Komunitas</span>
+              <span class="hero-loc-note">Kec. Ajung, Kab. Jember, Jawa Timur</span>
+            </div>
           </div>
 
           <h1>Info &amp; Cek Data Warga <span>Desa Rowoindah</span></h1>
