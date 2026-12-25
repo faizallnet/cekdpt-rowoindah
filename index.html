@@ -910,6 +910,98 @@
       line-height: 1.42;
     }
 
+/* === KONTAK DARURAT LOKAL === */
+    .icon-box.red {
+      background: var(--val-err-bg);
+      border-color: rgba(239, 68, 68, 0.32);
+      color: var(--val-err-teks);
+    }
+
+    .emergency-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .emergency-item {
+      background: var(--panel);
+      border: 1px solid var(--garis);
+      border-radius: 13px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .emergency-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .emergency-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--teks);
+      line-height: 1.25;
+    }
+
+    .emergency-desc {
+      font-size: 11.5px;
+      color: var(--teks-muted);
+      margin-top: 2px;
+      line-height: 1.38;
+    }
+
+    .emergency-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--val-err-bg);
+      color: var(--val-err-teks);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .emergency-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .em-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--garis);
+      background: var(--kartu);
+      color: var(--teks);
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .em-btn:hover {
+      border-color: var(--segar);
+      transform: translateY(-1px);
+    }
+
+    .em-btn.call {
+      background: var(--biru-muda);
+      border-color: var(--biru-border);
+      color: var(--biru-teks);
+    }
+
+    .em-btn.wa {
+      background: var(--sage);
+      border-color: var(--sage-border);
+      color: var(--val-ok-teks);
+    }
+    
     /* === STATISTIK & MINI-GRAFIK BAR DUSUN === */
     .stats-grid {
       display: grid;
@@ -1860,6 +1952,107 @@
       </p>
     </div>
 
+    <!-- KONTAK DARURAT LOKAL -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="icon-box red">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="section-title">Kontak Darurat Lokal</h2>
+            <p class="section-sub">Layanan cepat Kec. Ajung &amp; Kab. Jember (ketuk untuk hubungi)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="emergency-list">
+        <!-- Puskesmas Ajung -->
+        <div class="emergency-item">
+          <div class="emergency-top">
+            <div>
+              <div class="emergency-name">Puskesmas Ajung</div>
+              <div class="emergency-desc">Layanan kesehatan &amp; UGD Kecamatan Ajung</div>
+            </div>
+            <span class="emergency-tag">24 Jam</span>
+          </div>
+          <div class="emergency-actions">
+            <a class="em-btn call" href="tel:0331757681">Telp (0331) 757681</a>
+            <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6285141058979">WA 0851-4105-8979</a>
+          </div>
+        </div>
+
+        <!-- PSC 119 Dinkes Jember -->
+        <div class="emergency-item">
+          <div class="emergency-top">
+            <div>
+              <div class="emergency-name">PSC 119 Dinkes Jember</div>
+              <div class="emergency-desc">Alternatif ambulans darurat medis gratis</div>
+            </div>
+            <span class="emergency-tag">24 Jam</span>
+          </div>
+          <div class="emergency-actions">
+            <a class="em-btn call" href="tel:112">Darurat 112</a>
+            <a class="em-btn call" href="tel:0331425222">(0331) 425-222</a>
+            <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6282132666119">WA 0821-3266-6119</a>
+          </div>
+        </div>
+
+        <!-- Damkar Jember -->
+        <div class="emergency-item">
+          <div class="emergency-top">
+            <div>
+              <div class="emergency-name">Damkar Jember</div>
+              <div class="emergency-desc">Pemadam kebakaran &amp; evakuasi darurat</div>
+            </div>
+            <span class="emergency-tag">24 Jam</span>
+          </div>
+          <div class="emergency-actions">
+            <a class="em-btn call" href="tel:113">113 / 112</a>
+            <a class="em-btn call" href="tel:0331321213">(0331) 321213</a>
+            <a class="em-btn call" href="tel:0331326726">(0331) 326726</a>
+            <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6282122119113">WA 0821-2211-9113</a>
+          </div>
+        </div>
+
+        <!-- Polsek Ajung / Polri -->
+        <div class="emergency-item">
+          <div class="emergency-top">
+            <div>
+              <div class="emergency-name">Polri / Polres Jember</div>
+              <div class="emergency-desc">Layanan darurat kepolisian (Polsek Ajung &amp; Polres)</div>
+            </div>
+            <span class="emergency-tag">24 Jam</span>
+          </div>
+          <div class="emergency-actions">
+            <a class="em-btn call" href="tel:110">Darurat Polri 110</a>
+            <a class="em-btn call" href="tel:0331484285">Polres (0331) 484285</a>
+          </div>
+        </div>
+
+        <!-- PLN Gangguan -->
+        <div class="emergency-item">
+          <div class="emergency-top">
+            <div>
+              <div class="emergency-name">PLN Gangguan</div>
+              <div class="emergency-desc">Lapor listrik padam / gangguan (atau via aplikasi PLN Mobile)</div>
+            </div>
+            <span class="emergency-tag">24 Jam</span>
+          </div>
+          <div class="emergency-actions">
+            <a class="em-btn call" href="tel:0331123">Telp (0331) 123</a>
+            <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/628122123123">WA 08122-123-123</a>
+          </div>
+        </div>
+      </div>
+
+      <p class="shortcut-note">
+        Catatan: Nomor piket langsung Polsek Ajung / Bhabinkamtibmas dan Ambulans Desa Rowoindah akan ditambahkan setelah dikonfirmasi aktif.
+      </p>
+    </div>
+    
     <!-- GAMBARAN ARSIP & REKAP ANONIM -->
     <div class="section-card">
       <div class="section-head">
