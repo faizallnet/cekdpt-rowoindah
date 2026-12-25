@@ -373,15 +373,7 @@
       flex-shrink: 0;
     }
 
-    .logo-desa-wrap::before {
-      content: "";
-      position: absolute;
-      inset: -14px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(253, 230, 138, 0.30) 0%, rgba(34, 197, 94, 0.14) 48%, transparent 72%);
-      pointer-events: none;
-      z-index: 0;
-    }
+
 
     .logo-desa {
       position: relative;
@@ -1840,21 +1832,11 @@
     }
 
     body {
-      background:
-        radial-gradient(ellipse 60% 45% at 6% 14%, rgba(16, 185, 129, 0.13), transparent 60%),
-        radial-gradient(ellipse 50% 40% at 94% 28%, rgba(217, 119, 6, 0.11), transparent 58%),
-        radial-gradient(ellipse 55% 45% at 18% 82%, rgba(21, 128, 61, 0.10), transparent 60%),
-        #f3f7f4;
-      background-attachment: fixed;
+      background: #f5f8f6;
     }
 
     html[data-theme="dark"] body {
-      background:
-        radial-gradient(ellipse 60% 45% at 6% 14%, rgba(16, 185, 129, 0.16), transparent 60%),
-        radial-gradient(ellipse 50% 40% at 94% 28%, rgba(245, 158, 11, 0.10), transparent 58%),
-        radial-gradient(ellipse 55% 45% at 18% 82%, rgba(13, 148, 136, 0.12), transparent 60%),
-        #050d09;
-      background-attachment: fixed;
+      background: #07110c;
     }
 
     /* Glass Navbar with luminous hairline */
@@ -1888,71 +1870,15 @@
       -webkit-backdrop-filter: blur(16px);
     }
 
-    /* Deep Velvet Emerald-Obsidian Hero with Architectural Hairline Grid & Aurora */
+    /* Spotless Hero Surface (Bebas 8-bit Color Banding) */
     .hero {
-      background:
-        radial-gradient(ellipse 65% 55% at 14% 16%, rgba(253, 230, 138, 0.18), transparent 60%),
-        radial-gradient(ellipse 55% 60% at 88% 82%, rgba(16, 185, 129, 0.26), transparent 62%),
-        linear-gradient(142deg, #0d3b22 0%, #072616 48%, #04150c 100%);
-      border-bottom: 1px solid rgba(253, 230, 138, 0.16);
+      background: #0d3b22;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     html[data-theme="dark"] .hero {
-      background:
-        radial-gradient(ellipse 65% 55% at 14% 16%, rgba(253, 230, 138, 0.13), transparent 60%),
-        radial-gradient(ellipse 55% 60% at 88% 82%, rgba(16, 185, 129, 0.20), transparent 62%),
-        linear-gradient(142deg, #092b18 0%, #051c10 52%, #030e08 100%);
-    }
-
-    .hero::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
-      background-size: 48px 48px;
-      -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 42%, #000 25%, transparent 100%);
-      mask-image: radial-gradient(ellipse 85% 80% at 50% 42%, #000 25%, transparent 100%);
-      z-index: 0;
-    }
-
-    .hero-orb {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      filter: blur(64px);
-      z-index: 0;
-      will-change: transform;
-    }
-
-    .hero-orb-1 {
-      width: 380px;
-      height: 380px;
-      top: -110px;
-      left: -80px;
-      background: radial-gradient(circle, rgba(253, 230, 138, 0.25), transparent 68%);
-      animation: orbFloatA 15s ease-in-out infinite alternate;
-    }
-
-    .hero-orb-2 {
-      width: 420px;
-      height: 420px;
-      right: -90px;
-      bottom: -120px;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.34), transparent 68%);
-      animation: orbFloatB 18s ease-in-out infinite alternate;
-    }
-
-    @keyframes orbFloatA {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(32px, 24px) scale(1.1); }
-    }
-
-    @keyframes orbFloatB {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-28px, -22px) scale(1.08); }
+      background: #071c11;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
 
     .hero h1 {
@@ -1998,30 +1924,19 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
     }
 
-    /* Flagship Frosted Glass Search Card with Champagne-Emerald Edge */
+    /* Crisp Clean Search Card (Tanpa Double Border & Tanpa Shadow Banding) */
     .search-card {
       position: relative;
-      background: var(--glass-strong);
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border: 1px solid var(--glass-border);
-      box-shadow:
-        var(--glass-shine),
-        0 0 0 1px rgba(253, 230, 138, 0.18),
-        0 30px 64px -18px rgba(2, 18, 10, 0.56);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      background: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.22);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .search-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 20px;
-      right: 20px;
-      height: 1.5px;
-      background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.72), rgba(34, 197, 94, 0.65), transparent);
-      border-radius: 99px;
-      pointer-events: none;
+    html[data-theme="dark"] .search-card {
+      background: #0e1e16;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.36);
     }
 
     input[type="tel"] {
@@ -2119,39 +2034,15 @@
         background-color 0.25s ease;
     }
 
-    .shortcut-card::before,
-    .emergency-card::before,
-    .kpi-card::before,
-    .surface-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(
-        260px circle at var(--mx, 50%) var(--my, 0%),
-        rgba(34, 197, 94, 0.12),
-        rgba(245, 158, 11, 0.05) 40%,
-        transparent 72%
-      );
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-    }
-
-    .shortcut-card:hover::before,
-    .emergency-card:hover::before,
-    .kpi-card:hover::before,
-    .surface-card:hover::before {
-      opacity: 1;
-    }
-
     .shortcut-card:hover,
     .emergency-card:hover,
     .kpi-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(22, 163, 74, 0.42);
+      transform: translateY(-3px);
+      border-color: rgba(22, 163, 74, 0.34);
+      background: var(--glass-strong);
       box-shadow:
         var(--glass-shine),
-        0 20px 40px -14px rgba(15, 63, 36, 0.22);
+        0 18px 36px -14px rgba(15, 63, 36, 0.18);
     }
 
     .kpi-num {
@@ -2205,6 +2096,284 @@
       .reveal { opacity: 1; transform: none; transition: none; }
       .btn-primary::after { display: none; }
     }
+    /* === SMART CITY / EXECUTIVE GOVTECH UPGRADES === */
+    .kpi-num, .stat-num, .issue-val, .exec-val, .step-num, .digit-badge {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Extra bottom breathing room in hero for floating bar */
+    .hero { padding-bottom: 68px; }
+    @media (min-width: 900px) {
+      .hero { padding: 56px 0 84px; }
+    }
+
+    /* 1. Floating Executive Summary Bar */
+    .exec-bar-wrap {
+      position: relative;
+      z-index: 20;
+      margin-top: -36px;
+      margin-bottom: 12px;
+    }
+
+    .exec-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow:
+        var(--glass-shine),
+        0 18px 42px -14px rgba(6, 36, 20, 0.20);
+      overflow: hidden;
+    }
+
+    .exec-cell {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-bottom: 1px solid var(--garis-halus);
+      border-right: 1px solid var(--garis-halus);
+    }
+
+    .exec-cell:nth-child(2n) { border-right: none; }
+    .exec-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+    .exec-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--teks-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .exec-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--teks);
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .exec-sub {
+      font-size: 11.5px;
+      color: var(--teks-muted);
+      font-weight: 500;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+      animation: statusPulse 2.2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes statusPulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    @media (min-width: 860px) {
+      .exec-bar {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .exec-cell {
+        padding: 18px 22px;
+        border-bottom: none;
+        border-right: 1px solid var(--garis-halus);
+      }
+      .exec-cell:nth-child(2n) { border-right: 1px solid var(--garis-halus); }
+      .exec-cell:last-child { border-right: none; }
+    }
+
+    /* 2. Alur Cara Cek 3 Langkah */
+    .steps-band {
+      padding: 28px 0 12px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .step-card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-ring);
+      box-shadow: var(--glass-shine), 0 8px 24px -14px rgba(15, 63, 36, 0.10);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+
+    .step-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(22, 163, 74, 0.30);
+    }
+
+    .step-num {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      background: linear-gradient(145deg, var(--utama), var(--emas));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--teks);
+      margin: 0 0 4px;
+    }
+
+    .step-desc {
+      font-size: 12.5px;
+      color: var(--teks-muted);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    @media (min-width: 860px) {
+      .steps-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+    }
+
+    /* 3. Skeleton Loading Shimmer */
+    .skel {
+      display: inline-block;
+      min-width: 44px;
+      height: 1.05em;
+      vertical-align: -0.12em;
+      border-radius: 6px;
+      color: transparent !important;
+      background: linear-gradient(90deg, var(--chip-bg) 25%, rgba(255, 255, 255, 0.55) 50%, var(--chip-bg) 75%);
+      background-size: 200% 100%;
+      animation: skelSweep 1.35s ease-in-out infinite;
+      user-select: none;
+    }
+
+    html[data-theme="dark"] .skel {
+      background: linear-gradient(90deg, #1d3127 25%, #2b4739 50%, #1d3127 75%);
+      background-size: 200% 100%;
+    }
+
+    @keyframes skelSweep {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* 4. Footer Multi-Kolom ala Portal Resmi */
+    .site-footer {
+      padding: 48px 0 92px;
+      border-top: 1px solid var(--garis);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--garis);
+      text-align: left;
+    }
+
+    .footer-col-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--teks);
+      margin: 0 0 12px;
+    }
+
+    .footer-desc {
+      font-size: 12.8px;
+      color: var(--teks-muted);
+      line-height: 1.6;
+      margin: 10px 0 14px;
+      max-width: 320px;
+    }
+
+    .footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .footer-links a,
+    .footer-links button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--teks-2);
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      transition: color 0.15s ease;
+    }
+
+    .footer-links a:hover,
+    .footer-links button:hover {
+      color: var(--utama);
+    }
+
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--teks-muted);
+      text-align: center;
+    }
+
+    @media (min-width: 768px) {
+      .footer-grid {
+        grid-template-columns: 1.5fr 1fr 1fr 1.15fr;
+        gap: 32px;
+      }
+      .site-footer { padding: 52px 0 44px; }
+      .footer-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot, .skel { animation: none; }
+    }
+
   </style>
 </head>
 <body>
@@ -2282,8 +2451,6 @@
   <main>
     <!-- HERO SECTION FULL-WIDTH -->
     <section class="hero" id="sec-nik">
-      <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
-      <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <div class="hero-emblem-row">
@@ -2319,11 +2486,7 @@
             <span class="pill">Privasi Terjaga</span>
           </div>
 
-          <div class="hero-meta-strip" aria-label="Statistik kunjungan portal">
-            <span>Total Kunjungan: <strong id="visitTotal">&mdash;</strong></span>
-            <span aria-hidden="true">&bull;</span>
-            <span>Hari Ini: <strong id="visitToday">&mdash;</strong></span>
-          </div>
+
         </div>
 
         <!-- KARTU PENCARIAN NIK -->
@@ -2371,6 +2534,63 @@
           </div>
 
           <div id="hasil" class="result" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLOATING EXECUTIVE SUMMARY BAR -->
+    <div class="exec-bar-wrap">
+      <div class="wrap">
+        <div class="exec-bar" aria-label="Ringkasan status portal Desa Rowoindah">
+          <div class="exec-cell">
+            <span class="exec-label">Status Portal</span>
+            <span class="exec-val"><span class="pulse-dot" aria-hidden="true"></span><span id="execStatusText">Aktif 24 Jam</span></span>
+            <span class="exec-sub" id="execSyncText">Koneksi server siap</span>
+          </div>
+          <div class="exec-cell">
+            <span class="exec-label">Arsip DPT 2019</span>
+            <span class="exec-val" id="execTotal">3.767</span>
+            <span class="exec-sub">Data referensi warga</span>
+          </div>
+          <div class="exec-cell">
+            <span class="exec-label">Cakupan Wilayah</span>
+            <span class="exec-val">2 Dusun &bull; 10 RW</span>
+            <span class="exec-sub">Rowo &amp; Langsepan</span>
+          </div>
+          <div class="exec-cell">
+            <span class="exec-label">Total Kunjungan</span>
+            <span class="exec-val"><span id="visitTotal" class="skel">000</span></span>
+            <span class="exec-sub">Hari ini: <strong id="visitToday" class="skel">00</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALUR CARA CEK 3 LANGKAH -->
+    <section class="steps-band" aria-label="Alur pengecekan data warga">
+      <div class="wrap">
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <div>
+              <h2 class="step-title">Masukkan 16 Digit NIK</h2>
+              <p class="step-desc">Ketik NIK sesuai KTP atau Kartu Keluarga pada kotak Cek Status di atas tanpa spasi.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <div>
+              <h2 class="step-title">Lihat Status &amp; Wilayah</h2>
+              <p class="step-desc">Portal menampilkan Nama, Dusun/RT/RW, status validasi arsip, dan NIK tersensor demi privasi.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <div>
+              <h2 class="step-title">Koreksi atau Lanjut Layanan</h2>
+              <p class="step-desc">Ajukan pembaruan via WA Admin bila ada catatan, atau buka pintasan resmi dengan NIK otomatis tersalin.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -2513,7 +2733,7 @@
             <div class="bar-block">
               <div class="bar-meta">
                 <span>Progres Pemeriksaan Status</span>
-                <strong id="statProgresText">Menunggu data...</strong>
+                <strong id="statProgresText" class="skel">Memuat...</strong>
               </div>
               <div class="bar-track" aria-label="Persentase entri yang sudah diberi penanda status">
                 <div class="bar-seg-check" id="barProgres" style="width: 0%;"></div>
@@ -2531,19 +2751,19 @@
             <div class="issue-grid">
               <div class="issue-tile">
                 <span class="issue-name">NIK Kosong / &ne; 16 Digit</span>
-                <span class="issue-val warn-red" id="issNikKurang">&mdash;</span>
+                <span class="issue-val warn-red skel" id="issNikKurang">00</span>
               </div>
               <div class="issue-tile">
                 <span class="issue-name">Indikasi Ganda</span>
-                <span class="issue-val" id="issGanda">&mdash;</span>
+                <span class="issue-val skel" id="issGanda">00</span>
               </div>
               <div class="issue-tile">
                 <span class="issue-name">Status: CEK NIK</span>
-                <span class="issue-val" id="issCekNik">&mdash;</span>
+                <span class="issue-val skel" id="issCekNik">00</span>
               </div>
               <div class="issue-tile">
                 <span class="issue-name">Cek NIK (Ganda)</span>
-                <span class="issue-val warn-red" id="issCekNikGanda">&mdash;</span>
+                <span class="issue-val warn-red skel" id="issCekNikGanda">00</span>
               </div>
             </div>
           </div>
@@ -2787,15 +3007,66 @@
     </section>
   </main>
 
-  <!-- FOOTER -->
+  <!-- FOOTER 4 KOLOM -->
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div>
-        <div class="footer-brand">rowoindah.my.id &bull; Inisiatif Warga Mandiri</div>
-        <div class="footer-meta">Dikelola oleh <strong>F41Z</strong> &bull; Admin Grup FB Info Warga Rowoindah Jember</div>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a href="#sec-nik" class="brand">
+            <span class="brand-mark">
+              <img src="logo.png" alt="Logo Desa Rowoindah" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://rowoindah.my.id/logo.png';}else{this.style.display='none';this.nextElementSibling.style.display='inline-flex';}">
+              <svg style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"></path>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name">Desa Rowoindah</span>
+              <span class="brand-sub">rowoindah.my.id</span>
+            </span>
+          </a>
+          <p class="footer-desc">
+            Portal mandiri berbasis komunitas untuk referensi arsip data warga Desa Rowoindah, Kec. Ajung, Kab. Jember, Jawa Timur.
+          </p>
+          <span class="footer-tag">Bukan situs resmi Pemerintah Desa Rowoindah</span>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Navigasi Portal</h3>
+          <ul class="footer-links">
+            <li><a href="#sec-nik">Cek Status NIK</a></li>
+            <li><a href="#sec-bansos">Pintasan Layanan Publik</a></li>
+            <li><a href="#sec-arsip">Rekap Anonim Arsip 2019</a></li>
+            <li><a href="#sec-darurat">Kontak Darurat Lokal</a></li>
+            <li><a href="#sec-info">Tentang &amp; Ruang Warga</a></li>
+            <li><a href="#sec-faq">Pertanyaan Umum (FAQ)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Layanan Instansi</h3>
+          <ul class="footer-links">
+            <li><a href="https://bsu.kemnaker.go.id/#pengecekanMandiri" target="_blank" rel="noopener noreferrer">BSU Kemnaker &#8599;</a></li>
+            <li><a href="https://cekbansos.kemensos.go.id/" target="_blank" rel="noopener noreferrer">Cek Bansos Kemensos &#8599;</a></li>
+            <li><a href="https://pip.kemendikdasmen.go.id/" target="_blank" rel="noopener noreferrer">PIP Kemendikdasmen &#8599;</a></li>
+            <li><a href="https://wa.me/628118165165?text=Halo%20PANDAWA" target="_blank" rel="noopener noreferrer">PANDAWA BPJS Kesehatan &#8599;</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Pengelola &amp; Kontak</h3>
+          <ul class="footer-links">
+            <li><span style="font-size:12.8px;color:var(--teks-muted);">Dikelola mandiri oleh <strong style="color:var(--teks);">F41Z</strong></span></li>
+            <li><a href="https://web.facebook.com/groups/593639800834193" target="_blank" rel="noopener noreferrer">Grup FB Info Warga Rowoindah &#8599;</a></li>
+            <li><a href="https://wa.me/6281249111226" target="_blank" rel="noopener noreferrer">WhatsApp Admin (0812-4911-1226)</a></li>
+            <li><button type="button" onclick="salinLinkPortal()">Salin Tautan Portal</button></li>
+          </ul>
+        </div>
       </div>
-      <div class="footer-badges">
-        <span class="footer-tag">Bukan situs resmi Pemerintah Desa Rowoindah</span>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 <strong>rowoindah.my.id</strong> &bull; Inisiatif Warga Mandiri Desa Rowoindah</span>
+        <span>Basis Arsip DPT 2019 &bull; Privasi Terjaga</span>
       </div>
     </div>
   </footer>
@@ -2957,7 +3228,7 @@
 
     /* === SMOOTH SCROLL-REVEAL === */
     (function initScrollReveal() {
-      const targets = document.querySelectorAll('.shortcut-card, .kpi-card, .surface-card, .emergency-card, details.faq-item');
+      const targets = document.querySelectorAll('.step-card, .shortcut-card, .kpi-card, .surface-card, .emergency-card, details.faq-item');
       if (!targets.length) return;
 
       if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -2979,18 +3250,6 @@
       }, { rootMargin: '0px 0px 40px 0px', threshold: 0.01 });
 
       targets.forEach(function (el) { io.observe(el); });
-    })();
-
-    /* === INTERACTIVE GLASS SPOTLIGHT (DESKTOP) === */
-    (function initGlassSpotlight() {
-      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
-      document.addEventListener('pointermove', function (e) {
-        const card = e.target.closest('.shortcut-card, .emergency-card, .kpi-card, .surface-card');
-        if (!card) return;
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-        card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-      }, { passive: true });
     })();
 
     /* === BAGIKAN & SALIN LINK === */
@@ -3089,10 +3348,20 @@
             try { sessionStorage.setItem('rowoindah_visit_counted', '1'); } catch (e) {}
           }
 
+          ['visitTotal', 'visitToday', 'statProgresText', 'issNikKurang', 'issGanda', 'issCekNik', 'issCekNikGanda'].forEach(function (id) {
+            var elSkel = document.getElementById(id);
+            if (elSkel) elSkel.classList.remove('skel');
+          });
+
           if (data.visits) {
             document.getElementById('visitTotal').textContent = fmtAngka.format(Number(data.visits.total) || 0);
             document.getElementById('visitToday').textContent = fmtAngka.format(Number(data.visits.today) || 0);
           }
+
+          var execStatusEl = document.getElementById('execStatusText');
+          var execSyncEl = document.getElementById('execSyncText');
+          if (execStatusEl) execStatusEl.textContent = 'Live • Online';
+          if (execSyncEl && data.updatedAt) execSyncEl.textContent = 'Sinkron ' + data.updatedAt + ' WIB';
 
           const a = data.archive;
           if (a && Number(a.total) > 0) {
@@ -3104,6 +3373,8 @@
             const pLang = dusunSum > 0 ? Math.round((100 - pRowo) * 10) / 10 : 50;
 
             document.getElementById('statTotal').textContent = fmtAngka.format(total);
+            var execTotalEl = document.getElementById('execTotal');
+            if (execTotalEl) execTotalEl.textContent = fmtAngka.format(total);
             document.getElementById('statRowo').textContent = fmtAngka.format(rowo);
             document.getElementById('statLang').textContent = fmtAngka.format(lang);
             document.getElementById('barRowo').style.width = pRowo + '%';
@@ -3146,6 +3417,16 @@
           }
         })
         .catch(function () {
+          ['visitTotal', 'visitToday', 'statProgresText', 'issNikKurang', 'issGanda', 'issCekNik', 'issCekNikGanda'].forEach(function (id) {
+            var elSkel = document.getElementById(id);
+            if (elSkel) elSkel.classList.remove('skel');
+          });
+          document.getElementById('visitTotal').textContent = '—';
+          document.getElementById('visitToday').textContent = '—';
+          document.getElementById('issNikKurang').textContent = '—';
+          document.getElementById('issGanda').textContent = '—';
+          document.getElementById('issCekNik').textContent = '—';
+          document.getElementById('issCekNikGanda').textContent = '—';
           document.getElementById('statProgresText').textContent = 'Arsip 2019';
           document.getElementById('issueTotalPill').textContent = 'Ringkasan offline';
         });
