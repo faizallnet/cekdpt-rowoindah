@@ -2403,6 +2403,143 @@
       .pulse-dot, .skel { animation: none; }
     }
 
+    /* === MODAL POPUP KACA HASIL CEK NIK === */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(4, 18, 11, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: min(460px, 100%);
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(22px) saturate(170%);
+      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 22px;
+      box-shadow: 0 28px 60px -16px rgba(4, 22, 12, 0.45);
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] .modal-card {
+      background: rgba(13, 27, 20, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 28px 64px -14px rgba(0, 0, 0, 0.68);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--garis-halus);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--teks);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .modal-sub {
+      font-size: 11.8px;
+      color: var(--teks-muted);
+      margin: 2px 0 0;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--garis);
+      background: var(--panel);
+      color: var(--teks-2);
+      font-size: 19px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--chip-bg);
+      color: var(--teks);
+    }
+
+    .modal-body {
+      padding: 16px 20px 20px;
+    }
+
+    .modal-body .result {
+      margin-top: 0;
+      display: block;
+      animation: none;
+    }
+
+    .modal-actions {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .modal-actions .wa-btn {
+      margin-top: 0;
+    }
+
+    .btn-modal-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--garis);
+      background: var(--panel);
+      color: var(--teks);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .btn-modal-secondary:hover {
+      border-color: var(--segar);
+      background: var(--sage);
+      color: var(--utama);
+    }
+
   </style>
 </head>
 <body>
@@ -2562,7 +2699,6 @@
             <span>Pencarian per individu. Hasil hanya menampilkan nama, dusun/RT/RW, status validasi, dan NIK tersensor tanpa tanggal lahir.</span>
           </div>
 
-          <div id="hasil" class="result" role="status" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -3100,6 +3236,22 @@
     </div>
   </footer>
 
+  <!-- MODAL POPUP KACA HASIL CEK NIK -->
+  <div class="modal-overlay" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="modalTitle">Hasil Pengecekan Arsip</h3>
+          <p class="modal-sub">Basis data referensi warga Desa Rowoindah</p>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseModal" onclick="tutupModalHasil(false)" aria-label="Tutup hasil">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="hasil" class="result" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- WIDGET BUBBLE CHAT AI ASISTEN JARWO -->
@@ -3560,10 +3712,41 @@
       }, 1000);
     }
 
+    const resultModal = document.getElementById('resultModal');
+
+    function bukaModalHasil() {
+      if (!resultModal) return;
+      resultModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function tutupModalHasil(fokusInput) {
+      if (!resultModal) return;
+      resultModal.classList.remove('open');
+      document.body.style.overflow = '';
+      if (fokusInput) {
+        inputNik.value = '';
+        updateIndikatorNik();
+        setTimeout(function () { inputNik.focus(); }, 120);
+      }
+    }
+
+    if (resultModal) {
+      resultModal.addEventListener('click', function (e) {
+        if (e.target === resultModal) tutupModalHasil(false);
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && resultModal && resultModal.classList.contains('open')) {
+        tutupModalHasil(false);
+      }
+    });
+
     btnClear.addEventListener('click', function () {
       inputNik.value = '';
       updateIndikatorNik();
-      boxHasil.style.display = 'none';
+      tutupModalHasil(false);
       inputNik.focus();
     });
 
@@ -3597,20 +3780,14 @@
       const nik = inputNik.value.replace(/\D/g, '').trim();
 
       if (nik.length !== 16) {
-        boxHasil.style.display = 'block';
-        boxHasil.className = 'result res-warn';
-        boxHasil.innerHTML =
-          '<div class="status-pill pill-warn">PERIKSA JUMLAH DIGIT</div>' +
-          '<div class="note">Silakan lengkapi menjadi tepat <strong>16 digit angka NIK</strong> (saat ini ' + nik.length + ' digit) agar pencarian bisa berjalan.</div>';
+        showToast('Lengkapi jadi tepat 16 digit NIK dulu (saat ini ' + nik.length + ' digit).');
+        inputNik.focus();
         return;
       }
 
       if (isNikNgawur(nik)) {
-        boxHasil.style.display = 'block';
-        boxHasil.className = 'result res-warn';
-        boxHasil.innerHTML =
-          '<div class="status-pill pill-warn">FORMAT TIDAK VALID</div>' +
-          '<div class="note">NIK tidak valid. Silakan periksa kembali 16 digit angka pada KTP atau Kartu Keluarga Anda.</div>';
+        showToast('Format NIK tidak valid. Periksa kembali 16 digit angka di KTP/KK Anda.');
+        inputNik.focus();
         return;
       }
 
@@ -3638,11 +3815,12 @@
         tampilkanHasil(res, nik);
       } catch (err) {
         boxHasil.classList.remove('is-updating');
-        boxHasil.style.display = 'block';
         boxHasil.className = 'result res-err';
         boxHasil.innerHTML =
           '<div class="status-pill pill-err">KONEKSI TERGANGGU</div>' +
-          '<div class="note">Belum berhasil terhubung ke server data saat ini. Silakan periksa koneksi internet dan coba beberapa saat lagi.</div>';
+          '<div class="note">Belum berhasil terhubung ke server data saat ini. Silakan periksa koneksi internet dan coba beberapa saat lagi.</div>' +
+          '<div class="modal-actions"><button type="button" class="btn-modal-secondary" onclick="tutupModalHasil(false)">Tutup</button></div>';
+        bukaModalHasil();
       } finally {
         sedangCek = false;
         mulaiCooldownTombol(JEDA_CEK_DETIK);
@@ -3653,11 +3831,15 @@
       boxHasil.style.display = 'block';
       window.LAST_CHECK_CONTEXT = null;
 
+      const tombolCekLain = '<button type="button" class="btn-modal-secondary" onclick="tutupModalHasil(true)">&#8592; Cek NIK Lain</button>';
+
       if (res.error) {
         boxHasil.className = 'result res-warn';
         boxHasil.innerHTML =
           '<div class="status-pill pill-warn">CATATAN</div>' +
-          '<div class="note">' + escapeHtml(res.error) + '</div>';
+          '<div class="note">' + escapeHtml(res.error) + '</div>' +
+          '<div class="modal-actions">' + tombolCekLain + '</div>';
+        bukaModalHasil();
         return;
       }
 
@@ -3669,7 +3851,11 @@
         boxHasil.innerHTML =
           '<div class="status-pill pill-soft">BELUM DITEMUKAN DI ARSIP 2019</div>' +
           '<div class="note">NIK ini belum tercatat pada basis data referensi 2019 di portal ini. Hal ini wajar terjadi bila warga baru cukup umur setelah 2019, pindah masuk, atau terdapat selisih ketik. Bila berkenan, Anda dapat mengirim info ke admin untuk dicatat pada database pribadi portal ini.</div>' +
-          '<a class="wa-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">' + ikonWa + '<span>Kirim Info via WhatsApp</span></a>';
+          '<div class="modal-actions">' +
+            '<a class="wa-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">' + ikonWa + '<span>Kirim Info via WhatsApp</span></a>' +
+            tombolCekLain +
+          '</div>';
+        bukaModalHasil();
         return;
       }
 
@@ -3786,7 +3972,11 @@
           '<div class="row"><span>Status Validasi</span><span class="' + valClass + '">' + escapeHtml(teksValidasi) + '</span></div>' +
         '</div>' +
         '<div class="note">' + catatan + '</div>' +
-        '<a class="wa-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">' + ikonWa + '<span>' + labelTombolWa + '</span></a>';
+        '<div class="modal-actions">' +
+          '<a class="wa-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">' + ikonWa + '<span>' + labelTombolWa + '</span></a>' +
+          tombolCekLain +
+        '</div>';
+      bukaModalHasil();
     }
 
     /* === ASISTEN JARWO === */
