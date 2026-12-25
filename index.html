@@ -116,6 +116,10 @@
       --val-err-teks: #fca5a5;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -213,6 +217,43 @@
 
     .icon-btn:active {
       transform: translateY(0);
+    }
+
+    /* === NAVIGASI PILL CEPAT === */
+    .quick-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      scrollbar-width: none;
+    }
+
+    .quick-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .qnav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      padding: 7px 13px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      color: var(--teks-2);
+      box-shadow: var(--bayangan-kecil);
+      transition: all 0.15s ease;
+    }
+
+    .qnav-pill.active,
+    .qnav-pill:hover {
+      background: var(--utama);
+      border-color: var(--utama);
+      color: #ffffff;
     }
 
     /* === KARTU UTAMA & HEADER === */
@@ -451,7 +492,7 @@
       background: var(--segar);
     }
 
-    /* === CLOUDFLARE TURNSTILE (rapi & tanpa ruang kosong berlebih) === */
+    /* === CLOUDFLARE TURNSTILE (nonaktif jika site key kosong) === */
     .turnstile-wrap {
       display: none;
       margin: 0 0 10px;
@@ -747,6 +788,12 @@
       color: var(--biru-teks);
     }
 
+    .icon-box.red {
+      background: var(--val-err-bg);
+      border-color: rgba(239, 68, 68, 0.32);
+      color: var(--val-err-teks);
+    }
+
     .section-title {
       font-size: 14.5px;
       font-weight: 700;
@@ -785,10 +832,11 @@
       background: currentColor;
     }
 
-/* === PINTASAN LAYANAN PUBLIK === */
+    /* === PINTASAN LAYANAN PUBLIK (GRID 2x2 RINGKAS) === */
     .shortcut-list {
       display: grid;
-      gap: 9px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
 
     .shortcut-badge.green {
@@ -803,13 +851,14 @@
 
     .shortcut-item {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 8px;
       background: var(--panel);
       border: 1px solid var(--garis);
       border-radius: 13px;
-      padding: 12px 14px;
+      padding: 11px 12px;
       text-decoration: none;
       color: inherit;
       transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
@@ -823,15 +872,16 @@
 
     .shortcut-left {
       display: flex;
-      align-items: center;
-      gap: 11px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
       min-width: 0;
     }
 
     .shortcut-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       background: var(--biru-muda);
       color: var(--biru-teks);
       display: inline-flex;
@@ -841,31 +891,21 @@
     }
 
     .shortcut-title {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--teks);
       line-height: 1.25;
     }
 
     .shortcut-desc {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--teks-muted);
       line-height: 1.38;
       margin-top: 2px;
     }
 
     .shortcut-arrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--biru-teks);
-      background: var(--kartu);
-      border: 1px solid var(--biru-border);
-      padding: 6px 10px;
-      border-radius: 99px;
-      flex-shrink: 0;
+      display: none;
     }
 
     .shortcut-tip {
@@ -910,13 +950,7 @@
       line-height: 1.42;
     }
 
-/* === KONTAK DARURAT LOKAL === */
-    .icon-box.red {
-      background: var(--val-err-bg);
-      border-color: rgba(239, 68, 68, 0.32);
-      color: var(--val-err-teks);
-    }
-
+    /* === KONTAK DARURAT LOKAL === */
     .emergency-list {
       display: grid;
       gap: 9px;
@@ -1362,6 +1396,7 @@
       border: 1px solid var(--garis);
       border-radius: 14px;
       padding: 10px 14px;
+      margin-top: 14px;
       margin-bottom: 12px;
       box-shadow: var(--bayangan-kecil);
       font-size: 12px;
@@ -1430,16 +1465,6 @@
     .toast.show {
       opacity: 1;
       transform: translate(-50%, 0);
-    }
-
-    @media (max-width: 375px) {
-      .body-card { padding: 16px 16px 20px; }
-      .section-card { padding: 16px 16px; }
-      .stat-num { font-size: 16px; }
-      h1 { font-size: 21px; }
-      .issue-grid { grid-template-columns: 1fr; }
-      .share-row { grid-template-columns: 1fr; }
-      .local-strip { font-size: 10.8px; padding: 6px 10px; }
     }
 
     /* === BUBBLE CHAT AI ASISTEN WARGA (ALA MESSENGER) === */
@@ -1703,6 +1728,50 @@
       padding: 4px 10px 7px;
       background: var(--kartu);
     }
+
+    /* === LAYOUT RESPONSIF DESKTOP (2 KOLOM) === */
+    .desktop-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    @media (min-width: 860px) {
+      .container {
+        max-width: 1040px;
+      }
+      .header {
+        padding: 20px 28px 36px;
+      }
+      .logo-desa {
+        width: 145px;
+      }
+      .desktop-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+        gap: 18px;
+      }
+      .col-left > .section-card:last-child,
+      .col-right > .section-card:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .shortcut-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .body-card { padding: 16px 16px 20px; }
+      .section-card { padding: 16px 16px; }
+      .stat-num { font-size: 16px; }
+      h1 { font-size: 21px; }
+      .issue-grid { grid-template-columns: 1fr; }
+      .share-row { grid-template-columns: 1fr; }
+      .local-strip { font-size: 10.8px; padding: 6px 10px; }
+    }
   </style>
 </head>
 <body>
@@ -1743,562 +1812,585 @@
       </div>
     </div>
 
-    <!-- KARTU UTAMA -->
-    <div class="hero-card">
-      <div class="header">
-        <picture>
-          <source srcset="logo.webp" type="image/webp">
-          <img
-            src="logo.png"
-            alt="Logo Desa Rowoindah"
-            class="logo-desa"
-            width="520"
-            height="484"
-            fetchpriority="high"
-            decoding="async"
-            onerror="this.style.display='none'"
-          />
-        </picture>
-        <div>
-          <span class="badge-top"><span class="badge-dot"></span>INISIATIF WARGA &amp; KOMUNITAS</span>
-        </div>
-        <h1>Desa Rowoindah</h1>
-        <p class="sub">Kec. Ajung, Kab. Jember, Jawa Timur</p>
+    <!-- NAVIGASI CEPAT -->
+    <nav class="quick-nav" aria-label="Navigasi cepat">
+      <a class="qnav-pill active" href="#sec-nik">Cek NIK</a>
+      <a class="qnav-pill" href="#sec-bansos">Bansos</a>
+      <a class="qnav-pill" href="#sec-darurat">Darurat</a>
+      <a class="qnav-pill" href="#sec-arsip">Arsip 2019</a>
+      <a class="qnav-pill" href="#sec-info">Info &amp; FAQ</a>
+    </nav>
 
-        <svg class="header-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,26 C360,68 1080,-10 1440,30 L1440,60 L0,60 Z"></path>
-        </svg>
-      </div>
+    <!-- GRID UTAMA (1 KOLOM DI HP, 2 KOLOM DI DESKTOP) -->
+    <div class="desktop-grid">
 
-      <div class="trust-pills">
-        <span class="pill">Independen</span>
-        <span class="pill">Basis Arsip 2019</span>
-        <span class="pill">Privasi Terjaga</span>
-      </div>
+      <!-- ================= KOLOM KIRI ================= -->
+      <div class="col-left" id="sec-nik">
 
-      <div class="body-card">
-        <p class="intro-lead">
-          Halaman bantu mandiri untuk mengecek referensi arsip data warga <strong>Desa Rowoindah</strong> secara cepat, praktis, dan terbuka bagi siapa saja.
-        </p>
+        <!-- KARTU UTAMA -->
+        <div class="hero-card">
+          <div class="header">
+            <picture>
+              <source srcset="logo.webp" type="image/webp">
+              <img
+                src="logo.png"
+                alt="Logo Desa Rowoindah"
+                class="logo-desa"
+                width="520"
+                height="484"
+                fetchpriority="high"
+                decoding="async"
+                onerror="this.style.display='none'"
+              />
+            </picture>
+            <div>
+              <span class="badge-top"><span class="badge-dot"></span>INISIATIF WARGA &amp; KOMUNITAS</span>
+            </div>
+            <h1>Desa Rowoindah</h1>
+            <p class="sub">Kec. Ajung, Kab. Jember, Jawa Timur</p>
 
-        <div class="search-panel">
-          <label for="nik">
-            <span>Nomor Induk Kependudukan (NIK)</span>
-            <span class="digit-badge" id="counter">0 / 16</span>
-          </label>
-
-          <div class="input-wrap">
-            <input
-              type="tel"
-              id="nik"
-              maxlength="16"
-              placeholder="Ketik 16 digit NIK..."
-              inputmode="numeric"
-              autocomplete="off"
-              spellcheck="false"
-              aria-label="Masukkan 16 digit NIK"
-            />
-            <button type="button" class="btn-clear" id="btnClear" aria-label="Hapus isian NIK">&times;</button>
-          </div>
-
-          <div class="progress-track" aria-hidden="true">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
-
-          <!-- Cloudflare Turnstile -->
-          <div class="turnstile-wrap" id="turnstileWrap">
-            <div class="turnstile-label">Verifikasi Keamanan</div>
-            <div class="turnstile-box" id="turnstileWidget"></div>
-            <div class="turnstile-status" id="turnstileStatus"></div>
-          </div>
-
-          <button type="button" class="btn-primary" id="btnCek" onclick="cariData()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <span>Cek Status</span>
-          </button>
-
-          <div class="privacy-mini">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-            <span>Pencarian dilakukan per individu dengan 16 digit NIK. Hasil hanya menampilkan nama, wilayah dusun/RT/RW, status validasi, serta sebagian angka NIK yang disensor.</span>
-          </div>
-        </div>
-
-        <div id="hasil" class="result" role="status" aria-live="polite"></div>
-      </div>
-    </div>
-
-    <!-- PINTASAN LAYANAN PUBLIK -->
-    <div class="section-card">
-      <div class="section-head">
-        <div class="section-head-left">
-          <div class="icon-box blue">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <line x1="10" y1="14" x2="21" y2="3"></line>
+            <svg class="header-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,26 C360,68 1080,-10 1440,30 L1440,60 L0,60 Z"></path>
             </svg>
           </div>
-          <div>
-            <h2 class="section-title">Pintasan Layanan Publik</h2>
-            <p class="section-sub">Akses cepat ke halaman pengecekan resmi instansi terkait</p>
+
+          <div class="trust-pills">
+            <span class="pill">Independen</span>
+            <span class="pill">Basis Arsip 2019</span>
+            <span class="pill">Privasi Terjaga</span>
+          </div>
+
+          <div class="body-card">
+            <p class="intro-lead">
+              Halaman bantu mandiri untuk mengecek referensi arsip data warga <strong>Desa Rowoindah</strong> secara cepat, praktis, dan terbuka bagi siapa saja.
+            </p>
+
+            <div class="search-panel">
+              <label for="nik">
+                <span>Nomor Induk Kependudukan (NIK)</span>
+                <span class="digit-badge" id="counter">0 / 16</span>
+              </label>
+
+              <div class="input-wrap">
+                <input
+                  type="tel"
+                  id="nik"
+                  maxlength="16"
+                  placeholder="Ketik 16 digit NIK..."
+                  inputmode="numeric"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Masukkan 16 digit NIK"
+                />
+                <button type="button" class="btn-clear" id="btnClear" aria-label="Hapus isian NIK">&times;</button>
+              </div>
+
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+
+              <!-- Cloudflare Turnstile (nonaktif) -->
+              <div class="turnstile-wrap" id="turnstileWrap">
+                <div class="turnstile-label">Verifikasi Keamanan</div>
+                <div class="turnstile-box" id="turnstileWidget"></div>
+                <div class="turnstile-status" id="turnstileStatus"></div>
+              </div>
+
+              <button type="button" class="btn-primary" id="btnCek" onclick="cariData()">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Cek Status</span>
+              </button>
+
+              <div class="privacy-mini">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                <span>Pencarian dilakukan per individu dengan 16 digit NIK. Hasil hanya menampilkan nama, wilayah dusun/RT/RW, status validasi, serta sebagian angka NIK yang disensor.</span>
+              </div>
+            </div>
+
+            <div id="hasil" class="result" role="status" aria-live="polite"></div>
           </div>
         </div>
+
+        <!-- PINTASAN LAYANAN PUBLIK -->
+        <div class="section-card" id="sec-bansos">
+          <div class="section-head">
+            <div class="section-head-left">
+              <div class="icon-box blue">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Pintasan Layanan Publik</h2>
+                <p class="section-sub">Akses cepat ke halaman pengecekan resmi instansi terkait</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="shortcut-list">
+            <!-- 1. BSU Kemnaker -->
+            <a
+              class="shortcut-item"
+              href="https://bsu.kemnaker.go.id/#pengecekanMandiri"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="salinNikSebelumBuka('BSU Kemnaker')"
+            >
+              <div class="shortcut-left">
+                <div class="shortcut-badge" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                    <line x1="2" y1="10" x2="22" y2="10"></line>
+                  </svg>
+                </div>
+                <div>
+                  <div class="shortcut-title">Cek BSU Kemnaker</div>
+                  <div class="shortcut-desc">Bantuan Subsidi Upah di bsu.kemnaker.go.id</div>
+                </div>
+              </div>
+              <span class="shortcut-arrow">Buka &#8599;</span>
+            </a>
+
+            <!-- 2. Cek Bansos Kemensos -->
+            <a
+              class="shortcut-item"
+              href="https://cekbansos.kemensos.go.id/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="salinNikSebelumBuka('Cek Bansos Kemensos')"
+            >
+              <div class="shortcut-left">
+                <div class="shortcut-badge green" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </div>
+                <div>
+                  <div class="shortcut-title">Cek Bansos Kemensos</div>
+                  <div class="shortcut-desc">PKH, BPNT / Sembako, &amp; PBI-JK</div>
+                </div>
+              </div>
+              <span class="shortcut-arrow">Buka &#8599;</span>
+            </a>
+
+            <!-- 3. Cek PIP Sekolah -->
+            <a
+              class="shortcut-item"
+              href="https://pip.kemendikdasmen.go.id/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="salinNikSebelumBuka('PIP Sekolah')"
+            >
+              <div class="shortcut-left">
+                <div class="shortcut-badge gold" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="shortcut-title">Cek PIP Sekolah</div>
+                  <div class="shortcut-desc">Bantuan SD, SMP, SMA/SMK (NISN &amp; NIK)</div>
+                </div>
+              </div>
+              <span class="shortcut-arrow">Buka &#8599;</span>
+            </a>
+
+            <!-- 4. Cek BPJS Kesehatan (JKN via WA Resmi PANDAWA) -->
+            <a
+              class="shortcut-item"
+              href="https://wa.me/628118165165?text=Halo%20PANDAWA"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="salinNikSebelumBuka('PANDAWA BPJS Kesehatan')"
+            >
+              <div class="shortcut-left">
+                <div class="shortcut-badge green" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="shortcut-title">BPJS Kesehatan (JKN)</div>
+                  <div class="shortcut-desc">WA resmi PANDAWA BPJS (0811-8165-165)</div>
+                </div>
+              </div>
+              <span class="shortcut-arrow">Chat &#8599;</span>
+            </a>
+          </div>
+
+          <div class="shortcut-tip">
+            <span>Jika NIK 16 digit sudah diketik di atas, otomatis tersalin saat tautan dibuka — tinggal <strong>tempel (paste)</strong> di situs tujuan.</span>
+            <button type="button" class="btn-copy-mini" onclick="salinNikManual()">Salin NIK</button>
+          </div>
+          <p class="shortcut-note">
+            Tautan di atas mengarah langsung ke situs resmi yang dikelola instansi terkait (terbuka di tab baru). Portal ini hanya menyediakan pintasan agar warga lebih mudah mengaksesnya.
+          </p>
+        </div>
+
       </div>
 
-      <div class="shortcut-list">
-        <!-- 1. BSU Kemnaker -->
-        <a
-          class="shortcut-item"
-          href="https://bsu.kemnaker.go.id/#pengecekanMandiri"
-          target="_blank"
-          rel="noopener noreferrer"
-          onclick="salinNikSebelumBuka('BSU Kemnaker')"
-        >
-          <div class="shortcut-left">
-            <div class="shortcut-badge" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                <line x1="2" y1="10" x2="22" y2="10"></line>
+      <!-- ================= KOLOM KANAN ================= -->
+      <div class="col-right">
+
+        <!-- KONTAK DARURAT LOKAL -->
+        <div class="section-card" id="sec-darurat">
+          <div class="section-head">
+            <div class="section-head-left">
+              <div class="icon-box red">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Kontak Darurat Lokal</h2>
+                <p class="section-sub">Layanan cepat Kec. Ajung &amp; Kab. Jember (ketuk untuk hubungi)</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="emergency-list">
+            <!-- Puskesmas Ajung -->
+            <div class="emergency-item">
+              <div class="emergency-top">
+                <div>
+                  <div class="emergency-name">Puskesmas Ajung</div>
+                  <div class="emergency-desc">Layanan kesehatan &amp; UGD Kecamatan Ajung</div>
+                </div>
+                <span class="emergency-tag">24 Jam</span>
+              </div>
+              <div class="emergency-actions">
+                <a class="em-btn call" href="tel:0331757681">Telp (0331) 757681</a>
+                <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6285141058979">WA 0851-4105-8979</a>
+              </div>
+            </div>
+
+            <!-- PSC 119 Dinkes Jember -->
+            <div class="emergency-item">
+              <div class="emergency-top">
+                <div>
+                  <div class="emergency-name">PSC 119 Dinkes Jember</div>
+                  <div class="emergency-desc">Alternatif ambulans darurat medis gratis</div>
+                </div>
+                <span class="emergency-tag">24 Jam</span>
+              </div>
+              <div class="emergency-actions">
+                <a class="em-btn call" href="tel:112">Darurat 112</a>
+                <a class="em-btn call" href="tel:0331425222">(0331) 425-222</a>
+                <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6282132666119">WA 0821-3266-6119</a>
+              </div>
+            </div>
+
+            <!-- Damkar Jember -->
+            <div class="emergency-item">
+              <div class="emergency-top">
+                <div>
+                  <div class="emergency-name">Damkar Jember</div>
+                  <div class="emergency-desc">Pemadam kebakaran &amp; evakuasi darurat</div>
+                </div>
+                <span class="emergency-tag">24 Jam</span>
+              </div>
+              <div class="emergency-actions">
+                <a class="em-btn call" href="tel:113">113 / 112</a>
+                <a class="em-btn call" href="tel:0331321213">(0331) 321213</a>
+                <a class="em-btn call" href="tel:0331326726">(0331) 326726</a>
+                <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6282122119113">WA 0821-2211-9113</a>
+              </div>
+            </div>
+
+            <!-- Polsek Ajung / Polri -->
+            <div class="emergency-item">
+              <div class="emergency-top">
+                <div>
+                  <div class="emergency-name">Polri / Polres Jember</div>
+                  <div class="emergency-desc">Layanan darurat kepolisian (Polsek Ajung &amp; Polres)</div>
+                </div>
+                <span class="emergency-tag">24 Jam</span>
+              </div>
+              <div class="emergency-actions">
+                <a class="em-btn call" href="tel:110">Darurat Polri 110</a>
+                <a class="em-btn call" href="tel:0331484285">Polres (0331) 484285</a>
+              </div>
+            </div>
+
+            <!-- PLN Gangguan -->
+            <div class="emergency-item">
+              <div class="emergency-top">
+                <div>
+                  <div class="emergency-name">PLN Gangguan</div>
+                  <div class="emergency-desc">Lapor listrik padam / gangguan (atau via aplikasi PLN Mobile)</div>
+                </div>
+                <span class="emergency-tag">24 Jam</span>
+              </div>
+              <div class="emergency-actions">
+                <a class="em-btn call" href="tel:0331123">Telp (0331) 123</a>
+                <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/628122123123">WA 08122-123-123</a>
+              </div>
+            </div>
+          </div>
+
+          <p class="shortcut-note">
+            Catatan: Nomor piket langsung Polsek Ajung / Bhabinkamtibmas dan Ambulans Desa Rowoindah akan ditambahkan setelah dikonfirmasi aktif.
+          </p>
+        </div>
+        
+        <!-- GAMBARAN ARSIP & REKAP ANONIM -->
+        <div class="section-card" id="sec-arsip">
+          <div class="section-head">
+            <div class="section-head-left">
+              <div class="icon-box gold">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 3v18h18"></path>
+                  <path d="M7 16v-5"></path>
+                  <path d="M12 16V8"></path>
+                  <path d="M17 16v-3"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Rekap Anonim Arsip Data</h2>
+                <p class="section-sub">Ringkasan angka tanpa nama maupun NIK</p>
+              </div>
+            </div>
+            <span class="live-pill offline" id="liveBadge"><span class="live-dot"></span><span id="liveBadgeText">Basis 2019</span></span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-num" id="statTotal">3.767</div>
+              <div class="stat-label">Arsip DPT</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">2</div>
+              <div class="stat-label">Dusun</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">10</div>
+              <div class="stat-label">RW (001–010)</div>
+            </div>
+          </div>
+
+          <!-- Mini-grafik batang proporsi dusun -->
+          <div class="bar-block">
+            <div class="bar-meta">
+              <span>Sebaran per Dusun</span>
+              <strong id="barDusunSummary">Rowo 51,3% &bull; Langsepan 48,7%</strong>
+            </div>
+            <div class="bar-track" aria-label="Perbandingan jumlah data Dusun Rowo dan Dusun Langsepan">
+              <div class="bar-seg-rowo" id="barRowo" style="width: 51.3%;"></div>
+              <div class="bar-seg-lang" id="barLang" style="width: 48.7%;"></div>
+            </div>
+            <div class="bar-legend">
+              <span class="legend-item"><span class="legend-dot rowo"></span>Rowo (RW 001–005): <span id="statRowo">1.932</span></span>
+              <span class="legend-item"><span class="legend-dot lang"></span>Langsepan (RW 006–010): <span id="statLang">1.835</span></span>
+            </div>
+          </div>
+
+          <!-- Progres pemeriksaan -->
+          <div class="bar-block" style="margin-bottom: 0;">
+            <div class="bar-meta">
+              <span>Progres Pemeriksaan Status</span>
+              <strong id="statProgresText">Menunggu data...</strong>
+            </div>
+            <div class="bar-track" aria-label="Persentase entri yang sudah diberi penanda status">
+              <div class="bar-seg-check" id="barProgres" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Rekap anonim data bermasalah teknis -->
+          <div class="divider-soft"></div>
+          <div class="issue-title">
+            <span>Catatan Teknis yang Sedang Dirapikan</span>
+            <span class="issue-total-pill" id="issueTotalPill">Memuat...</span>
+          </div>
+
+          <div class="issue-grid">
+            <div class="issue-tile">
+              <span class="issue-name">NIK Kosong / &ne; 16 Digit</span>
+              <span class="issue-val warn-red" id="issNikKurang">&mdash;</span>
+            </div>
+            <div class="issue-tile">
+              <span class="issue-name">Indikasi Ganda</span>
+              <span class="issue-val" id="issGanda">&mdash;</span>
+            </div>
+            <div class="issue-tile">
+              <span class="issue-name">Status: CEK NIK</span>
+              <span class="issue-val" id="issCekNik">&mdash;</span>
+            </div>
+            <div class="issue-tile">
+              <span class="issue-name">Cek NIK (Ganda)</span>
+              <span class="issue-val warn-red" id="issCekNikGanda">&mdash;</span>
+            </div>
+          </div>
+
+          <p class="stat-caption" id="statCaption">
+            Basis awal DPT &amp; DPTb tahun 2019 (bukan statistik penduduk resmi terkini). Daftar nama bermasalah sengaja <strong>tidak dipajang terbuka</strong> demi menjaga privasi warga; kategori sensitif juga tidak ditampilkan di ringkasan ini.
+          </p>
+        </div>
+
+        <!-- SEKILAS TENTANG PORTAL -->
+        <div class="section-card" id="sec-info">
+          <div class="section-head">
+            <div class="section-head-left">
+              <div class="icon-box">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Sekilas Tentang Portal Ini</h2>
+                <p class="section-sub">Catatan pengelolaan agar sama-sama jelas &amp; nyaman</p>
+              </div>
+            </div>
+          </div>
+
+          <ul class="note-list">
+            <li>
+              <span class="note-bullet">1</span>
+              <span>Portal ini adalah <strong>inisiatif personal &amp; independen</strong> yang dikelola oleh <strong>F41Z</strong> selaku Admin Grup Facebook <em>Info Warga Rowoindah Jember</em>, sehingga bersifat fleksibel dan tidak terikat dengan struktur atau kebijakan pemerintahan desa maupun kepengurusan RT/RW.</span>
+            </li>
+            <li>
+              <span class="note-bullet">2</span>
+              <span>Data dasar bersumber dari <strong>arsip data pemilih Desa Rowoindah tahun 2019</strong>. Sangat wajar bila terdapat banyak perbedaan dengan kondisi sekarang—misalnya warga yang baru memenuhi syarat usia, perubahan status perkawinan, pindah domisili, atau warga yang telah berpulang.</span>
+            </li>
+            <li>
+              <span class="note-bullet">3</span>
+              <span>Masukan maupun koreksi yang disampaikan warga melalui WhatsApp semata-mata membantu merapikan <strong>basis data mandiri di portal ini</strong>, dan tidak menggantikan proses administrasi resmi pada dokumen KTP/KK maupun pendataan instansi terkait.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- KOMUNITAS & KONTAK -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-head-left">
+              <div class="icon-box blue">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Ruang Warga &amp; Komunikasi</h2>
+                <p class="section-sub">Berbagi info seputar Desa Rowoindah dengan santai</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="community-desc">
+            Portal ini sengaja tidak memakai kolom komentar terbuka agar warga tidak keliru menuliskan data pribadi di ruang publik. Diskusi santai tetap lewat grup Facebook komunitas, dan koreksi data langsung ke WhatsApp admin.
+          </p>
+
+          <div class="action-stack">
+            <a class="btn-fb" target="_blank" rel="noopener noreferrer" href="https://web.facebook.com/groups/593639800834193">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
               </svg>
-            </div>
-            <div>
-              <div class="shortcut-title">Cek BSU Kemnaker</div>
-              <div class="shortcut-desc">Pengecekan mandiri penerima Bantuan Subsidi Upah di bsu.kemnaker.go.id</div>
-            </div>
-          </div>
-          <span class="shortcut-arrow">Buka &#8599;</span>
-        </a>
-
-        <!-- 2. Cek Bansos Kemensos -->
-        <a
-          class="shortcut-item"
-          href="https://cekbansos.kemensos.go.id/"
-          target="_blank"
-          rel="noopener noreferrer"
-          onclick="salinNikSebelumBuka('Cek Bansos Kemensos')"
-        >
-          <div class="shortcut-left">
-            <div class="shortcut-badge green" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
+              <span>Gabung Grup FB Info Warga Rowoindah Jember</span>
+            </a>
+            <a class="btn-wa-outline" target="_blank" rel="noopener noreferrer" href="https://wa.me/6281249111226?text=Halo%20Admin%20Info%20Warga%20Rowoindah%2C%20saya%20ingin%20bertanya%20atau%20memberi%20masukan%20terkait%20portal%20rowoindah.my.id.">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.43-9.88 9.89-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
               </svg>
-            </div>
-            <div>
-              <div class="shortcut-title">Cek Bansos Kemensos</div>
-              <div class="shortcut-desc">Cek penerima PKH, BPNT / Sembako, &amp; PBI-JK di cekbansos.kemensos.go.id</div>
-            </div>
-          </div>
-          <span class="shortcut-arrow">Buka &#8599;</span>
-        </a>
-
-        <!-- 3. Cek PIP Sekolah -->
-        <a
-          class="shortcut-item"
-          href="https://pip.kemendikdasmen.go.id/"
-          target="_blank"
-          rel="noopener noreferrer"
-          onclick="salinNikSebelumBuka('PIP Sekolah')"
-        >
-          <div class="shortcut-left">
-            <div class="shortcut-badge gold" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-              </svg>
-            </div>
-            <div>
-              <div class="shortcut-title">Cek PIP Sekolah</div>
-              <div class="shortcut-desc">Cek bantuan pendidikan anak SD, SMP, &amp; SMA/SMK (pakai NISN &amp; NIK)</div>
+              <span>Sapa Admin via WhatsApp (0812-4911-1226)</span>
+            </a>
+            <div class="share-row">
+              <a class="btn-share-sub" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=Cek%20referensi%20arsip%20data%20warga%20Desa%20Rowoindah%20(basis%202019)%20%26%20pintasan%20Cek%20Bansos%20di%20https%3A%2F%2Frowoindah.my.id">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.43-9.88 9.89-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88z"/>
+                </svg>
+                <span>Bagikan ke WA</span>
+              </a>
+              <button type="button" class="btn-share-sub" onclick="salinLinkPortal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Salin Link Web</span>
+              </button>
             </div>
           </div>
-          <span class="shortcut-arrow">Buka &#8599;</span>
-        </a>
+        </div>
 
-        <!-- 4. Cek BPJS Kesehatan (JKN via WA Resmi PANDAWA) -->
-        <a
-          class="shortcut-item"
-          href="https://wa.me/628118165165?text=Halo%20PANDAWA"
-          target="_blank"
-          rel="noopener noreferrer"
-          onclick="salinNikSebelumBuka('PANDAWA BPJS Kesehatan')"
-        >
-          <div class="shortcut-left">
-            <div class="shortcut-badge green" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
-              </svg>
-            </div>
-            <div>
-              <div class="shortcut-title">Cek BPJS Kesehatan (JKN)</div>
-              <div class="shortcut-desc">Cek status aktif/PBI lewat layanan WhatsApp resmi PANDAWA BPJS (0811-8165-165)</div>
+        <!-- FAQ INTERAKTIF -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-head-left">
+              <div class="icon-box">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Pertanyaan Umum (FAQ)</h2>
+                <p class="section-sub">Ketuk pertanyaan untuk melihat penjelasannya</p>
+              </div>
             </div>
           </div>
-          <span class="shortcut-arrow">Chat &#8599;</span>
-        </a>
+
+          <details>
+            <summary>
+              <span>Dari mana sumber data pada halaman ini?</span>
+              <span class="faq-toggle">+</span>
+            </summary>
+            <p>Basis datanya berasal dari arsip <strong>DPT &amp; DPTb Pilkades tahun 2019</strong> Desa Rowoindah yang dirapikan kembali secara mandiri. Karena jarak waktunya cukup jauh dari kondisi hari ini, wajar sekali jika banyak data yang belum sesuai—seperti warga yang baru cukup umur, perubahan status menikah/cerai, warga yang pindah domisili, telah berpulang, atau penyesuaian RT/RW.</p>
+          </details>
+
+          <details>
+            <summary>
+              <span>Apakah web ini terikat dengan Pemerintah Desa atau RT/RW?</span>
+              <span class="faq-toggle">+</span>
+            </summary>
+            <p><strong>Tidak.</strong> Portal ini murni dikelola secara mandiri oleh F41Z di luar jalur resmi Pemerintah Desa, pengurus RT/RW, maupun Dukcapil. Tujuannya sekadar menyediakan sarana pengecekan awal dan referensi komunitas yang ringan, terbuka, serta fleksibel bagi warga yang membutuhkannya.</p>
+          </details>
+
+          <details>
+            <summary>
+              <span>Mengapa tidak bisa mencari berdasarkan nama saja?</span>
+              <span class="faq-toggle">+</span>
+            </summary>
+            <p>Demi menjaga privasi warga. Pencarian bebas bermodal nama berisiko menampilkan daftar warga lain yang kebetulan bernama sama atau memudahkan pengambilan data secara massal. Jika warga lupa NIK atau masuk kategori arsip NIK belum lengkap, silakan konfirmasi langsung lewat WhatsApp admin.</p>
+          </details>
+
+          <details>
+            <summary>
+              <span>Mengapa NIK saya belum ditemukan saat dicek?</span>
+              <span class="faq-toggle">+</span>
+            </summary>
+            <p>Selain kemungkinan salah ketik satu angka, penyebab tersering adalah data dasar yang dipakai masih mengacu pada <strong>arsip tahun 2019</strong>. Warga yang baru memiliki KTP setelah 2019, baru pindah masuk, atau belum masuk dalam arsip tersebut otomatis belum tercatat. Anda bisa mengirim info via WhatsApp jika berkenan datanya ditambahkan di database portal ini.</p>
+          </details>
+
+          <details>
+            <summary>
+              <span>Apa yang terjadi jika saya mengirim koreksi lewat WhatsApp?</span>
+              <span class="faq-toggle">+</span>
+            </summary>
+            <p>Admin hanya dapat membantu mencatat atau memperbarui data tersebut di dalam <strong>database pribadi portal ini saja</strong>. Untuk pembaruan resmi pada KTP, KK, atau administrasi kependudukan lainnya, warga tetap dapat mengurusnya melalui layanan resmi kependudukan sesuai ketentuan yang berlaku.</p>
+          </details>
+
+          <details>
+            <summary>
+              <span>Bagaimana privasi NIK &amp; statistik kunjungan dikelola?</span>
+              <span class="faq-toggle">+</span>
+            </summary>
+            <p>Portal ini tidak menyediakan daftar terbuka ataupun fitur unduh massal. Pengecekan dilakukan satu per satu menggunakan 16 digit NIK sendiri, lalu hasil yang ditampilkan terbatas pada Nama, Dusun, RT/RW, dan status validasi tanpa tanggal lahir maupun NIK utuh. Penghitung kunjungan dan statistik web hanya merekam jumlah kunjungan umum tanpa menyimpan NIK yang Anda cari.</p>
+          </details>
+        </div>
+
       </div>
-
-      <div class="shortcut-tip">
-        <span>Jika NIK 16 digit sudah diketik di atas, otomatis tersalin saat tautan dibuka — tinggal <strong>tempel (paste)</strong> di situs tujuan.</span>
-        <button type="button" class="btn-copy-mini" onclick="salinNikManual()">Salin NIK</button>
-      </div>
-      <p class="shortcut-note">
-        Tautan di atas mengarah langsung ke situs resmi yang dikelola instansi terkait (terbuka di tab baru). Portal ini hanya menyediakan pintasan agar warga lebih mudah mengaksesnya.
-      </p>
-    </div>
-
-    <!-- KONTAK DARURAT LOKAL -->
-    <div class="section-card">
-      <div class="section-head">
-        <div class="section-head-left">
-          <div class="icon-box red">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-            </svg>
-          </div>
-          <div>
-            <h2 class="section-title">Kontak Darurat Lokal</h2>
-            <p class="section-sub">Layanan cepat Kec. Ajung &amp; Kab. Jember (ketuk untuk hubungi)</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="emergency-list">
-        <!-- Puskesmas Ajung -->
-        <div class="emergency-item">
-          <div class="emergency-top">
-            <div>
-              <div class="emergency-name">Puskesmas Ajung</div>
-              <div class="emergency-desc">Layanan kesehatan &amp; UGD Kecamatan Ajung</div>
-            </div>
-            <span class="emergency-tag">24 Jam</span>
-          </div>
-          <div class="emergency-actions">
-            <a class="em-btn call" href="tel:0331757681">Telp (0331) 757681</a>
-            <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6285141058979">WA 0851-4105-8979</a>
-          </div>
-        </div>
-
-        <!-- PSC 119 Dinkes Jember -->
-        <div class="emergency-item">
-          <div class="emergency-top">
-            <div>
-              <div class="emergency-name">PSC 119 Dinkes Jember</div>
-              <div class="emergency-desc">Alternatif ambulans darurat medis gratis</div>
-            </div>
-            <span class="emergency-tag">24 Jam</span>
-          </div>
-          <div class="emergency-actions">
-            <a class="em-btn call" href="tel:112">Darurat 112</a>
-            <a class="em-btn call" href="tel:0331425222">(0331) 425-222</a>
-            <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6282132666119">WA 0821-3266-6119</a>
-          </div>
-        </div>
-
-        <!-- Damkar Jember -->
-        <div class="emergency-item">
-          <div class="emergency-top">
-            <div>
-              <div class="emergency-name">Damkar Jember</div>
-              <div class="emergency-desc">Pemadam kebakaran &amp; evakuasi darurat</div>
-            </div>
-            <span class="emergency-tag">24 Jam</span>
-          </div>
-          <div class="emergency-actions">
-            <a class="em-btn call" href="tel:113">113 / 112</a>
-            <a class="em-btn call" href="tel:0331321213">(0331) 321213</a>
-            <a class="em-btn call" href="tel:0331326726">(0331) 326726</a>
-            <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/6282122119113">WA 0821-2211-9113</a>
-          </div>
-        </div>
-
-        <!-- Polsek Ajung / Polri -->
-        <div class="emergency-item">
-          <div class="emergency-top">
-            <div>
-              <div class="emergency-name">Polri / Polres Jember</div>
-              <div class="emergency-desc">Layanan darurat kepolisian (Polsek Ajung &amp; Polres)</div>
-            </div>
-            <span class="emergency-tag">24 Jam</span>
-          </div>
-          <div class="emergency-actions">
-            <a class="em-btn call" href="tel:110">Darurat Polri 110</a>
-            <a class="em-btn call" href="tel:0331484285">Polres (0331) 484285</a>
-          </div>
-        </div>
-
-        <!-- PLN Gangguan -->
-        <div class="emergency-item">
-          <div class="emergency-top">
-            <div>
-              <div class="emergency-name">PLN Gangguan</div>
-              <div class="emergency-desc">Lapor listrik padam / gangguan (atau via aplikasi PLN Mobile)</div>
-            </div>
-            <span class="emergency-tag">24 Jam</span>
-          </div>
-          <div class="emergency-actions">
-            <a class="em-btn call" href="tel:0331123">Telp (0331) 123</a>
-            <a class="em-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/628122123123">WA 08122-123-123</a>
-          </div>
-        </div>
-      </div>
-
-      <p class="shortcut-note">
-        Catatan: Nomor piket langsung Polsek Ajung / Bhabinkamtibmas dan Ambulans Desa Rowoindah akan ditambahkan setelah dikonfirmasi aktif.
-      </p>
-    </div>
-    
-    <!-- GAMBARAN ARSIP & REKAP ANONIM -->
-    <div class="section-card">
-      <div class="section-head">
-        <div class="section-head-left">
-          <div class="icon-box gold">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 3v18h18"></path>
-              <path d="M7 16v-5"></path>
-              <path d="M12 16V8"></path>
-              <path d="M17 16v-3"></path>
-            </svg>
-          </div>
-          <div>
-            <h2 class="section-title">Rekap Anonim Arsip Data</h2>
-            <p class="section-sub">Ringkasan angka tanpa nama maupun NIK</p>
-          </div>
-        </div>
-        <span class="live-pill offline" id="liveBadge"><span class="live-dot"></span><span id="liveBadgeText">Basis 2019</span></span>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-item">
-          <div class="stat-num" id="statTotal">3.767</div>
-          <div class="stat-label">Arsip DPT</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-num">2</div>
-          <div class="stat-label">Dusun</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-num">10</div>
-          <div class="stat-label">RW (001–010)</div>
-        </div>
-      </div>
-
-      <!-- Mini-grafik batang proporsi dusun -->
-      <div class="bar-block">
-        <div class="bar-meta">
-          <span>Sebaran per Dusun</span>
-          <strong id="barDusunSummary">Rowo 51,3% &bull; Langsepan 48,7%</strong>
-        </div>
-        <div class="bar-track" aria-label="Perbandingan jumlah data Dusun Rowo dan Dusun Langsepan">
-          <div class="bar-seg-rowo" id="barRowo" style="width: 51.3%;"></div>
-          <div class="bar-seg-lang" id="barLang" style="width: 48.7%;"></div>
-        </div>
-        <div class="bar-legend">
-          <span class="legend-item"><span class="legend-dot rowo"></span>Rowo (RW 001–005): <span id="statRowo">1.932</span></span>
-          <span class="legend-item"><span class="legend-dot lang"></span>Langsepan (RW 006–010): <span id="statLang">1.835</span></span>
-        </div>
-      </div>
-
-      <!-- Progres pemeriksaan -->
-      <div class="bar-block" style="margin-bottom: 0;">
-        <div class="bar-meta">
-          <span>Progres Pemeriksaan Status</span>
-          <strong id="statProgresText">Menunggu data...</strong>
-        </div>
-        <div class="bar-track" aria-label="Persentase entri yang sudah diberi penanda status">
-          <div class="bar-seg-check" id="barProgres" style="width: 0%;"></div>
-        </div>
-      </div>
-
-      <!-- Rekap anonim data bermasalah teknis -->
-      <div class="divider-soft"></div>
-      <div class="issue-title">
-        <span>Catatan Teknis yang Sedang Dirapikan</span>
-        <span class="issue-total-pill" id="issueTotalPill">Memuat...</span>
-      </div>
-
-      <div class="issue-grid">
-        <div class="issue-tile">
-          <span class="issue-name">NIK Kosong / &ne; 16 Digit</span>
-          <span class="issue-val warn-red" id="issNikKurang">&mdash;</span>
-        </div>
-        <div class="issue-tile">
-          <span class="issue-name">Indikasi Ganda</span>
-          <span class="issue-val" id="issGanda">&mdash;</span>
-        </div>
-        <div class="issue-tile">
-          <span class="issue-name">Status: CEK NIK</span>
-          <span class="issue-val" id="issCekNik">&mdash;</span>
-        </div>
-        <div class="issue-tile">
-          <span class="issue-name">Cek NIK (Ganda)</span>
-          <span class="issue-val warn-red" id="issCekNikGanda">&mdash;</span>
-        </div>
-      </div>
-
-      <p class="stat-caption" id="statCaption">
-        Basis awal DPT &amp; DPTb tahun 2019 (bukan statistik penduduk resmi terkini). Daftar nama bermasalah sengaja <strong>tidak dipajang terbuka</strong> demi menjaga privasi warga; kategori sensitif juga tidak ditampilkan di ringkasan ini.
-      </p>
-    </div>
-
-    <!-- SEKILAS TENTANG PORTAL -->
-    <div class="section-card">
-      <div class="section-head">
-        <div class="section-head-left">
-          <div class="icon-box">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
-          </div>
-          <div>
-            <h2 class="section-title">Sekilas Tentang Portal Ini</h2>
-            <p class="section-sub">Catatan pengelolaan agar sama-sama jelas &amp; nyaman</p>
-          </div>
-        </div>
-      </div>
-
-      <ul class="note-list">
-        <li>
-          <span class="note-bullet">1</span>
-          <span>Portal ini adalah <strong>inisiatif personal &amp; independen</strong> yang dikelola oleh <strong>F41Z</strong> selaku Admin Grup Facebook <em>Info Warga Rowoindah Jember</em>, sehingga bersifat fleksibel dan tidak terikat dengan struktur atau kebijakan pemerintahan desa maupun kepengurusan RT/RW.</span>
-        </li>
-        <li>
-          <span class="note-bullet">2</span>
-          <span>Data dasar bersumber dari <strong>arsip data pemilih Desa Rowoindah tahun 2019</strong>. Sangat wajar bila terdapat banyak perbedaan dengan kondisi sekarang—misalnya warga yang baru memenuhi syarat usia, perubahan status perkawinan, pindah domisili, atau warga yang telah berpulang.</span>
-        </li>
-        <li>
-          <span class="note-bullet">3</span>
-          <span>Masukan maupun koreksi yang disampaikan warga melalui WhatsApp semata-mata membantu merapikan <strong>basis data mandiri di portal ini</strong>, dan tidak menggantikan proses administrasi resmi pada dokumen KTP/KK maupun pendataan instansi terkait.</span>
-        </li>
-      </ul>
-    </div>
-
-    <!-- KOMUNITAS & KONTAK -->
-    <div class="section-card">
-      <div class="section-head">
-        <div class="section-head-left">
-          <div class="icon-box blue">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-          </div>
-          <div>
-            <h2 class="section-title">Ruang Warga &amp; Komunikasi</h2>
-            <p class="section-sub">Berbagi info seputar Desa Rowoindah dengan santai</p>
-          </div>
-        </div>
-      </div>
-
-      <p class="community-desc">
-        Portal ini sengaja tidak memakai kolom komentar terbuka agar warga tidak keliru menuliskan data pribadi di ruang publik. Diskusi santai tetap lewat grup Facebook komunitas, dan koreksi data langsung ke WhatsApp admin.
-      </p>
-
-      <div class="action-stack">
-        <a class="btn-fb" target="_blank" rel="noopener noreferrer" href="https://web.facebook.com/groups/593639800834193">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
-          </svg>
-          <span>Gabung Grup FB Info Warga Rowoindah Jember</span>
-        </a>
-        <a class="btn-wa-outline" target="_blank" rel="noopener noreferrer" href="https://wa.me/6281249111226?text=Halo%20Admin%20Info%20Warga%20Rowoindah%2C%20saya%20ingin%20bertanya%20atau%20memberi%20masukan%20terkait%20portal%20rowoindah.my.id.">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.43-9.88 9.89-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
-          </svg>
-          <span>Sapa Admin via WhatsApp (0812-4911-1226)</span>
-        </a>
-        <div class="share-row">
-          <a class="btn-share-sub" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=Cek%20referensi%20arsip%20data%20warga%20Desa%20Rowoindah%20(basis%202019)%20%26%20pintasan%20Cek%20BSU%20Kemnaker%20di%20https%3A%2F%2Frowoindah.my.id">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.43-9.88 9.89-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88z"/>
-            </svg>
-            <span>Bagikan ke WA</span>
-          </a>
-          <button type="button" class="btn-share-sub" onclick="salinLinkPortal()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span>Salin Link Web</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- FAQ INTERAKTIF -->
-    <div class="section-card">
-      <div class="section-head">
-        <div class="section-head-left">
-          <div class="icon-box">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
-          </div>
-          <div>
-            <h2 class="section-title">Pertanyaan Umum (FAQ)</h2>
-            <p class="section-sub">Ketuk pertanyaan untuk melihat penjelasannya</p>
-          </div>
-        </div>
-      </div>
-
-      <details>
-        <summary>
-          <span>Dari mana sumber data pada halaman ini?</span>
-          <span class="faq-toggle">+</span>
-        </summary>
-        <p>Basis datanya berasal dari arsip <strong>DPT &amp; DPTb Pilkades tahun 2019</strong> Desa Rowoindah yang dirapikan kembali secara mandiri. Karena jarak waktunya cukup jauh dari kondisi hari ini, wajar sekali jika banyak data yang belum sesuai—seperti warga yang baru cukup umur, perubahan status menikah/cerai, warga yang pindah domisili, telah berpulang, atau penyesuaian RT/RW.</p>
-      </details>
-
-      <details>
-        <summary>
-          <span>Apakah web ini terikat dengan Pemerintah Desa atau RT/RW?</span>
-          <span class="faq-toggle">+</span>
-        </summary>
-        <p><strong>Tidak.</strong> Portal ini murni dikelola secara mandiri oleh F41Z di luar jalur resmi Pemerintah Desa, pengurus RT/RW, maupun Dukcapil. Tujuannya sekadar menyediakan sarana pengecekan awal dan referensi komunitas yang ringan, terbuka, serta fleksibel bagi warga yang membutuhkannya.</p>
-      </details>
-
-      <details>
-        <summary>
-          <span>Mengapa tidak bisa mencari berdasarkan nama saja?</span>
-          <span class="faq-toggle">+</span>
-        </summary>
-        <p>Demi menjaga privasi warga. Pencarian bebas bermodal nama berisiko menampilkan daftar warga lain yang kebetulan bernama sama atau memudahkan pengambilan data secara massal. Jika warga lupa NIK atau masuk kategori arsip NIK belum lengkap, silakan konfirmasi langsung lewat WhatsApp admin.</p>
-      </details>
-
-      <details>
-        <summary>
-          <span>Mengapa NIK saya belum ditemukan saat dicek?</span>
-          <span class="faq-toggle">+</span>
-        </summary>
-        <p>Selain kemungkinan salah ketik satu angka, penyebab tersering adalah data dasar yang dipakai masih mengacu pada <strong>arsip tahun 2019</strong>. Warga yang baru memiliki KTP setelah 2019, baru pindah masuk, atau belum masuk dalam arsip tersebut otomatis belum tercatat. Anda bisa mengirim info via WhatsApp jika berkenan datanya ditambahkan di database portal ini.</p>
-      </details>
-
-      <details>
-        <summary>
-          <span>Apa yang terjadi jika saya mengirim koreksi lewat WhatsApp?</span>
-          <span class="faq-toggle">+</span>
-        </summary>
-        <p>Admin hanya dapat membantu mencatat atau memperbarui data tersebut di dalam <strong>database pribadi portal ini saja</strong>. Untuk pembaruan resmi pada KTP, KK, atau administrasi kependudukan lainnya, warga tetap dapat mengurusnya melalui layanan resmi kependudukan sesuai ketentuan yang berlaku.</p>
-      </details>
-
-      <details>
-        <summary>
-          <span>Bagaimana privasi NIK &amp; statistik kunjungan dikelola?</span>
-          <span class="faq-toggle">+</span>
-        </summary>
-        <p>Portal ini tidak menyediakan daftar terbuka ataupun fitur unduh massal. Pengecekan dilakukan satu per satu menggunakan 16 digit NIK sendiri, lalu hasil yang ditampilkan terbatas pada Nama, Dusun, RT/RW, dan status validasi tanpa tanggal lahir maupun NIK utuh. Penghitung kunjungan dan statistik web hanya merekam jumlah kunjungan umum tanpa menyimpan NIK yang Anda cari.</p>
-      </details>
     </div>
 
     <!-- COUNTER PENGUNJUNG -->
@@ -2357,6 +2449,14 @@
 
     const fmtAngka = new Intl.NumberFormat('id-ID');
     const ikonWa = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.24-.37a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.43-9.88 9.89-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>';
+
+    // Sorot pill navigasi aktif saat diklik
+    document.querySelectorAll('.qnav-pill').forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        document.querySelectorAll('.qnav-pill').forEach(function (p) { p.classList.remove('active'); });
+        pill.classList.add('active');
+      });
+    });
 
     function escapeHtml(teks) {
       return String(teks || '').replace(/[&<>"']/g, function (c) {
@@ -2418,7 +2518,7 @@
 
     /* === BAGIKAN & SALIN LINK === */
     function bagikanPortal() {
-      const teks = 'Cek referensi arsip data warga Desa Rowoindah (basis 2019) & pintasan Cek BSU Kemnaker di ' + PORTAL_URL;
+      const teks = 'Cek referensi arsip data warga Desa Rowoindah (basis 2019) & pintasan Cek Bansos di ' + PORTAL_URL;
       if (navigator.share) {
         navigator.share({
           title: 'Info & Cek Data Warga — Desa Rowoindah',
@@ -2576,7 +2676,7 @@
 
     muatStatistikPortal();
 
-    /* === PINTASAN BSU & SALIN NIK === */
+    /* === PINTASAN BANSOS & SALIN NIK === */
     function salinNikSebelumBuka(namaLayanan) {
       const nik = inputNik.value.replace(/\D/g, '').trim();
       if (nik.length === 16) {
@@ -2667,7 +2767,7 @@
       if (e.key === 'Enter') cariData();
     });
 
-/* === ANTI-SPAM & KONTROL SESI (TANPA CLOUDFLARE) === */
+    /* === ANTI-SPAM & KONTROL SESI (TANPA CLOUDFLARE) === */
     const JEDA_CEK_DETIK = 3; // Sesuai jeda sesi 3 detik di Code.gs
     let klikLog = [];
     let sedangCek = false;
@@ -2811,9 +2911,9 @@
       }
     }
     
-function tampilkanHasil(res, nikAsli) {
+    function tampilkanHasil(res, nikAsli) {
       boxHasil.style.display = 'block';
-      window.LAST_CHECK_CONTEXT = null; // <-- reset dulu tiap cek baru
+      window.LAST_CHECK_CONTEXT = null;
 
       if (res.error) {
         boxHasil.className = 'result res-warn';
@@ -2838,24 +2938,14 @@ function tampilkanHasil(res, nikAsli) {
       const statusRaw = String(res.status || '').trim();
       const statusTeks = statusRaw.toUpperCase().replace(/_/g, ' ');
 
-      // Pemetaan Jenis Kelamin & Status Perkawinan (sesuai kolom F & G di MASTER_2027)
       const jkKode = String(res.jk || '').trim().toUpperCase();
-      const mapJk = {
-        L: 'Laki-laki',
-        P: 'Perempuan'
-      };
+      const mapJk = { L: 'Laki-laki', P: 'Perempuan' };
       const labelJk = mapJk[jkKode] || (res.jk ? String(res.jk) : '-');
 
       const nikahKode = String(res.statusNikah || '').trim().toUpperCase();
-      const mapNikah = {
-        K: 'Kawin',
-        B: 'Belum Kawin',
-        J: 'Janda',
-        D: 'Duda'
-      };
+      const mapNikah = { K: 'Kawin', B: 'Belum Kawin', J: 'Janda', D: 'Duda' };
       const labelStatusNikah = mapNikah[nikahKode] || (res.statusNikah ? String(res.statusNikah) : '-');
 
-      // Sumber arsip di akhir status verifikasi
       const dusunUpper = String(res.dusun || '').trim().toUpperCase();
       let sumberDpt = 'Arsip DPT 2019';
       if (dusunUpper.includes('LANGSEPAN')) {
@@ -2864,7 +2954,6 @@ function tampilkanHasil(res, nikAsli) {
         sumberDpt = 'DPT Dusun Rowo';
       }
 
-      // Nilai awal = MERAH (peringatan) untuk catatan apa pun di luar daftar status normal
       let boxClass = 'res-err';
       let pillClass = 'pill-err';
       let valClass = 'val-err';
@@ -2941,7 +3030,6 @@ function tampilkanHasil(res, nikAsli) {
 
       const labelStatusLengkap = labelStatus + ' • ' + sumberDpt;
 
-      // === TEMPEL BARIS POINT 3 DI SINI ===
       window.LAST_CHECK_CONTEXT = {
         dusun: res.dusun,
         status: teksValidasi,
@@ -2974,7 +3062,7 @@ function tampilkanHasil(res, nikAsli) {
     }
   </script>
 
-<!-- === WIDGET BUBBLE CHAT AI === -->
+  <!-- === WIDGET BUBBLE CHAT AI === -->
   <div class="chat-fab-wrap">
     <div class="chat-teaser" id="chatTeaser">
       <span id="chatTeaserText" style="cursor:pointer;">Bingung soal arsip 2019 atau arti status? Sini tanya Jarwo bro!</span>
@@ -3085,7 +3173,6 @@ function tampilkanHasil(res, nikAsli) {
       async function kirimKeAi(teksUser) {
         if (sedangKirim) return;
 
-        // Guard privasi di sisi browser
         if (teksUser.replace(/\D/g, '').length >= 16) {
           addMsg('Eits ' + sapaanSesi + ', demi privasi jangan kirim 16 digit NIK di chat ini ya! Langsung aja ketik di kotak "Cek Status" di halaman utama.', 'bot');
           return;
@@ -3149,7 +3236,7 @@ function tampilkanHasil(res, nikAsli) {
       function bukaPanel() {
         teaser.classList.add('hidden');
         panel.classList.add('open');
-      if (!sudahSapa) {
+        if (!sudahSapa) {
           addMsg('Halo ' + sapaanSesi + '..! Kenalin, gw Jarwo, asisten AI portal warga Rowoindah. Ada yang mau ditanyain soal arsip 2019, arti status, atau data RT/RW? Klik tombol cepat di bawah atau langsung ketik aja!', 'bot');
           sudahSapa = true;
         }
@@ -3186,13 +3273,9 @@ function tampilkanHasil(res, nikAsli) {
         input.value = '';
         kirimKeAi(val);
       });
-
-      // Jika ingin panel chat langsung terbuka otomatis saat halaman dibuka,
-      // hapus tanda // di baris bawah ini:
-      // setTimeout(bukaPanel, 1200);
     })();
   </script>
   
-<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3ed63f96b09543f9b03183a659e80c90"}'></script><!-- End Cloudflare Web Analytics -->
+  <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3ed63f96b09543f9b03183a659e80c90"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
