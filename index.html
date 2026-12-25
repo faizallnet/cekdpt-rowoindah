@@ -2673,15 +2673,28 @@ function tampilkanHasil(res, nikAsli) {
       let sudahSapa = false;
       let sedangKirim = false;
 
+      function formatPesanChat(teks) {
+        return String(teks || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/^\s*[\*\-]\s+/gm, '• ');
+      }
+      
       function addMsg(teks, dari, extraClass) {
         const div = document.createElement('div');
         div.className = 'chat-msg ' + dari + (extraClass ? ' ' + extraClass : '');
-        div.textContent = teks;
+        if (dari === 'bot') {
+          div.innerHTML = formatPesanChat(teks);
+        } else {
+          div.textContent = teks;
+        }
         body.appendChild(div);
         body.scrollTop = body.scrollHeight;
         return div;
       }
-
+      
       function fallbackLokal(teksAsli) {
         const q = String(teksAsli || '').trim().toLowerCase();
         if (q.includes('tgl') || q.includes('tanggal lahir') || q.includes('ulang tahun')) {
@@ -2749,8 +2762,8 @@ function tampilkanHasil(res, nikAsli) {
           const balasan = (data && data.reply) ? String(data.reply).trim() : fallbackLokal(teksUser);
 
           loadingBubble.classList.remove('typing');
-          loadingBubble.textContent = balasan;
-
+          loadingBubble.innerHTML = formatPesanChat(balasan);
+          
           if (data && data.ok) {
             chatHistory.push({ role: 'model', text: balasan });
             if (chatHistory.length > 6) chatHistory.shift();
