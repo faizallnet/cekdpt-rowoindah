@@ -1488,7 +1488,7 @@
       transition: opacity 0.22s ease, transform 0.22s ease;
       max-width: calc(100vw - 32px);
       text-align: center;
-      z-index: 1010;
+      z-index: 1200;
       line-height: 1.4;
     }
 
@@ -2429,9 +2429,6 @@
 
     /* Mobile (< 900px): Otomatis berubah jadi Modal Popup Kaca di tengah layar (tanpa duplikasi HTML) */
     @media (max-width: 899px) {
-      .search-card.is-result {
-        padding: 24px;
-      }
       #searchFormView.keep-on-mobile {
         display: block;
       }
@@ -2452,6 +2449,7 @@
         width: min(440px, 100%);
         max-height: calc(100vh - 36px);
         overflow-y: auto;
+        color: var(--teks);
         background: rgba(255, 255, 255, 0.96);
         border: 1px solid rgba(255, 255, 255, 0.85);
         border-radius: 20px;
@@ -3720,8 +3718,34 @@
     const searchFormView = document.getElementById('searchFormView');
     const searchResultView = document.getElementById('searchResultView');
 
+    const mobileModalMq = window.matchMedia ? window.matchMedia('(max-width: 899px)') : null;
+
     function isMobileViewport() {
-      return window.matchMedia && window.matchMedia('(max-width: 899px)').matches;
+      return mobileModalMq ? mobileModalMq.matches : window.innerWidth <= 899;
+    }
+
+    function syncResultViewHost() {
+      if (!searchResultView || !searchCard) return;
+      const isOpen = searchResultView.classList.contains('active');
+      if (isOpen && isMobileViewport()) {
+        if (searchResultView.parentElement !== document.body) {
+          document.body.appendChild(searchResultView);
+        }
+        document.body.style.overflow = 'hidden';
+      } else {
+        if (searchResultView.parentElement !== searchCard) {
+          searchCard.appendChild(searchResultView);
+        }
+        document.body.style.overflow = '';
+      }
+    }
+
+    if (mobileModalMq) {
+      if (typeof mobileModalMq.addEventListener === 'function') {
+        mobileModalMq.addEventListener('change', syncResultViewHost);
+      } else if (typeof mobileModalMq.addListener === 'function') {
+        mobileModalMq.addListener(syncResultViewHost);
+      }
     }
 
     function bukaModalHasil() {
@@ -3730,9 +3754,7 @@
       searchFormView.classList.remove('active');
       searchFormView.classList.add('keep-on-mobile');
       searchResultView.classList.add('active');
-      if (isMobileViewport()) {
-        document.body.style.overflow = 'hidden';
-      }
+      syncResultViewHost();
     }
 
     function tutupModalHasil(fokusInput) {
@@ -3741,7 +3763,7 @@
       searchFormView.classList.remove('keep-on-mobile');
       searchFormView.classList.add('active');
       if (searchCard) searchCard.classList.remove('is-result');
-      document.body.style.overflow = '';
+      syncResultViewHost();
       if (fokusInput) {
         inputNik.value = '';
         updateIndikatorNik();
