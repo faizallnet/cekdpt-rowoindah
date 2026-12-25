@@ -2403,143 +2403,113 @@
       .pulse-dot, .skel { animation: none; }
     }
 
-    /* === MODAL POPUP KACA HASIL CEK NIK === */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1050;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(4, 18, 11, 0.56);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.24s ease, visibility 0.24s ease;
+    /* === IN-CARD VIEW SWITCH (BINGKAI RINGKAS & PAS DI DALAM HERO) === */
+    .card-view {
+      display: none;
     }
 
-    .modal-overlay.open {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
+    .card-view.active {
+      display: block;
+      animation: viewSwitchIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .modal-card {
-      width: min(460px, 100%);
-      max-height: calc(100vh - 36px);
-      overflow-y: auto;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(22px) saturate(170%);
-      -webkit-backdrop-filter: blur(22px) saturate(170%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      border-radius: 22px;
-      box-shadow: 0 28px 60px -16px rgba(4, 22, 12, 0.45);
-      transform: translateY(14px) scale(0.97);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    @keyframes viewSwitchIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    html[data-theme="dark"] .modal-card {
-      background: rgba(13, 27, 20, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 28px 64px -14px rgba(0, 0, 0, 0.68);
+    /* Bingkai kiri/kanan/atas dipersempit saat menampilkan hasil */
+    .search-card.is-result {
+      padding: 12px 13px 13px;
     }
 
-    .modal-overlay.open .modal-card {
-      transform: translateY(0) scale(1);
+    /* Di desktop, kartu boleh melar sedikit ke atas & bawah memanfaatkan ruang kosong hero tanpa mengubah tinggi hero */
+    @media (min-width: 900px) {
+      .search-card.is-result {
+        margin-top: -34px;
+        margin-bottom: -34px;
+      }
     }
 
-    .modal-head {
+    .result-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 18px 20px 14px;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--garis-halus);
     }
 
-    .modal-title {
-      font-size: 16px;
+    .result-topbar-title {
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--teks);
       margin: 0;
-      letter-spacing: -0.01em;
     }
 
-    .modal-sub {
-      font-size: 11.8px;
-      color: var(--teks-muted);
-      margin: 2px 0 0;
-    }
-
-    .modal-close {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
+    .btn-back-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 99px;
       border: 1px solid var(--garis);
       background: var(--panel);
       color: var(--teks-2);
-      font-size: 19px;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .modal-close:hover {
-      background: var(--chip-bg);
-      color: var(--teks);
-    }
-
-    .modal-body {
-      padding: 16px 20px 20px;
-    }
-
-    .modal-body .result {
-      margin-top: 0;
-      display: block;
-      animation: none;
-    }
-
-    .modal-actions {
-      display: grid;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .modal-actions .wa-btn {
-      margin-top: 0;
-    }
-
-    .btn-modal-secondary {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--garis);
-      background: var(--panel);
-      color: var(--teks);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
       transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
     }
 
-    .btn-modal-secondary:hover {
+    .btn-back-mini:hover {
       border-color: var(--segar);
       background: var(--sage);
       color: var(--utama);
     }
 
+    #searchResultView .result {
+      margin-top: 0;
+      display: block;
+      animation: none;
+      padding: 10px 11px;
+      border-radius: 12px;
+    }
+
+    #searchResultView .status-pill {
+      margin-bottom: 8px;
+      padding: 4px 10px;
+      font-size: 10.5px;
+    }
+
+    #searchResultView .result-grid {
+      padding: 2px 10px;
+    }
+
+    #searchResultView .row {
+      padding: 5.5px 0;
+      font-size: 12.6px;
+    }
+
+    #searchResultView .note {
+      font-size: 11.8px;
+      line-height: 1.42;
+      margin-top: 8px;
+    }
+
+    .result-actions {
+      display: grid;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .result-actions .wa-btn {
+      margin-top: 0;
+      padding: 10px 12px;
+      font-size: 12.6px;
+    }
   </style>
 </head>
 <body>
@@ -2655,50 +2625,59 @@
 
         </div>
 
-        <!-- KARTU PENCARIAN NIK -->
+        <!-- KARTU PENCARIAN NIK (IN-CARD SWITCH) -->
         <div class="search-card">
-          <div class="search-card-head">
-            <div>
-              <h2 class="search-card-title">Cek Status Arsip Warga</h2>
-              <p class="search-card-sub">Masukkan 16 digit NIK sesuai KTP atau KK</p>
+          <div class="card-view active" id="searchFormView">
+            <div class="search-card-head">
+              <div>
+                <h2 class="search-card-title">Cek Status Arsip Warga</h2>
+                <p class="search-card-sub">Masukkan 16 digit NIK sesuai KTP atau KK</p>
+              </div>
+              <span class="digit-badge" id="counter">0 / 16</span>
             </div>
-            <span class="digit-badge" id="counter">0 / 16</span>
+
+            <label for="nik" class="input-label">Nomor Induk Kependudukan (NIK)</label>
+            <div class="input-wrap">
+              <input
+                type="tel"
+                id="nik"
+                maxlength="16"
+                placeholder="Ketik 16 digit NIK..."
+                inputmode="numeric"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Masukkan 16 digit NIK"
+              />
+              <button type="button" class="btn-clear" id="btnClear" aria-label="Hapus isian NIK">&times;</button>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <button type="button" class="btn-primary" id="btnCek" onclick="cariData()">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span>Cek Status</span>
+            </button>
+
+            <div class="privacy-mini">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <span>Pencarian per individu. Hasil hanya menampilkan nama, dusun/RT/RW, status validasi, dan NIK tersensor tanpa tanggal lahir.</span>
+            </div>
           </div>
 
-          <label for="nik" class="input-label">Nomor Induk Kependudukan (NIK)</label>
-          <div class="input-wrap">
-            <input
-              type="tel"
-              id="nik"
-              maxlength="16"
-              placeholder="Ketik 16 digit NIK..."
-              inputmode="numeric"
-              autocomplete="off"
-              spellcheck="false"
-              aria-label="Masukkan 16 digit NIK"
-            />
-            <button type="button" class="btn-clear" id="btnClear" aria-label="Hapus isian NIK">&times;</button>
+          <div class="card-view" id="searchResultView">
+            <div class="result-topbar">
+              <h2 class="result-topbar-title">Hasil Pengecekan</h2>
+              <button type="button" class="btn-back-mini" onclick="tutupModalHasil(true)">&#8592; Cek NIK Lain</button>
+            </div>
+            <div id="hasil" class="result" role="status" aria-live="polite"></div>
           </div>
-
-          <div class="progress-track" aria-hidden="true">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
-
-          <button type="button" class="btn-primary" id="btnCek" onclick="cariData()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <span>Cek Status</span>
-          </button>
-
-          <div class="privacy-mini">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-            <span>Pencarian per individu. Hasil hanya menampilkan nama, dusun/RT/RW, status validasi, dan NIK tersensor tanpa tanggal lahir.</span>
-          </div>
-
         </div>
       </div>
     </section>
@@ -3236,22 +3215,6 @@
     </div>
   </footer>
 
-  <!-- MODAL POPUP KACA HASIL CEK NIK -->
-  <div class="modal-overlay" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div>
-          <h3 class="modal-title" id="modalTitle">Hasil Pengecekan Arsip</h3>
-          <p class="modal-sub">Basis data referensi warga Desa Rowoindah</p>
-        </div>
-        <button type="button" class="modal-close" id="btnCloseModal" onclick="tutupModalHasil(false)" aria-label="Tutup hasil">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div id="hasil" class="result" role="status" aria-live="polite"></div>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- WIDGET BUBBLE CHAT AI ASISTEN JARWO -->
@@ -3712,33 +3675,31 @@
       }, 1000);
     }
 
-    const resultModal = document.getElementById('resultModal');
+    const searchCard = document.querySelector('.search-card');
+    const searchFormView = document.getElementById('searchFormView');
+    const searchResultView = document.getElementById('searchResultView');
 
     function bukaModalHasil() {
-      if (!resultModal) return;
-      resultModal.classList.add('open');
-      document.body.style.overflow = 'hidden';
+      if (!searchFormView || !searchResultView) return;
+      if (searchCard) searchCard.classList.add('is-result');
+      searchFormView.classList.remove('active');
+      searchResultView.classList.add('active');
     }
 
     function tutupModalHasil(fokusInput) {
-      if (!resultModal) return;
-      resultModal.classList.remove('open');
-      document.body.style.overflow = '';
+      if (!searchFormView || !searchResultView) return;
+      searchResultView.classList.remove('active');
+      searchFormView.classList.add('active');
+      if (searchCard) searchCard.classList.remove('is-result');
       if (fokusInput) {
         inputNik.value = '';
         updateIndikatorNik();
-        setTimeout(function () { inputNik.focus(); }, 120);
+        setTimeout(function () { inputNik.focus(); }, 100);
       }
     }
 
-    if (resultModal) {
-      resultModal.addEventListener('click', function (e) {
-        if (e.target === resultModal) tutupModalHasil(false);
-      });
-    }
-
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && resultModal && resultModal.classList.contains('open')) {
+      if (e.key === 'Escape' && searchResultView && searchResultView.classList.contains('active')) {
         tutupModalHasil(false);
       }
     });
@@ -3819,7 +3780,7 @@
         boxHasil.innerHTML =
           '<div class="status-pill pill-err">KONEKSI TERGANGGU</div>' +
           '<div class="note">Belum berhasil terhubung ke server data saat ini. Silakan periksa koneksi internet dan coba beberapa saat lagi.</div>' +
-          '<div class="modal-actions"><button type="button" class="btn-modal-secondary" onclick="tutupModalHasil(false)">Tutup</button></div>';
+          '<div class="result-actions"><button type="button" class="btn-card-secondary" onclick="tutupModalHasil(false)">Tutup</button></div>';
         bukaModalHasil();
       } finally {
         sedangCek = false;
@@ -3831,14 +3792,14 @@
       boxHasil.style.display = 'block';
       window.LAST_CHECK_CONTEXT = null;
 
-      const tombolCekLain = '<button type="button" class="btn-modal-secondary" onclick="tutupModalHasil(true)">&#8592; Cek NIK Lain</button>';
+      const tombolCekLain = '';
 
       if (res.error) {
         boxHasil.className = 'result res-warn';
         boxHasil.innerHTML =
           '<div class="status-pill pill-warn">CATATAN</div>' +
           '<div class="note">' + escapeHtml(res.error) + '</div>' +
-          '<div class="modal-actions">' + tombolCekLain + '</div>';
+          '<div class="result-actions">' + tombolCekLain + '</div>';
         bukaModalHasil();
         return;
       }
@@ -3850,8 +3811,8 @@
         boxHasil.className = 'result res-soft';
         boxHasil.innerHTML =
           '<div class="status-pill pill-soft">BELUM DITEMUKAN DI ARSIP 2019</div>' +
-          '<div class="note">NIK ini belum tercatat pada basis data referensi 2019 di portal ini. Hal ini wajar terjadi bila warga baru cukup umur setelah 2019, pindah masuk, atau terdapat selisih ketik. Bila berkenan, Anda dapat mengirim info ke admin untuk dicatat pada database pribadi portal ini.</div>' +
-          '<div class="modal-actions">' +
+          '<div class="note">Belum tercatat di arsip 2019 (wajar jika baru punya KTP setelah 2019 atau baru pindah). Kirim info ke WA Admin jika berkenan ditambahkan.</div>' +
+          '<div class="result-actions">' +
             '<a class="wa-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">' + ikonWa + '<span>Kirim Info via WhatsApp</span></a>' +
             tombolCekLain +
           '</div>';
@@ -3883,7 +3844,7 @@
       let valClass = 'val-err';
       let labelStatus = 'PERINGATAN • PERLU DICEK';
       let teksValidasi = statusRaw.replace(/_/g, ' ');
-      let catatan = 'Data ini memiliki catatan validasi "' + escapeHtml(teksValidasi) + '" pada arsip portal sehingga perlu dikonfirmasi ulang. Anda bisa memberi konfirmasi ke admin agar database portal ini bisa disesuaikan.';
+      let catatan = 'Terdapat catatan "' + escapeHtml(teksValidasi) + '" pada arsip. Silakan konfirmasi ke WA Admin untuk penyesuaian.';
       let labelTombolWa = 'Konfirmasi Data via WhatsApp';
 
       switch (statusTeks) {
@@ -3897,7 +3858,7 @@
           valClass = 'val-ok';
           labelStatus = (statusTeks === 'VALID') ? 'TERCATAT • VALID' : 'TERCATAT • ARSIP 2019';
           teksValidasi = (statusTeks === 'VALID') ? 'Valid' : 'Valid (Arsip 2019)';
-          catatan = 'Nama ini ditemukan pada arsip data portal tanpa catatan peringatan. Jika ada perubahan data (seperti pindah alamat, RT/RW, atau ejaan nama), Anda bisa mengirim catatan koreksi ke admin untuk pembaruan di database portal ini.';
+          catatan = 'Tercatat tanpa peringatan. Jika ada perubahan alamat, RT/RW, atau ejaan nama, kirim koreksi ke WA Admin.';
           labelTombolWa = 'Sampaikan Koreksi via WhatsApp';
           break;
         case 'AKTIF':
@@ -3906,7 +3867,7 @@
           valClass = 'val-ok';
           labelStatus = 'TERCATAT • AKTIF';
           teksValidasi = 'Valid (Aktif)';
-          catatan = 'Data ini sudah ditandai aktif pada database portal tanpa catatan peringatan. Jika ada perubahan alamat, RT/RW, atau ejaan nama, silakan kirim masukan ke admin.';
+          catatan = 'Tercatat aktif tanpa peringatan. Kirim koreksi ke WA Admin jika ada perubahan data.';
           labelTombolWa = 'Sampaikan Koreksi via WhatsApp';
           break;
         case 'BARU':
@@ -3915,33 +3876,33 @@
           valClass = 'val-ok';
           labelStatus = 'TERCATAT • DATA BARU';
           teksValidasi = 'Valid (Baru)';
-          catatan = 'Data ini tercatat sebagai tambahan data baru pada database portal. Jika ada kekeliruan penulisan nama atau RT/RW, silakan beri tahu admin.';
+          catatan = 'Tercatat sebagai tambahan data baru. Hubungi WA Admin jika ada kekeliruan ejaan atau RT/RW.';
           labelTombolWa = 'Sampaikan Koreksi via WhatsApp';
           break;
         case 'MENINGGAL':
           labelStatus = 'PERINGATAN • MENINGGAL';
           teksValidasi = 'Meninggal';
-          catatan = 'Pada arsip portal ini tertera keterangan telah berpulang (meninggal dunia). Apabila keterangan tersebut keliru, silakan sampaikan konfirmasi ke admin agar segera diperbaiki.';
+          catatan = 'Tercatat keterangan meninggal di arsip. Jika keliru, segera konfirmasi ke WA Admin untuk perbaikan.';
           break;
         case 'PINDAH':
           labelStatus = 'PERINGATAN • PINDAH';
           teksValidasi = 'Pindah';
-          catatan = 'Pada arsip portal ini tertera keterangan pindah domisili. Apabila informasi tersebut kurang sesuai, silakan konfirmasi ke admin agar data di portal ini dapat diperbarui.';
+          catatan = 'Tercatat keterangan pindah domisili. Jika tidak sesuai, silakan konfirmasi ke WA Admin.';
           break;
         case 'GANDA':
           labelStatus = 'PERINGATAN • DATA GANDA';
           teksValidasi = 'Ganda';
-          catatan = 'Data ini ditandai indikasi ganda pada arsip lama. Silakan bantu konfirmasi ke admin dengan menyebutkan data yang sesuai agar catatan portal ini bisa dirapikan.';
+          catatan = 'Terindikasi ganda di arsip lama. Silakan konfirmasi data yang benar ke WA Admin.';
           break;
         case 'CEK NIK':
           labelStatus = 'PERINGATAN • CEK NIK';
           teksValidasi = 'Cek NIK';
-          catatan = 'NIK pada arsip ini diberi tanda perlu pengecekan ulang (kemungkinan belum lengkap atau ada selisih angka pada arsip lama). Silakan konfirmasi ke admin agar bisa disesuaikan.';
+          catatan = 'NIK bertanda perlu dicek ulang di arsip lama. Silakan konfirmasi ke WA Admin agar disesuaikan.';
           break;
         case 'CEK NIK (GANDA)':
           labelStatus = 'PERINGATAN • CEK NIK (GANDA)';
           teksValidasi = 'Cek NIK (Ganda)';
-          catatan = 'NIK pada arsip ini terindikasi ganda dan perlu dicocokkan ulang. Silakan konfirmasi ke admin agar pencatatan di database portal ini bisa dirapikan.';
+          catatan = 'NIK terindikasi ganda di arsip lama. Silakan konfirmasi ke WA Admin agar segera dirapikan.';
           break;
       }
 
@@ -3972,7 +3933,7 @@
           '<div class="row"><span>Status Validasi</span><span class="' + valClass + '">' + escapeHtml(teksValidasi) + '</span></div>' +
         '</div>' +
         '<div class="note">' + catatan + '</div>' +
-        '<div class="modal-actions">' +
+        '<div class="result-actions">' +
           '<a class="wa-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + NOMOR_WA_ADMIN + '?text=' + pesanWa + '">' + ikonWa + '<span>' + labelTombolWa + '</span></a>' +
           tombolCekLain +
         '</div>';
