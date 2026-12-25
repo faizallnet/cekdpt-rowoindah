@@ -785,7 +785,22 @@
       background: currentColor;
     }
 
-    /* === PINTASAN LAYANAN PUBLIK === */
+/* === PINTASAN LAYANAN PUBLIK === */
+    .shortcut-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .shortcut-badge.green {
+      background: var(--sage);
+      color: var(--utama);
+    }
+
+    .shortcut-badge.gold {
+      background: var(--emas-muda);
+      color: var(--emas-teks);
+    }
+
     .shortcut-item {
       display: flex;
       align-items: center;
@@ -1743,27 +1758,98 @@
         </div>
       </div>
 
-      <a
-        class="shortcut-item"
-        href="https://bsu.kemnaker.go.id/#pengecekanMandiri"
-        target="_blank"
-        rel="noopener noreferrer"
-        onclick="salinNikSebelumBuka('BSU Kemnaker')"
-      >
-        <div class="shortcut-left">
-          <div class="shortcut-badge" aria-hidden="true">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-              <line x1="2" y1="10" x2="22" y2="10"></line>
-            </svg>
+      <div class="shortcut-list">
+        <!-- 1. BSU Kemnaker -->
+        <a
+          class="shortcut-item"
+          href="https://bsu.kemnaker.go.id/#pengecekanMandiri"
+          target="_blank"
+          rel="noopener noreferrer"
+          onclick="salinNikSebelumBuka('BSU Kemnaker')"
+        >
+          <div class="shortcut-left">
+            <div class="shortcut-badge" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="shortcut-title">Cek BSU Kemnaker</div>
+              <div class="shortcut-desc">Pengecekan mandiri penerima Bantuan Subsidi Upah di bsu.kemnaker.go.id</div>
+            </div>
           </div>
-          <div>
-            <div class="shortcut-title">Cek BSU Kemnaker</div>
-            <div class="shortcut-desc">Pengecekan mandiri penerima Bantuan Subsidi Upah di bsu.kemnaker.go.id</div>
+          <span class="shortcut-arrow">Buka &#8599;</span>
+        </a>
+
+        <!-- 2. Cek Bansos Kemensos -->
+        <a
+          class="shortcut-item"
+          href="https://cekbansos.kemensos.go.id/"
+          target="_blank"
+          rel="noopener noreferrer"
+          onclick="salinNikSebelumBuka('Cek Bansos Kemensos')"
+        >
+          <div class="shortcut-left">
+            <div class="shortcut-badge green" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </div>
+            <div>
+              <div class="shortcut-title">Cek Bansos Kemensos</div>
+              <div class="shortcut-desc">Cek penerima PKH, BPNT / Sembako, &amp; PBI-JK di cekbansos.kemensos.go.id</div>
+            </div>
           </div>
-        </div>
-        <span class="shortcut-arrow">Buka &#8599;</span>
-      </a>
+          <span class="shortcut-arrow">Buka &#8599;</span>
+        </a>
+
+        <!-- 3. Cek PIP Sekolah -->
+        <a
+          class="shortcut-item"
+          href="https://pip.kemendikdasmen.go.id/"
+          target="_blank"
+          rel="noopener noreferrer"
+          onclick="salinNikSebelumBuka('PIP Sekolah')"
+        >
+          <div class="shortcut-left">
+            <div class="shortcut-badge gold" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="shortcut-title">Cek PIP Sekolah</div>
+              <div class="shortcut-desc">Cek bantuan pendidikan anak SD, SMP, &amp; SMA/SMK (pakai NISN &amp; NIK)</div>
+            </div>
+          </div>
+          <span class="shortcut-arrow">Buka &#8599;</span>
+        </a>
+
+        <!-- 4. Cek BPJS Kesehatan (JKN via WA Resmi PANDAWA) -->
+        <a
+          class="shortcut-item"
+          href="https://wa.me/628118165165?text=Halo%20PANDAWA"
+          target="_blank"
+          rel="noopener noreferrer"
+          onclick="salinNikSebelumBuka('PANDAWA BPJS Kesehatan')"
+        >
+          <div class="shortcut-left">
+            <div class="shortcut-badge green" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="shortcut-title">Cek BPJS Kesehatan (JKN)</div>
+              <div class="shortcut-desc">Cek status aktif/PBI lewat layanan WhatsApp resmi PANDAWA BPJS (0811-8165-165)</div>
+            </div>
+          </div>
+          <span class="shortcut-arrow">Chat &#8599;</span>
+        </a>
+      </div>
 
       <div class="shortcut-tip">
         <span>Jika NIK 16 digit sudah diketik di atas, otomatis tersalin saat tautan dibuka — tinggal <strong>tempel (paste)</strong> di situs tujuan.</span>
