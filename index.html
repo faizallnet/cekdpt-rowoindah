@@ -2751,6 +2751,7 @@ function fallbackLokal(teksAsli) {
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'chat',
+              sapaan: sapaanSesi,
               messages: chatHistory,
               lastContext: window.LAST_CHECK_CONTEXT || null
             }),
@@ -2784,7 +2785,7 @@ function fallbackLokal(teksAsli) {
         teaser.classList.add('hidden');
         panel.classList.add('open');
       if (!sudahSapa) {
-          addMsg('Halo bwangg..! Kenalin, gw Jarwo, asisten AI portal warga Rowoindah. Ada yang mau ditanyain soal arsip 2019, arti status, atau data RT/RW? Klik tombol cepat di bawah atau langsung ketik aja bang!', 'bot');
+          addMsg('Halo ' + sapaanSesi + '..! Kenalin, gw Jarwo, asisten AI portal warga Rowoindah. Ada yang mau ditanyain soal arsip 2019, arti status, atau data RT/RW? Klik tombol cepat di bawah atau langsung ketik aja!', 'bot');
           sudahSapa = true;
         }
         setTimeout(function () { input.focus(); }, 150);
