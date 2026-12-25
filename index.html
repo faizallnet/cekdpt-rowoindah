@@ -121,7 +121,11 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 78px;
+      scroll-padding-top: 72px;
+    }
+
+    @media (max-width: 899px) {
+      html { scroll-padding-top: 112px; }
     }
 
     body {
@@ -1601,15 +1605,107 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+    .chat-fab-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+      background: #0f3f24;
+    }
+
     .chat-head {
       background: linear-gradient(135deg, #16a34a, #0f3f24);
       color: #ffffff;
-      padding: 14px 15px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       flex-shrink: 0;
+    }
+
+    .chat-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .chat-head-avatar-btn {
+      position: relative;
+      padding: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      border-radius: 50%;
+      line-height: 0;
+    }
+
+    .chat-head-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.78);
+      background: #0f3f24;
+      display: block;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .chat-head-avatar-btn:hover .chat-head-avatar {
+      transform: scale(1.05);
+      filter: brightness(1.06);
+    }
+
+    .chat-head-cam {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #fde68a;
+      color: #0f3f24;
+      border: 1.5px solid #0f3f24;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    .chat-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chat-avatar-reset {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #ffffff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-avatar-reset.show {
+      display: inline-flex;
+    }
+
+    .chat-avatar-reset:hover,
+    .chat-close:hover {
+      background: rgba(255, 255, 255, 0.28);
     }
 
     .chat-head-title {
@@ -1647,13 +1743,44 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
       flex: 1;
       background: var(--panel);
     }
 
+    .chat-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .chat-row.bot {
+      justify-content: flex-start;
+    }
+
+    .chat-row.user {
+      flex-direction: row-reverse;
+      justify-content: flex-start;
+    }
+
+    .chat-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1.5px solid var(--garis);
+      background: var(--kartu);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .chat-row.user .chat-avatar {
+      border-color: rgba(21, 128, 61, 0.4);
+    }
+
     .chat-msg {
-      max-width: 88%;
+      max-width: calc(100% - 42px);
       padding: 9px 12px;
       border-radius: 13px;
       font-size: 12.8px;
@@ -1663,7 +1790,6 @@
     }
 
     .chat-msg.bot {
-      align-self: flex-start;
       background: var(--kartu);
       color: var(--teks);
       border: 1px solid var(--garis);
@@ -1671,7 +1797,6 @@
     }
 
     .chat-msg.user {
-      align-self: flex-end;
       background: #15803d;
       color: #ffffff;
       border-bottom-right-radius: 4px;
@@ -3263,18 +3388,30 @@
       <button type="button" class="chat-teaser-close" id="chatTeaserClose" aria-label="Tutup sapaan">&times;</button>
     </div>
     <button type="button" class="chat-fab" id="chatFab" aria-label="Buka Asisten Jarwo">
-      <span class="chat-fab-dot" aria-hidden="true"></span>
+      <img class="chat-fab-avatar chat-avatar-bot" id="chatFabAvatar" src="data:image/jpeg;base64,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" alt="Jarwo" width="24" height="24" />
       <span>Tanya JARWO</span>
     </button>
   </div>
 
   <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Asisten Jarwo Info Warga Rowoindah">
     <div class="chat-head">
-      <div>
-        <div class="chat-head-title">Asisten Jarwo</div>
-        <div class="chat-head-sub">Bot santai Rowoindah &bull; Tanpa akses Kopi dan Rokok</div>
+      <div class="chat-head-left">
+        <button type="button" class="chat-head-avatar-btn" id="jarwoAvatarBtn" title="Klik untuk ganti / upload foto Jarwo" aria-label="Ganti foto avatar Jarwo">
+          <img class="chat-head-avatar chat-avatar-bot" id="jarwoHeadAvatar" src="data:image/jpeg;base64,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" alt="Avatar Jarwo" width="38" height="38" />
+          <span class="chat-head-cam" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          </span>
+        </button>
+        <input type="file" id="jarwoAvatarInput" accept="image/*" hidden />
+        <div>
+          <div class="chat-head-title">Asisten Jarwo</div>
+          <div class="chat-head-sub">Bot santai Rowoindah &bull; Klik foto untuk ganti avatar</div>
+        </div>
       </div>
-      <button type="button" class="chat-close" id="chatClose" aria-label="Tutup chat">&times;</button>
+      <div class="chat-head-actions">
+        <button type="button" class="chat-avatar-reset" id="jarwoAvatarReset" title="Kembalikan foto Jarwo bawaan" aria-label="Reset foto Jarwo">&#8634;</button>
+        <button type="button" class="chat-close" id="chatClose" aria-label="Tutup chat">&times;</button>
+      </div>
     </div>
 
     <div class="chat-body" id="chatBody"></div>
@@ -3383,30 +3520,102 @@
     /* === ACTIVE NAV SCROLL SPY === */
     (function initNavSpy() {
       const sections = ['sec-nik', 'sec-bansos', 'sec-arsip', 'sec-darurat', 'sec-info', 'sec-faq'];
+      const sectionEls = sections.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+      const navbarEl = document.querySelector('.navbar');
+      const mobileSubnav = document.querySelector('.mobile-subnav');
       const desktopLinks = document.querySelectorAll('.nav-link');
       const mobileLinks = document.querySelectorAll('.mnav-pill');
+      let lockedTargetId = '';
+      let unlockTimer = null;
+      let rafPending = false;
+
+      function getNavOffset() {
+        return navbarEl ? Math.ceil(navbarEl.getBoundingClientRect().height) : 64;
+      }
 
       function setActive(id) {
         desktopLinks.forEach(function (a) {
           a.classList.toggle('active', a.getAttribute('href') === '#' + id);
         });
         mobileLinks.forEach(function (a) {
-          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+          const isMatch = a.getAttribute('href') === '#' + id;
+          a.classList.toggle('active', isMatch);
+          if (isMatch && mobileSubnav && window.innerWidth < 900) {
+            const targetLeft = a.offsetLeft - (mobileSubnav.clientWidth - a.offsetWidth) / 2;
+            mobileSubnav.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+          }
         });
       }
 
-      if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) setActive(entry.target.id);
+      function releaseClickLockSoon(delayMs) {
+        if (unlockTimer) clearTimeout(unlockTimer);
+        unlockTimer = setTimeout(function () {
+          lockedTargetId = '';
+        }, delayMs);
+      }
+
+      function bindNavClick(links) {
+        links.forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            const href = a.getAttribute('href') || '';
+            if (href.charAt(0) !== '#') return;
+            const id = href.slice(1);
+            const target = document.getElementById(id);
+            if (!target) return;
+
+            e.preventDefault();
+            lockedTargetId = id;
+            setActive(id);
+            releaseClickLockSoon(1000);
+
+            const navH = getNavOffset();
+            const targetY = (id === 'sec-nik')
+              ? 0
+              : Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - navH + 2));
+
+            window.scrollTo({ top: targetY, behavior: 'smooth' });
+            try { history.replaceState(null, '', '#' + id); } catch (err) {}
           });
-        }, { rootMargin: '-25% 0px -60% 0px', threshold: 0 });
-
-        sections.forEach(function (id) {
-          const el = document.getElementById(id);
-          if (el) observer.observe(el);
         });
       }
+      bindNavClick(desktopLinks);
+      bindNavClick(mobileLinks);
+
+      function updateActiveOnScroll() {
+        rafPending = false;
+        if (lockedTargetId) {
+          releaseClickLockSoon(180);
+          return;
+        }
+
+        const doc = document.documentElement;
+        const nearBottom = window.scrollY > 0 && (doc.scrollHeight - (window.innerHeight + window.scrollY) <= 8);
+        if (nearBottom && sectionEls.length) {
+          setActive(sectionEls[sectionEls.length - 1].id);
+          return;
+        }
+
+        const triggerLine = getNavOffset() + 28;
+        let currentId = sectionEls.length ? sectionEls[0].id : 'sec-nik';
+        for (let i = 0; i < sectionEls.length; i++) {
+          const rect = sectionEls[i].getBoundingClientRect();
+          if (rect.top <= triggerLine) {
+            currentId = sectionEls[i].id;
+          } else {
+            break;
+          }
+        }
+        setActive(currentId);
+      }
+
+      window.addEventListener('scroll', function () {
+        if (!rafPending) {
+          rafPending = true;
+          window.requestAnimationFrame(updateActiveOnScroll);
+        }
+      }, { passive: true });
+      window.addEventListener('resize', updateActiveOnScroll, { passive: true });
+      updateActiveOnScroll();
     })();
 
     /* === SMOOTH SCROLL-REVEAL === */
@@ -4036,6 +4245,96 @@
       const sendBtn = document.getElementById('chatSend');
 
       const apiEndpoint = (typeof API_URL !== 'undefined') ? API_URL : '';
+      const avatarBtn = document.getElementById('jarwoAvatarBtn');
+      const avatarInput = document.getElementById('jarwoAvatarInput');
+      const avatarResetBtn = document.getElementById('jarwoAvatarReset');
+      const JARWO_STORAGE_KEY = 'rowoindah_jarwo_avatar';
+      const AVATAR_USER = 'data:image/jpeg;base64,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';
+      const AVATAR_JARWO_DEFAULT = 'data:image/jpeg;base64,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';
+      let currentJarwoAvatar = AVATAR_JARWO_DEFAULT;
+
+      function applyJarwoAvatar(src, isCustom) {
+        currentJarwoAvatar = src || AVATAR_JARWO_DEFAULT;
+        document.querySelectorAll('.chat-avatar-bot').forEach(function (img) {
+          img.src = currentJarwoAvatar;
+        });
+        if (avatarResetBtn) {
+          avatarResetBtn.classList.toggle('show', !!isCustom);
+        }
+      }
+
+      function loadJarwoRepoOrDefault() {
+        // Jika ada file jarwo.png di folder repo/domain live, pakai otomatis; jika tidak, pakai avatar kartun bawaan
+        const probe = new Image();
+        probe.onload = function () {
+          let saved = '';
+          try { saved = localStorage.getItem(JARWO_STORAGE_KEY) || ''; } catch (e) {}
+          if (!saved) applyJarwoAvatar('jarwo.png', false);
+        };
+        probe.onerror = function () {};
+        probe.src = 'jarwo.png';
+      }
+
+      (function initJarwoAvatar() {
+        let saved = '';
+        try { saved = localStorage.getItem(JARWO_STORAGE_KEY) || ''; } catch (e) {}
+        if (saved && saved.indexOf('data:image/') === 0) {
+          applyJarwoAvatar(saved, true);
+        } else {
+          applyJarwoAvatar(AVATAR_JARWO_DEFAULT, false);
+          loadJarwoRepoOrDefault();
+        }
+      })();
+
+      if (avatarBtn && avatarInput) {
+        avatarBtn.addEventListener('click', function () {
+          avatarInput.click();
+        });
+
+        avatarInput.addEventListener('change', function () {
+          const file = avatarInput.files && avatarInput.files[0];
+          if (!file) return;
+          if (!file.type || !file.type.startsWith('image/')) {
+            if (typeof tampilkanToast === 'function') tampilkanToast('Pilih file gambar (PNG/JPG/WebP) ya.');
+            avatarInput.value = '';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              const size = 144;
+              const canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              const minSide = Math.min(img.width, img.height);
+              const sx = (img.width - minSide) / 2;
+              const sy = (img.height - minSide) / 2;
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+              try { localStorage.setItem(JARWO_STORAGE_KEY, dataUrl); } catch (e) {}
+              applyJarwoAvatar(dataUrl, true);
+              if (typeof tampilkanToast === 'function') {
+                tampilkanToast('Foto Jarwo terpasang! Untuk permanen di web live, taruh sebagai jarwo.png di repo.');
+              }
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+          avatarInput.value = '';
+        });
+      }
+
+      if (avatarResetBtn) {
+        avatarResetBtn.addEventListener('click', function () {
+          try { localStorage.removeItem(JARWO_STORAGE_KEY); } catch (e) {}
+          applyJarwoAvatar(AVATAR_JARWO_DEFAULT, false);
+          loadJarwoRepoOrDefault();
+          if (typeof tampilkanToast === 'function') tampilkanToast('Foto Jarwo dikembalikan ke bawaan.');
+        });
+      }
+
       const chatHistory = [];
       let sudahSapa = false;
       let sedangKirim = false;
@@ -4053,6 +4352,16 @@
       }
 
       function addMsg(teks, dari, extraClass) {
+        const row = document.createElement('div');
+        row.className = 'chat-row ' + dari;
+
+        const avatar = document.createElement('img');
+        avatar.className = 'chat-avatar ' + (dari === 'bot' ? 'chat-avatar-bot' : 'chat-avatar-user');
+        avatar.src = (dari === 'bot') ? currentJarwoAvatar : AVATAR_USER;
+        avatar.alt = (dari === 'bot') ? 'Jarwo' : 'Pengunjung';
+        avatar.width = 30;
+        avatar.height = 30;
+
         const div = document.createElement('div');
         div.className = 'chat-msg ' + dari + (extraClass ? ' ' + extraClass : '');
         if (dari === 'bot') {
@@ -4060,7 +4369,10 @@
         } else {
           div.textContent = teks;
         }
-        body.appendChild(div);
+
+        row.appendChild(avatar);
+        row.appendChild(div);
+        body.appendChild(row);
         body.scrollTop = body.scrollHeight;
         return div;
       }
