@@ -2479,7 +2479,7 @@
           </div>
           <div class="exec-cell">
             <span class="exec-label">Cakupan Wilayah</span>
-            <span class="exec-val">2 Dusun &bull; 10 RW</span>
+            <span class="exec-val" id="execWilayah">2 Dusun &bull; 10 RW</span>
             <span class="exec-sub">Rowo &amp; Langsepan</span>
           </div>
           <div class="exec-cell">
@@ -3424,6 +3424,11 @@
             document.getElementById('statTotal').textContent = fmtAngka.format(total);
             var execTotalEl = document.getElementById('execTotal');
             if (execTotalEl) execTotalEl.textContent = fmtAngka.format(total);
+            var execWilayahEl = document.getElementById('execWilayah');
+            if (execWilayahEl && Number(a.totalRt) > 0) {
+              var jmlRw = Number(a.totalRw) || 10;
+              execWilayahEl.textContent = '2 Dusun • ' + jmlRw + ' RW • ' + Number(a.totalRt) + ' RT';
+            }
             document.getElementById('statRowo').textContent = fmtAngka.format(rowo);
             document.getElementById('statLang').textContent = fmtAngka.format(lang);
             document.getElementById('barRowo').style.width = pRowo + '%';
