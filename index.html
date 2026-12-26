@@ -1999,6 +1999,88 @@
         text-align: left;
       }
     }
+    .chat-name-gate {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 22px 20px;
+      gap: 10px;
+      background: var(--panel);
+    }
+    .chat-name-gate.hidden { display: none; }
+    .chat-panel.need-name .chat-body,
+    .chat-panel.need-name .chat-quick,
+    .chat-panel.need-name .chat-form { display: none; }
+    .chat-gate-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--segar);
+      box-shadow: 0 8px 20px -6px rgba(15, 81, 50, 0.35);
+      background: #0f3f24;
+    }
+    .chat-gate-title {
+      margin: 2px 0 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--teks);
+    }
+    .chat-gate-desc {
+      margin: 0;
+      font-size: 12.2px;
+      line-height: 1.5;
+      color: var(--teks-muted);
+      max-width: 260px;
+    }
+    .chat-gate-form {
+      width: 100%;
+      max-width: 265px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .chat-gate-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--garis);
+      background: var(--kartu);
+      color: var(--teks);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .chat-gate-input:focus {
+      border-color: var(--segar);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+    }
+    .chat-gate-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #16a34a, #0f5132);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.2px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.18s ease, transform 0.15s ease;
+    }
+    .chat-gate-btn:hover { filter: brightness(1.06); }
+    .chat-gate-btn:active { transform: scale(0.98); }
+    .chat-gate-err {
+      min-height: 15px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #dc2626;
+    }
   </style>
 </head>
 <body>
@@ -2729,7 +2811,7 @@
         </button>
         <div>
           <div class="chat-head-title">Asisten Jarwo</div>
-          <div class="chat-head-sub">Bot Santai.. &bull; Tanpa akses Kopi dan Rokok</div>
+          <div class="chat-head-sub">Bot santai Rowoindah &bull; Tanpa akses Kopi dan Rokok</div>
         </div>
       </div>
       <div class="chat-head-actions">
@@ -2737,12 +2819,31 @@
       </div>
     </div>
 
+    <div class="chat-name-gate" id="chatNameGate">
+      <img class="chat-gate-avatar chat-avatar-bot" id="jarwoGateAvatar" src="" alt="Avatar Jarwo" width="64" height="64" />
+      <h3 class="chat-gate-title">Kenalan dulu sama Jarwo!</h3>
+      <p class="chat-gate-desc">Masukkan nama panggilanmu dulu biar ngobrolnya makin akrab.</p>
+      <form class="chat-gate-form" id="chatNameForm">
+        <input
+          type="text"
+          class="chat-gate-input"
+          id="chatUserNameInput"
+          maxlength="30"
+          placeholder="Ketik nama panggilan..."
+          autocomplete="name"
+          required
+        />
+        <button type="submit" class="chat-gate-btn">Mulai Ngobrol</button>
+        <div class="chat-gate-err" id="chatNameErr" role="alert"></div>
+      </form>
+    </div>
+
     <div class="chat-body" id="chatBody"></div>
 
     <div class="chat-quick" id="chatQuick">
+      <button type="button" class="chat-chip" data-q="Wo, aku lupa NIK. Cara cari nama di arsip gimana?">Lupa NIK / Cari Nama</button>
       <button type="button" class="chat-chip" data-q="Apa arti status hijau dan merah?">Arti Status</button>
       <button type="button" class="chat-chip" data-q="Dari mana sumber data arsip 2019 ini?">Arsip 2019</button>
-      <button type="button" class="chat-chip" data-q="Kenapa NIK saya belum ditemukan?">NIK Tak Muncul</button>
       <button type="button" class="chat-chip" data-q="Bagaimana cara koreksi data ke admin?">Koreksi / WA</button>
     </div>
 
@@ -2752,12 +2853,12 @@
         class="chat-input"
         id="chatInput"
         maxlength="350"
-        placeholder="Tulis pertanyaan singkat..."
+        placeholder="Tanya nama, cek 16 digit NIK, atau ngobrol..."
         autocomplete="off"
       />
       <button type="submit" class="chat-send" id="chatSend">Kirim</button>
     </form>
-    <div class="chat-foot-note">Jangan kirim 16 digit NIK di chat. Gunakan kotak pencarian utama.</div>
+    <div class="chat-foot-note">Bisa tanya nama atau cek 16 digit NIK (hasil tetap tersensor) &bull; Obrolan dicatat untuk perbaikan layanan.</div>
   </div>
 
   <script>
@@ -3668,15 +3769,85 @@
         return 'Waduh ' + sapaanSesi + ', jalur JARWO lagi agak padat nih. Buat bantuan cepat atau koreksi data, langsung gas ke WA Admin F41Z di 0812-4911-1226 aja ya.';
       }
 
+      const nameGate = document.getElementById('chatNameGate');
+      const nameForm = document.getElementById('chatNameForm');
+      const nameInput = document.getElementById('chatUserNameInput');
+      const nameErr = document.getElementById('chatNameErr');
+      const CHAT_NAME_KEY = 'rowoindah_chat_user_name';
+      const chatSessionId = 's_' + Math.random().toString(36).slice(2, 10);
+
+      function deteksiPerangkatRingkas() {
+        const ua = navigator.userAgent || '';
+        let os = 'Perangkat Lain';
+        if (/Android/i.test(ua)) os = 'Android';
+        else if (/iPhone/i.test(ua)) os = 'iPhone';
+        else if (/iPad/i.test(ua)) os = 'iPad';
+        else if (/Windows/i.test(ua)) os = 'Windows';
+        else if (/Macintosh|Mac OS X/i.test(ua)) os = 'macOS';
+        else if (/Linux/i.test(ua)) os = 'Linux';
+
+        let browser = 'Browser';
+        if (/Edg\//i.test(ua)) browser = 'Edge';
+        else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+        else if (/SamsungBrowser/i.test(ua)) browser = 'Samsung';
+        else if (/Chrome\//i.test(ua)) browser = 'Chrome';
+        else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+        else if (/Safari\//i.test(ua)) browser = 'Safari';
+
+        const mode = window.innerWidth < 900 ? 'HP' : 'Desktop';
+        return os + ' • ' + browser + ' (' + mode + ')';
+      }
+
+      let chatUserName = '';
+      try { chatUserName = (sessionStorage.getItem(CHAT_NAME_KEY) || '').trim(); } catch (e) {}
+
+      function sinkronGateNama() {
+        if (!nameGate) return;
+        if (chatUserName) {
+          panel.classList.remove('need-name');
+          nameGate.classList.add('hidden');
+        } else {
+          panel.classList.add('need-name');
+          nameGate.classList.remove('hidden');
+        }
+      }
+      sinkronGateNama();
+
+      function sapaAwalJikaPerlu() {
+        if (!sudahSapa && chatUserName) {
+          addMsg('Halo ' + chatUserName + '! Kenalin, gw Jarwo, asisten santai portal warga Rowoindah. Bisa tanya soal arsip 2019, bantu cari nama kalau lupa NIK, atau langsung cek 16 digit NIK di sini (tetap tersensor aman). Mau bahas apa nih?', 'bot');
+          sudahSapa = true;
+        }
+      }
+
+      if (nameForm && nameInput) {
+        nameForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const cleaned = nameInput.value.replace(/[^\w\s.\-']/g, '').trim();
+          if (cleaned.length < 2) {
+            if (nameErr) nameErr.textContent = 'Minimal 2 huruf ya biar Jarwo kenal.';
+            nameInput.focus();
+            return;
+          }
+          if (nameErr) nameErr.textContent = '';
+          chatUserName = cleaned.slice(0, 30);
+          try { sessionStorage.setItem(CHAT_NAME_KEY, chatUserName); } catch (err) {}
+          sinkronGateNama();
+          sapaAwalJikaPerlu();
+          setTimeout(function () { input.focus(); }, 120);
+        });
+      }
+
       async function kirimKeAi(teksUser) {
         if (sedangKirim) return;
-
-        if (teksUser.replace(/\D/g, '').length >= 16) {
-          addMsg('Eits ' + sapaanSesi + ', demi privasi jangan kirim 16 digit NIK di chat ini ya! Langsung aja ketik di kotak "Cek Status" di halaman utama.', 'bot');
+        if (!chatUserName) {
+          sinkronGateNama();
+          if (nameInput) nameInput.focus();
           return;
         }
+
         if (/tanggal\s*lahir|tgl\s*lahir/i.test(teksUser)) {
-          addMsg('Sori ' + sapaanSesi + ', demi privasi warga, Jarwo dan portal ini gak nyimpen atau nampilin tanggal lahir.', 'bot');
+          addMsg('Sori ' + chatUserName + ', demi privasi warga, Jarwo dan portal ini gak nyimpen atau nampilin tanggal lahir.', 'bot');
           return;
         }
 
@@ -3702,6 +3873,9 @@
             body: JSON.stringify({
               action: 'chat',
               sapaan: sapaanSesi,
+              userName: chatUserName,
+              device: deteksiPerangkatRingkas(),
+              sessionId: chatSessionId,
               messages: chatHistory,
               lastContext: window.LAST_CHECK_CONTEXT || null
             }),
@@ -3734,11 +3908,13 @@
       function bukaPanel() {
         teaser.classList.add('hidden');
         panel.classList.add('open');
-        if (!sudahSapa) {
-          addMsg('Halo ' + sapaanSesi + '..! Kenalin, gw Jarwo, asisten AI portal warga Rowoindah. Ada yang mau ditanyain soal arsip 2019, arti status, atau data RT/RW? Klik tombol cepat di bawah atau langsung ketik aja!', 'bot');
-          sudahSapa = true;
+        sinkronGateNama();
+        if (chatUserName) {
+          sapaAwalJikaPerlu();
+          setTimeout(function () { input.focus(); }, 150);
+        } else if (nameInput) {
+          setTimeout(function () { nameInput.focus(); }, 150);
         }
-        setTimeout(function () { input.focus(); }, 150);
       }
 
       function tutupPanel() {
