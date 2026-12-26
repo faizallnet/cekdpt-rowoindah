@@ -2168,6 +2168,110 @@
       font-weight: 600;
       color: #dc2626;
     }
+    .nav-links { gap: 2px !important; flex-wrap: nowrap; }
+    .nav-link { white-space: nowrap; padding: 6px 9px !important; font-size: 13px !important; }
+    .nav-inner { gap: 10px !important; }
+    .nav-install-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(21, 128, 61, 0.28);
+      background: var(--sage);
+      color: var(--segar);
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-install-link:hover {
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+    .mnav-install-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(21, 128, 61, 0.35);
+      background: #15803d;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-install-link.is-hidden,
+    .mnav-install-pill.is-hidden { display: none !important; }
+    .install-modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 1300;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .install-modal-bg.open { display: flex; }
+    .install-modal-card {
+      width: min(380px, 100%);
+      background: var(--kartu);
+      color: var(--teks);
+      border: 1px solid var(--garis);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
+    }
+    .install-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .install-modal-title { font-size: 15.5px; font-weight: 800; margin: 0; }
+    .install-modal-close {
+      background: var(--panel);
+      border: 1px solid var(--garis);
+      color: var(--teks);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .install-modal-body {
+      font-size: 13.2px;
+      line-height: 1.55;
+      color: var(--teks-muted);
+    }
+    .install-modal-body p { margin: 0 0 10px; }
+    .install-modal-body strong { color: var(--teks); }
+    .install-modal-ok {
+      margin-top: 8px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #15803d;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -2196,6 +2300,14 @@
         <a class="nav-link" href="#sec-darurat">Darurat</a>
         <a class="nav-link" href="#sec-info">Tentang</a>
         <a class="nav-link" href="#sec-faq">FAQ</a>
+        <button type="button" class="nav-install-link" id="btnInstallApp" aria-label="Unduh atau install aplikasi portal Rowoindah" title="Pasang aplikasi Desa Rowoindah di HP / PC">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Unduh / Install</span>
+        </button>
       </nav>
 
       <div class="nav-right">
@@ -2239,6 +2351,14 @@
       <a class="mnav-pill" href="#sec-darurat">Darurat</a>
       <a class="mnav-pill" href="#sec-info">Tentang</a>
       <a class="mnav-pill" href="#sec-faq">FAQ</a>
+      <button type="button" class="mnav-install-pill" id="btnInstallAppMobile" aria-label="Unduh atau install aplikasi portal Rowoindah">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Unduh / Install</span>
+      </button>
     </nav>
   </header>
 
@@ -4092,12 +4212,95 @@
     })();
   </script>
 
+  <div class="install-modal-bg" id="installGuideModal" role="dialog" aria-modal="true" aria-label="Cara pasang aplikasi Portal Desa Rowoindah">
+    <div class="install-modal-card">
+      <div class="install-modal-head">
+        <h3 class="install-modal-title">Pasang Aplikasi Desa Rowoindah</h3>
+        <button type="button" class="install-modal-close" id="installGuideClose" aria-label="Tutup panduan">&times;</button>
+      </div>
+      <div class="install-modal-body">
+        <p><strong>Di HP Android (Chrome):</strong> Ketuk ikon titik tiga (<strong>&#8942;</strong>) di pojok kanan atas browser, lalu pilih <strong>Install aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</p>
+        <p><strong>Di iPhone / iPad (Safari):</strong> Ketuk tombol <strong>Bagikan (Share)</strong> di bawah layar, lalu pilih <strong>Tambah ke Layar Utama</strong>.</p>
+        <p style="margin-bottom:0;">Aplikasi ini ringan, bebas virus, dan selalu otomatis update mengikuti portal terbaru.</p>
+      </div>
+      <button type="button" class="install-modal-ok" id="installGuideOk">Mengerti</button>
+    </div>
+  </div>
+
   <script>
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('/sw.js').catch(function () {});
       });
     }
+    (function () {
+      const btnDesk = document.getElementById('btnInstallApp');
+      const btnMob = document.getElementById('btnInstallAppMobile');
+      const modal = document.getElementById('installGuideModal');
+      const modalClose = document.getElementById('installGuideClose');
+      const modalOk = document.getElementById('installGuideOk');
+      const btns = [btnDesk, btnMob].filter(Boolean);
+      if (btns.length === 0) return;
+
+      let deferredPrompt = null;
+
+      function isStandaloneMode() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true;
+      }
+
+      function sembunyikanTombol() {
+        btns.forEach(function (b) { b.classList.add('is-hidden'); });
+      }
+
+      if (isStandaloneMode()) {
+        sembunyikanTombol();
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        if (isStandaloneMode()) return;
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+
+      async function klikInstall() {
+        if (deferredPrompt) {
+          try {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              sembunyikanTombol();
+              if (typeof showToast === 'function') showToast('Aplikasi Desa Rowoindah sedang dipasang!');
+            }
+          } catch (err) {
+          } finally {
+            deferredPrompt = null;
+          }
+          return;
+        }
+        if (modal) modal.classList.add('open');
+      }
+
+      btns.forEach(function (b) { b.addEventListener('click', klikInstall); });
+
+      function tutupModal() {
+        if (modal) modal.classList.remove('open');
+      }
+      if (modalClose) modalClose.addEventListener('click', tutupModal);
+      if (modalOk) modalOk.addEventListener('click', tutupModal);
+      if (modal) {
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) tutupModal();
+        });
+      }
+
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        sembunyikanTombol();
+        tutupModal();
+        if (typeof showToast === 'function') showToast('Aplikasi Desa Rowoindah berhasil dipasang!');
+      });
+    })();
   </script>
 
   <!-- Cloudflare Web Analytics -->
