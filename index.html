@@ -4526,6 +4526,19 @@
 
       input.addEventListener('input', autoResizeChatInput);
 
+      input.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        const isMobileTouch = window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        if (isMobileTouch) return;
+        if (e.shiftKey || e.isComposing) return;
+        e.preventDefault();
+        if (typeof form.requestSubmit === 'function') {
+          form.requestSubmit();
+        } else {
+          form.dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+      });
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         const val = input.value.trim();
