@@ -2198,7 +2198,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 18px 14px;
+        padding: 12px;
         background: rgba(6, 17, 12, 0.64);
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
@@ -2206,20 +2206,29 @@
       }
       #searchResultView.active .result-sheet {
         width: 100%;
-        max-width: 440px;
-        max-height: 88dvh;
+        max-width: 430px;
+        max-height: calc(var(--app-vh, 100dvh) - 24px);
         overflow-y: auto;
-        border-radius: 22px;
-        padding: 22px 18px 20px;
+        border-radius: 20px;
+        padding: 15px 15px 14px;
         box-shadow: 0 26px 60px rgba(0, 0, 0, 0.48);
+        transform-origin: center center;
         animation: viewCurtainOpen 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       }
-      #searchResultView .result-topbar-title { font-size: 17px; }
-      #searchResultView .btn-back-mini { font-size: 13px; padding: 7px 13px; }
-      #searchResultView .status-pill { font-size: 13px; padding: 6.5px 14px; }
-      #searchResultView .row { font-size: 15.5px; padding: 10px 0; }
-      #searchResultView .note { font-size: 14px; line-height: 1.58; }
-      #searchResultView .result-actions .btn-act { font-size: 14px; padding: 11px 14px; }
+      html.screen-compact #searchResultView.active .result-sheet { padding: 12px 13px 11px; }
+      html.screen-compact #searchResultView .row { font-size: 13.4px; padding: 6px 0; }
+      html.screen-compact #searchResultView .note { font-size: 12.2px; line-height: 1.4; margin-top: 7px; }
+      html.screen-compact #searchResultView .result-actions .btn-act { font-size: 12.6px; padding: 8px 10px; }
+      #searchResultView .result-topbar { margin-bottom: 10px; }
+      #searchResultView .result-topbar-title { font-size: 15.5px; }
+      #searchResultView .btn-back-mini { font-size: 12.2px; padding: 6px 11px; }
+      #searchResultView .result { padding: 12px 13px; }
+      #searchResultView .status-pill { font-size: 12px; padding: 5px 11px; margin-bottom: 9px; }
+      #searchResultView .result-grid { padding: 3px 12px; }
+      #searchResultView .row { font-size: 14.2px; padding: 7.5px 0; }
+      #searchResultView .note { font-size: 13px; line-height: 1.46; margin-top: 9px; }
+      #searchResultView .result-actions { margin-top: 10px; gap: 8px; }
+      #searchResultView .result-actions .btn-act { font-size: 13.2px; padding: 9px 12px; }
     }
     @media (max-width: 480px) {
       .local-strip {
@@ -3776,10 +3785,48 @@
     const searchFormView = document.getElementById('searchFormView');
     const searchResultView = document.getElementById('searchResultView');
 
+    function deteksiUkuranLayar() {
+      const vv = window.visualViewport;
+      const w = Math.round(vv ? vv.width : window.innerWidth);
+      const h = Math.round(vv ? vv.height : window.innerHeight);
+      const root = document.documentElement;
+      root.style.setProperty('--app-vw', w + 'px');
+      root.style.setProperty('--app-vh', h + 'px');
+      root.classList.toggle('screen-compact', w < 900 && h <= 690);
+      root.classList.toggle('screen-mobile', w < 900);
+      root.classList.toggle('screen-desktop', w >= 900);
+    }
+    deteksiUkuranLayar();
+    window.addEventListener('resize', deteksiUkuranLayar, { passive: true });
+    window.addEventListener('orientationchange', function () { setTimeout(deteksiUkuranLayar, 120); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', deteksiUkuranLayar, { passive: true });
+    }
+
+    function autoFitModalHasil() {
+      if (!searchResultView) return;
+      const sheet = searchResultView.querySelector('.result-sheet');
+      if (!sheet) return;
+      sheet.style.transform = '';
+      if (window.innerWidth >= 900 || !searchResultView.classList.contains('active')) return;
+      const vv = window.visualViewport;
+      const availH = Math.round((vv ? vv.height : window.innerHeight) - 24);
+      const naturalH = sheet.scrollHeight;
+      if (naturalH > availH && availH > 260) {
+        const scale = Math.max(0.82, Number((availH / naturalH).toFixed(3)));
+        sheet.style.transform = 'scale(' + scale + ')';
+        sheet.style.overflowY = scale <= 0.82 ? 'auto' : 'hidden';
+      } else {
+        sheet.style.overflowY = 'hidden';
+      }
+    }
+
     function posisikanHasilMengambang() {
       if (!searchResultView || !searchCard || !heroSection) return;
       if (!searchResultView.classList.contains('active')) {
         searchResultView.style.top = '';
+        const sheet = searchResultView.querySelector('.result-sheet');
+        if (sheet) sheet.style.transform = '';
         return;
       }
       if (window.innerWidth >= 900) {
@@ -3787,8 +3834,11 @@
         const cardTop = searchCard.getBoundingClientRect().top;
         const offsetTop = Math.round(heroTop - cardTop + 16);
         searchResultView.style.top = Math.min(0, offsetTop) + 'px';
+        const sheet = searchResultView.querySelector('.result-sheet');
+        if (sheet) { sheet.style.transform = ''; sheet.style.overflowY = ''; }
       } else {
         searchResultView.style.top = '';
+        requestAnimationFrame(autoFitModalHasil);
       }
     }
 
