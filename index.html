@@ -3939,7 +3939,7 @@
           return;
         }
 
-        if (/tanggal\s*lahir|tgl\s*lahir/i.test(teksUser) && !/weton|primbon|neptu|jodoh|pasaran|hari\s*baik/i.test(teksUser)) {
+        const adaTanggalEksplisit = /\b\d{1,2}[\s\/\-\.]\d{1,2}[\s\/\-\.]\d{4}\b|\b\d{4}[\-\/]\d{1,2}[\-\/]\d{1,2}\b|\b\d{1,2}\s+(?:jan|feb|peb|mar|apr|mei|jun|jul|agu|ags|sep|okt|nov|nop|des)/i.test(teksUser); if (/tanggal\s*lahir|tgl\s*lahir/i.test(teksUser) && !adaTanggalEksplisit && !/weton|primbon|neptu|jodoh|pasaran|hari\s*baik|ramalan/i.test(teksUser)) {
           addMsg('Sori ' + chatUserName + ', demi privasi warga, Jarwo gak nyimpen atau nampilin tanggal lahir dari arsip NIK. Tapi kalau mau hitung weton/jodoh, sebutin langsung tanggalnya aja ya!', 'bot');
           return;
         }
