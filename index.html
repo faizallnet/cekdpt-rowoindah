@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0f5132" id="metaThemeColor">
   <title>Info &amp; Cek Data Warga — Desa Rowoindah</title>
@@ -124,7 +124,7 @@
       --nav-bg: rgba(6, 14, 10, 0.74);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { scroll-behavior: smooth; scroll-padding-top: 72px; overflow-x: clip; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; overflow-x: clip; max-width: 100%; }
     .wrap {
       width: 100%;
       max-width: var(--max-w);
@@ -1295,7 +1295,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      background: url('latar_jarwo.jpeg') center center / contain no-repeat;
+      background: url('latar_jarwo.jpeg') center 35% / cover no-repeat;
       opacity: 0.12;
       filter: saturate(0.82);
     }
@@ -1517,7 +1517,7 @@
         background: var(--kartu);
       }
       .chat-input {
-        font-size: 15.5px;
+        font-size: 16px;
         line-height: 1.45;
         padding: 10px 14px;
         border-radius: 16px;
@@ -4293,11 +4293,19 @@
       }
 
       const backdrop = document.getElementById('chatBackdrop');
+      let chatHistoryPushed = false;
 
       function bukaPanel() {
+        const sudahBuka = panel.classList.contains('open');
         teaser.classList.add('hidden');
         panel.classList.add('open');
         if (backdrop) backdrop.classList.add('open');
+        if (!sudahBuka && window.history && typeof window.history.pushState === 'function') {
+          try {
+            window.history.pushState({ jarwoChat: true }, '');
+            chatHistoryPushed = true;
+          } catch (e) {}
+        }
         if (window.innerWidth <= 768) {
           document.documentElement.classList.add('chat-mobile-open');
           document.body.classList.add('chat-mobile-open');
@@ -4329,20 +4337,32 @@
         window.visualViewport.addEventListener('scroll', syncMobileChatHeight);
       }
 
-      function tutupPanel() {
+      function tutupPanel(fromPopState) {
+        if (!panel.classList.contains('open')) return;
         panel.classList.remove('open');
         panel.style.height = '';
         if (backdrop) backdrop.classList.remove('open');
         document.documentElement.classList.remove('chat-mobile-open');
         document.body.classList.remove('chat-mobile-open');
+        if (fromPopState === true) {
+          chatHistoryPushed = false;
+        } else if (chatHistoryPushed && window.history && typeof window.history.back === 'function') {
+          chatHistoryPushed = false;
+          try { window.history.back(); } catch (e) {}
+        }
       }
-      if (backdrop) backdrop.addEventListener('click', tutupPanel);
+      if (backdrop) backdrop.addEventListener('click', function () { tutupPanel(false); });
+      window.addEventListener('popstate', function () {
+        if (panel.classList.contains('open')) {
+          tutupPanel(true);
+        }
+      });
 
       fab.addEventListener('click', function () {
         panel.classList.contains('open') ? tutupPanel() : bukaPanel();
       });
 
-      closeBtn.addEventListener('click', tutupPanel);
+      closeBtn.addEventListener('click', function () { tutupPanel(false); });
       teaserText.addEventListener('click', bukaPanel);
       teaserClose.addEventListener('click', function () {
         teaser.classList.add('hidden');
