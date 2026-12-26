@@ -2327,15 +2327,28 @@
       height: 8px;
       border-radius: 50%;
       background: #22c55e;
-      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+      --pulse-rgb: 34, 197, 94;
+      box-shadow: 0 0 0 0 rgba(var(--pulse-rgb), 0.55);
       animation: statusPulse 2.2s infinite;
       flex-shrink: 0;
+      transition: background-color 0.25s ease;
+    }
+
+    .pulse-dot.is-checking {
+      background: #f59e0b;
+      --pulse-rgb: 245, 158, 11;
+    }
+
+    .pulse-dot.is-offline {
+      background: #ef4444;
+      --pulse-rgb: 239, 68, 68;
+      animation-duration: 1.5s;
     }
 
     @keyframes statusPulse {
-      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
-      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(var(--pulse-rgb), 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(var(--pulse-rgb), 0); }
+      100% { box-shadow: 0 0 0 0 rgba(var(--pulse-rgb), 0); }
     }
 
     @media (min-width: 860px) {
@@ -2858,8 +2871,8 @@
         <div class="exec-bar" aria-label="Ringkasan status portal Desa Rowoindah">
           <div class="exec-cell">
             <span class="exec-label">Status Portal</span>
-            <span class="exec-val"><span class="pulse-dot" aria-hidden="true"></span><span id="execStatusText">Aktif 24 Jam</span></span>
-            <span class="exec-sub" id="execSyncText">Koneksi server siap</span>
+            <span class="exec-val"><span class="pulse-dot is-checking" id="execStatusDot" aria-hidden="true"></span><span id="execStatusText">Menyambung...</span></span>
+            <span class="exec-sub" id="execSyncText">Mengecek koneksi server</span>
           </div>
           <div class="exec-cell">
             <span class="exec-label">Arsip DPT 2019</span>
@@ -3722,9 +3735,26 @@
 
     muatInfoLokal();
 
+    function setPortalStatus(state, title, sub) {
+      var dot = document.getElementById('execStatusDot');
+      var txt = document.getElementById('execStatusText');
+      var subEl = document.getElementById('execSyncText');
+      if (dot) {
+        dot.classList.remove('is-checking', 'is-offline');
+        if (state === 'checking') dot.classList.add('is-checking');
+        else if (state === 'offline') dot.classList.add('is-offline');
+      }
+      if (txt && title) txt.textContent = title;
+      if (subEl && sub) subEl.textContent = sub;
+    }
+
     /* === STATISTIK KUNJUNGAN & REKAP ANONIM (Apps Script ?action=stats) === */
     function muatStatistikPortal() {
-      if (!API_URL || API_URL.indexOf('TEMPEL_URL_APPS_SCRIPT') !== -1) return;
+      if (!API_URL || API_URL.indexOf('TEMPEL_URL_APPS_SCRIPT') !== -1) {
+        setPortalStatus('offline', 'Offline', 'Server belum dikonfigurasi');
+        return;
+      }
+      setPortalStatus('checking', 'Menyambung...', 'Mengecek koneksi server');
 
       let shouldHit = false;
       try {
@@ -3739,7 +3769,9 @@
       fetch(url)
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
-          if (!data || !data.ok) return;
+          if (!data || !data.ok) {
+            throw new Error('Respons server tidak valid');
+          }
           if (data.sessionToken) window.__ROWO_SESSION_TOKEN = data.sessionToken;
 
           if (shouldHit) {
@@ -3756,10 +3788,11 @@
             document.getElementById('visitToday').textContent = fmtAngka.format(Number(data.visits.today) || 0);
           }
 
-          var execStatusEl = document.getElementById('execStatusText');
-          var execSyncEl = document.getElementById('execSyncText');
-          if (execStatusEl) execStatusEl.textContent = 'Live • Online';
-          if (execSyncEl && data.updatedAt) execSyncEl.textContent = 'Sinkron ' + data.updatedAt + ' WIB';
+          setPortalStatus(
+            'online',
+            'Online • Siap',
+            data.updatedAt ? ('Update data ' + data.updatedAt + ' WIB') : 'Server arsip terhubung'
+          );
 
           const a = data.archive;
           if (a && Number(a.total) > 0) {
@@ -3815,6 +3848,7 @@
           }
         })
         .catch(function () {
+          setPortalStatus('offline', 'Offline / Gangguan', 'Gagal terhubung ke server');
           ['visitTotal', 'visitToday', 'statProgresText', 'issNikKurang', 'issGanda', 'issCekNik', 'issCekNikGanda'].forEach(function (id) {
             var elSkel = document.getElementById(id);
             if (elSkel) elSkel.classList.remove('skel');
@@ -3831,6 +3865,12 @@
     }
 
     muatStatistikPortal();
+    window.addEventListener('offline', function () {
+      setPortalStatus('offline', 'Offline', 'Koneksi internet terputus');
+    });
+    window.addEventListener('online', function () {
+      muatStatistikPortal();
+    });
 
     /* === PINTASAN BSU & SALIN NIK === */
     function salinNikSebelumBuka(namaLayanan) {
