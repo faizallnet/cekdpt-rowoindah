@@ -124,7 +124,7 @@
       --nav-bg: rgba(6, 14, 10, 0.74);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; overflow-x: clip; }
     .wrap {
       width: 100%;
       max-width: var(--max-w);
@@ -1094,7 +1094,12 @@
       flex-shrink: 0;
     }
     .chat-fab:hover { transform: translateY(-2px); filter: brightness(0.96); }
-    body.chat-mobile-open { overflow: hidden; }
+    html.chat-mobile-open,
+    body.chat-mobile-open {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: none;
+    }
     .chat-panel {
       position: fixed;
       right: 20px;
@@ -1489,12 +1494,14 @@
         background: rgba(255, 255, 255, 0.38);
       }
       .chat-close { width: 34px; height: 34px; font-size: 20px; }
-      .chat-body { padding: 14px 13px 16px; gap: 11px; }
+      .chat-body { padding: 14px 13px 16px; gap: 11px; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
       .chat-msg { font-size: 14.3px; line-height: 1.56; max-width: calc(100% - 42px); }
       .chat-quick {
         flex-wrap: nowrap;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+        touch-action: pan-x;
+        overscroll-behavior-x: contain;
         scrollbar-width: none;
         padding: 7px 12px;
         gap: 6px;
@@ -1517,6 +1524,8 @@
         min-height: 78px;
         max-height: 160px;
         background: var(--input-bg);
+        touch-action: pan-y;
+        overscroll-behavior: contain;
       }
       .chat-send {
         padding: 0 18px;
@@ -1538,6 +1547,7 @@
     }
     body {
       margin: 0;
+      overflow-x: clip;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
       background-color: var(--latar);
       color: var(--teks);
@@ -4289,6 +4299,7 @@
         panel.classList.add('open');
         if (backdrop) backdrop.classList.add('open');
         if (window.innerWidth <= 768) {
+          document.documentElement.classList.add('chat-mobile-open');
           document.body.classList.add('chat-mobile-open');
           syncMobileChatHeight();
         }
@@ -4322,6 +4333,7 @@
         panel.classList.remove('open');
         panel.style.height = '';
         if (backdrop) backdrop.classList.remove('open');
+        document.documentElement.classList.remove('chat-mobile-open');
         document.body.classList.remove('chat-mobile-open');
       }
       if (backdrop) backdrop.addEventListener('click', tutupPanel);
