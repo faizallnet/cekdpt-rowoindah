@@ -2166,6 +2166,61 @@
         right: -10px;
       }
     }
+    @media (max-width: 899px) {
+      html.result-mobile-open,
+      body.result-mobile-open {
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+      }
+      .hero.has-floating-result { z-index: 1150; }
+      .hero.has-floating-result .hero-grid { z-index: 1150; }
+      .search-card.is-result {
+        background: #ffffff;
+        border-color: rgba(255, 255, 255, 0.65);
+        box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.22);
+      }
+      html[data-theme="dark"] .search-card.is-result {
+        background: #0e1e16;
+        border-color: rgba(255, 255, 255, 0.10);
+      }
+      .search-card.is-result #searchFormView {
+        visibility: visible;
+        pointer-events: auto;
+      }
+      #searchResultView.active {
+        position: fixed !important;
+        inset: 0 !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        z-index: 1160;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px 14px;
+        background: rgba(6, 17, 12, 0.64);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        animation: none;
+      }
+      #searchResultView.active .result-sheet {
+        width: 100%;
+        max-width: 440px;
+        max-height: 88dvh;
+        overflow-y: auto;
+        border-radius: 22px;
+        padding: 22px 18px 20px;
+        box-shadow: 0 26px 60px rgba(0, 0, 0, 0.48);
+        animation: viewCurtainOpen 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #searchResultView .result-topbar-title { font-size: 17px; }
+      #searchResultView .btn-back-mini { font-size: 13px; padding: 7px 13px; }
+      #searchResultView .status-pill { font-size: 13px; padding: 6.5px 14px; }
+      #searchResultView .row { font-size: 15.5px; padding: 10px 0; }
+      #searchResultView .note { font-size: 14px; line-height: 1.58; }
+      #searchResultView .result-actions .btn-act { font-size: 14px; padding: 11px 14px; }
+    }
     @media (max-width: 480px) {
       .local-strip {
         max-width: 145px;
@@ -3737,20 +3792,42 @@
       }
     }
 
+    let resultHistoryPushed = false;
+
     function bukaModalHasil() {
       if (!searchFormView || !searchResultView) return;
+      const sudahAktif = searchResultView.classList.contains('active');
       if (heroSection) heroSection.classList.add('has-floating-result');
       if (searchCard) searchCard.classList.add('is-result');
       searchResultView.classList.add('active');
+      if (window.innerWidth < 900) {
+        document.documentElement.classList.add('result-mobile-open');
+        document.body.classList.add('result-mobile-open');
+        if (!sudahAktif && window.history && typeof window.history.pushState === 'function') {
+          try {
+            window.history.pushState({ nikResultModal: true }, '');
+            resultHistoryPushed = true;
+          } catch (e) {}
+        }
+      }
       posisikanHasilMengambang();
     }
 
-    function tutupModalHasil(fokusInput) {
+    function tutupModalHasil(fokusInput, fromPopState) {
       if (!searchFormView || !searchResultView) return;
+      if (!searchResultView.classList.contains('active')) return;
       searchResultView.classList.remove('active');
       searchResultView.style.top = '';
       if (searchCard) searchCard.classList.remove('is-result');
       if (heroSection) heroSection.classList.remove('has-floating-result');
+      document.documentElement.classList.remove('result-mobile-open');
+      document.body.classList.remove('result-mobile-open');
+      if (fromPopState === true) {
+        resultHistoryPushed = false;
+      } else if (resultHistoryPushed && window.history && typeof window.history.back === 'function') {
+        resultHistoryPushed = false;
+        try { window.history.back(); } catch (e) {}
+      }
       if (fokusInput) {
         inputNik.value = '';
         updateIndikatorNik();
@@ -3760,11 +3837,26 @@
 
     window.addEventListener('resize', posisikanHasilMengambang, { passive: true });
 
+    if (searchResultView) {
+      searchResultView.addEventListener('click', function (e) {
+        if (window.innerWidth < 900 && e.target === searchResultView) {
+          tutupModalHasil(false, false);
+        }
+      });
+    }
+
+    window.addEventListener('popstate', function () {
+      if (searchResultView && searchResultView.classList.contains('active')) {
+        tutupModalHasil(false, true);
+      }
+    });
+
     document.addEventListener('click', function (e) {
       if (!searchResultView || !searchResultView.classList.contains('active')) return;
+      if (window.innerWidth < 900) return;
       if (searchCard && searchCard.contains(e.target)) return;
       if (toastEl && toastEl.contains(e.target)) return;
-      tutupModalHasil(false);
+      tutupModalHasil(false, false);
     });
 
     document.addEventListener('keydown', function (e) {
