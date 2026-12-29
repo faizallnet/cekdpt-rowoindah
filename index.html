@@ -3337,7 +3337,7 @@
     .kamling-body {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 210px;
-      min-height: 290px;
+      min-height: 480px;
     }
     .kamling-main {
       display: flex;
@@ -3367,10 +3367,16 @@
     }
     .kamling-feed {
       flex: 1;
-      max-height: 280px;
+      height: 460px;
+      max-height: 62vh;
+      display: flex;
+      flex-direction: column;
       overflow-y: auto;
-      padding: 4px 0;
+      padding: 6px 0;
       overscroll-behavior: contain;
+    }
+    .kamling-feed > .kamling-msg:first-child {
+      margin-top: auto;
     }
     .kamling-msg {
       display: flex;
@@ -6626,6 +6632,7 @@
             '</div>'
           );
         }).join('');
+        feedEl.scrollTop = feedEl.scrollHeight;
       }
 
       function mapWsMsgToItem(m) {
@@ -6700,7 +6707,7 @@
             wsWebUsers = Array.isArray(data.webUsers) ? data.webUsers : [];
             wsIrcUsers = Array.isArray(data.ircUsers) ? data.ircUsers : [];
             wsItems = Array.isArray(data.history)
-              ? data.history.map(mapWsMsgToItem).reverse()
+              ? data.history.map(mapWsMsgToItem)
               : [];
             renderFeed(wsItems);
             syncWsUsers();
@@ -6746,8 +6753,8 @@
           }
 
           if (data.type === 'message') {
-            wsItems.unshift(mapWsMsgToItem(data));
-            if (wsItems.length > 50) wsItems.length = 50;
+            wsItems.push(mapWsMsgToItem(data));
+            if (wsItems.length > 50) wsItems.shift();
             renderFeed(wsItems);
             return;
           }
@@ -6802,7 +6809,7 @@
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (data && data.ok && !wsReady) {
-              renderFeed(data.items || []);
+              renderFeed((data.items || []).slice().reverse());
               renderNickList(data.online || []);
               renderEvents(data.events || []);
             }
@@ -6885,7 +6892,7 @@
                   currentNick = namaEl.value.trim();
                   applyJoinedUI(true);
                 }
-                if (data.items && !wsReady) renderFeed(data.items);
+                if (data.items && !wsReady) renderFeed(data.items.slice().reverse());
                 if (data.online && !wsReady) renderNickList(data.online);
                 if (data.events && !wsReady) renderEvents(data.events);
                 setStatus(data.notice || 'Perintah Founder dijalankan.', 'ok');
@@ -6937,7 +6944,7 @@
           }));
 
           pesanEl.value = '';
-          feedEl.scrollTop = 0;
+          feedEl.scrollTop = feedEl.scrollHeight;
           setStatus(
             wsIrcConnected
               ? 'Terkirim ke #rowoindah (Web + mIRC)!'
@@ -6983,10 +6990,10 @@
             if (data && data.ok) {
               pesanEl.value = '';
               applyJoinedUI(true);
-              renderFeed(data.items || []);
+              renderFeed((data.items || []).slice().reverse());
               renderNickList(data.online || []);
               renderEvents(data.events || []);
-              feedEl.scrollTop = 0;
+              feedEl.scrollTop = feedEl.scrollHeight;
               setStatus(manggilJarwo ? 'Terkirim (mode cadangan)! Jarwo ikut nyahut.' : 'Terkirim (mode cadangan)!', 'ok');
             } else {
               setStatus((data && data.error) ? data.error : 'Gagal mengirim pesan, coba lagi ya.', 'err');
