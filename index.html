@@ -3427,9 +3427,38 @@
       100% { transform: translateX(-100%); }
     }
     @media (max-width: 720px) {
+      .kamling-head {
+        padding: 8px 12px;
+        gap: 6px;
+      }
+      .kamling-title-wrap {
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 6px;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      .kamling-title-ext,
+      .kamling-guard-pill,
+      .kamling-refresh-txt {
+        display: none;
+      }
+      .kamling-refresh-btn {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 14px;
+        line-height: 1;
+      }
       .kamling-head-ticker {
         order: 3;
         flex: 1 0 100%;
+        padding: 3px 9px;
+        font-size: 11px;
       }
     }
     /* Inline mIRC-style Join / Quit / Nick events di dalam live chat */
@@ -4409,7 +4438,7 @@
           <div class="kamling-head">
             <span class="kamling-title-wrap">
               <span class="mading-live-dot" aria-hidden="true"></span>
-              <span>Pos Kamling Rowoindah</span>
+              <span>Pos Kamling<span class="kamling-title-ext"> Rowoindah</span></span>
               <span class="kamling-chan-tag">#rowoindah</span>
               <span class="kamling-guard-pill">Dijaga Jarwo</span>
             </span>
@@ -4419,7 +4448,7 @@
                 <span class="kamling-head-ticker-track"><strong>@Jarwo (Penjaga Pos):</strong> Monggo ngopi &amp; sapa warga! Ketik <strong>Jarwo</strong> / <strong>@Jarwo</strong> buat ngobrol atau cek primbon, weton, jodoh &amp; hari baik &bull; Ketik <strong>@</strong> buat manggil warga lain &bull; Dilarang nitip <strong>NIK, nomor HP, atau link spam</strong>.</span>
               </div>
             </div>
-            <button type="button" class="kamling-refresh-btn" id="kamlingRefresh">Segarkan &#8635;</button>
+            <button type="button" class="kamling-refresh-btn" id="kamlingRefresh" aria-label="Segarkan Pos Kamling" title="Segarkan"><span class="kamling-refresh-txt">Segarkan </span><span class="kamling-refresh-ico" aria-hidden="true">&#8635;</span></button>
           </div>
           <div class="kamling-body">
             <div class="kamling-main">
@@ -7291,7 +7320,7 @@
       // Mode Fallback Google Apps Script (fix_kode.gs)
       function loadFeed(silent) {
         if (!endpoint) return;
-        if (!silent && refreshBtn) refreshBtn.textContent = 'Memuat...';
+        if (!silent && refreshBtn) refreshBtn.innerHTML = '<span class="kamling-refresh-txt">Memuat... </span><span class="kamling-refresh-ico" aria-hidden="true">&#8635;</span>';
         let qs = '?action=kamling';
         const myName = currentNick || (namaEl && namaEl.value.trim()) || '';
         if (isJoined && myName.length >= 2) {
@@ -7315,7 +7344,7 @@
             if (!silent && !wsReady) setStatus('Gagal menyegarkan Pos Kamling, coba lagi sebentar.', 'err');
           })
           .finally(function () {
-            if (refreshBtn) refreshBtn.innerHTML = 'Segarkan &#8635;';
+            if (refreshBtn) refreshBtn.innerHTML = '<span class="kamling-refresh-txt">Segarkan </span><span class="kamling-refresh-ico" aria-hidden="true">&#8635;</span>';
           });
       }
 
