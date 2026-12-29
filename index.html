@@ -3770,6 +3770,26 @@
       }
     }
 
+
+    /* === PENYELARASAN LAYOUT TERPADU (REKAP DATA & POS KAMLING) === */
+    .hero { padding-bottom: 42px; }
+    .steps-band { padding: 26px 0 22px; }
+    .exec-bar.exec-bar-unified {
+      margin-bottom: 18px;
+      border: 1.5px solid rgba(21, 128, 61, 0.24);
+      background: var(--kartu);
+      box-shadow: 0 10px 26px -14px rgba(15, 63, 36, 0.14);
+    }
+    html[data-theme="dark"] .exec-bar.exec-bar-unified {
+      background: linear-gradient(180deg, rgba(16, 32, 25, 0.94) 0%, rgba(11, 22, 17, 0.98) 100%);
+      border-color: rgba(74, 222, 128, 0.22);
+      box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.50);
+    }
+    #sec-kamling .kamling-board {
+      max-width: 100%;
+      margin: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -3793,9 +3813,10 @@
 
       <nav class="nav-links" aria-label="Navigasi utama">
         <a class="nav-link active" href="#sec-nik">Cek NIK</a>
-        <a class="nav-link" href="#sec-bansos" data-hub-tab="layanan">Layanan Publik</a>
-        <a class="nav-link" href="#sec-arsip">Rekap Arsip</a>
+        <a class="nav-link" href="#sec-kamling">Pos Kamling</a>
+        <a class="nav-link" href="#sec-arsip">Rekap Data</a>
         <a class="nav-link" href="#sec-berita">Kabar Jember</a>
+        <a class="nav-link" href="#sec-bansos" data-hub-tab="layanan">Layanan</a>
         <a class="nav-link" href="#sec-bansos" data-hub-tab="darurat">Darurat</a>
         <a class="nav-link" href="#sec-info">Tentang</a>
         <a class="nav-link" href="#sec-faq">FAQ</a>
@@ -3845,9 +3866,10 @@
     <!-- Mobile Quick-Jump Strip -->
     <nav class="mobile-subnav" aria-label="Navigasi cepat mobile">
       <a class="mnav-pill active" href="#sec-nik">Cek NIK</a>
-      <a class="mnav-pill" href="#sec-bansos" data-hub-tab="layanan">Layanan</a>
-      <a class="mnav-pill" href="#sec-arsip">Arsip 2019</a>
+      <a class="mnav-pill" href="#sec-kamling">Pos Kamling</a>
+      <a class="mnav-pill" href="#sec-arsip">Rekap Data</a>
       <a class="mnav-pill" href="#sec-berita">Kabar</a>
+      <a class="mnav-pill" href="#sec-bansos" data-hub-tab="layanan">Layanan</a>
       <a class="mnav-pill" href="#sec-bansos" data-hub-tab="darurat">Darurat</a>
       <a class="mnav-pill" href="#sec-info">Tentang</a>
       <a class="mnav-pill" href="#sec-faq">FAQ</a>
@@ -3963,34 +3985,6 @@
       </div>
     </section>
 
-    <!-- FLOATING EXECUTIVE SUMMARY BAR -->
-    <div class="exec-bar-wrap">
-      <div class="wrap">
-        <div class="exec-bar" aria-label="Ringkasan status portal Desa Rowoindah">
-          <div class="exec-cell">
-            <span class="exec-label">Status Portal</span>
-            <span class="exec-val"><span class="pulse-dot is-checking" id="execStatusDot" aria-hidden="true"></span><span id="execStatusText">Menyambung...</span></span>
-            <span class="exec-sub" id="execSyncText">Mengecek koneksi server</span>
-          </div>
-          <div class="exec-cell">
-            <span class="exec-label">Arsip DPT 2019</span>
-            <span class="exec-val" id="execTotal">3.767</span>
-            <span class="exec-sub">Data referensi warga</span>
-          </div>
-          <div class="exec-cell">
-            <span class="exec-label">Cakupan Wilayah</span>
-            <span class="exec-val" id="execWilayah">2 Dusun &bull; 10 RW</span>
-            <span class="exec-sub">Rowo &amp; Langsepan</span>
-          </div>
-          <div class="exec-cell">
-            <span class="exec-label">Total Kunjungan</span>
-            <span class="exec-val"><span id="visitTotal" class="skel">000</span></span>
-            <span class="exec-sub">Hari ini: <strong id="visitToday" class="skel">00</strong></span>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- ALUR CARA CEK 3 LANGKAH -->
     <section class="steps-band" aria-label="Alur pengecekan data warga">
       <div class="wrap">
@@ -4020,8 +4014,270 @@
       </div>
     </section>
 
+    <!-- POS KAMLING ROWOINDAH (OBROLAN WARGA GAYA mIRC) -->
+    <section class="band" id="sec-kamling">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Ruang Obrolan Warga</div>
+            <h2 class="sec-title">Pos Kamling Rowoindah</h2>
+            <p class="sec-desc">Nongkrong &amp; sapa warga santai langsung di portal &mdash; bebas login, otomatis dijaga Jarwo dari NIK &amp; link spam</p>
+          </div>
+        </div>
+        <div class="kamling-board" id="posKamling" aria-label="Pos Kamling Obrolan Warga Rowoindah">
+          <div class="kamling-head">
+            <span class="kamling-title-wrap">
+              <span class="mading-live-dot" aria-hidden="true"></span>
+              <span>Pos Kamling Rowoindah</span>
+              <span class="kamling-chan-tag">#pos-kamling</span>
+              <span class="kamling-guard-pill">Dijaga Jarwo</span>
+            </span>
+            <button type="button" class="kamling-refresh-btn" id="kamlingRefresh">Segarkan &#8635;</button>
+          </div>
+          <div class="kamling-body">
+            <div class="kamling-main">
+              <div class="kamling-pin">
+                <span class="kamling-av is-sm is-jarwo" aria-hidden="true">&#128737;&#65039;</span>
+                <span><strong>@Jarwo (Penjaga Pos):</strong> Monggo mampir ngopi &amp; sapa warga santai di sini! Dilarang nitip <strong>NIK, nomor HP, atau link spam</strong> ya rek.</span>
+              </div>
+              <div class="kamling-feed" id="kamlingFeed">
+                <div class="kamling-empty">Memuat obrolan Pos Kamling...</div>
+              </div>
+            </div>
+            <aside class="kamling-nicklist" aria-label="Daftar warga di Pos Kamling">
+              <div class="kamling-nick-head">
+                <span>Warga Gabung</span>
+                <span class="kamling-nick-count" id="kamlingNickCount">1</span>
+              </div>
+              <ul class="kamling-nick-ul" id="kamlingNickList">
+                <li class="kamling-nick-item" data-nick="Jarwo">
+                  <span class="kamling-av is-sm is-jarwo" aria-hidden="true">&#128737;&#65039;</span>
+                  <div class="kamling-nick-meta">
+                    <span class="kamling-nick-name"><span class="kamling-nick-op">@</span>Jarwo</span>
+                    <span class="kamling-nick-sub">Penjaga Pos</span>
+                  </div>
+                </li>
+              </ul>
+            </aside>
+          </div>
+          <form class="kamling-form" id="kamlingForm">
+            <div class="kamling-id-box" id="kamlingIdBox">
+              <div class="kamling-row-top">
+                <input type="text" class="kamling-input" id="kamlingNama" maxlength="24" placeholder="Nama panggilan..." autocomplete="nickname" required>
+                <select class="kamling-select" id="kamlingAsal" aria-label="Asal warga">
+                  <option value="Dusun Rowo">Dusun Rowo</option>
+                  <option value="Dusun Langsepan">Dusun Langsepan</option>
+                  <option value="Warga Jember">Warga Jember</option>
+                  <option value="Tamu">Tamu</option>
+                </select>
+              </div>
+              <div class="kamling-av-picker" id="kamlingAvPicker" role="radiogroup" aria-label="Pilih avatar obrolan">
+                <span class="kamling-av-label">Avatar:</span>
+                <button type="button" class="kamling-av-opt is-auto is-active" data-av="auto" title="Dipilihkan acak otomatis">&#127922; Acak</button>
+                <button type="button" class="kamling-av-opt" data-av="av1" title="Mas / Bapak">&#129492;</button>
+                <button type="button" class="kamling-av-opt" data-av="av2" title="Mbak / Ibu">&#128105;</button>
+                <button type="button" class="kamling-av-opt" data-av="av3" title="Pemuda">&#129506;</button>
+                <button type="button" class="kamling-av-opt" data-av="av4" title="Ibu / Ukhti">&#129493;</button>
+                <button type="button" class="kamling-av-opt" data-av="av5" title="Sesepuh">&#128116;</button>
+                <button type="button" class="kamling-av-opt" data-av="av6" title="Santuy">&#128526;</button>
+                <button type="button" class="kamling-av-opt" data-av="av7" title="Ronda">&#129312;</button>
+                <button type="button" class="kamling-av-opt" data-av="av8" title="Warga Tani">&#129489;&#8205;&#127806;</button>
+              </div>
+            </div>
+            <div class="kamling-joined-bar" id="kamlingJoinedBar">
+              <span class="kamling-joined-me" id="kamlingJoinedMe"></span>
+              <button type="button" class="kamling-edit-btn" id="kamlingEditId">Ubah profil</button>
+            </div>
+            <div class="kamling-row-bot">
+              <input type="text" class="kamling-input" id="kamlingPesan" maxlength="200" placeholder="Tulis sapaan santai warga (maks. 200 huruf)..." autocomplete="off" required>
+              <button type="submit" class="kamling-send-btn" id="kamlingSend">Kirim</button>
+            </div>
+            <div class="kamling-status" id="kamlingStatus">Bebas login &bull; Otomatis terfilter dari NIK &amp; link spam</div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- REKAP ANONIM ARSIP DATA -->
+    <section class="band alt" id="sec-arsip">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Ringkasan Data Umum Warga</div>
+            <h2 class="sec-title">Rekap Data Umum Warga</h2>
+            <p class="sec-desc">Ringkasan angka sebaran wilayah &amp; progres pemutakhiran data warga Desa Rowoindah</p>
+          </div>
+          <span class="live-pill offline" id="liveBadge"><span class="live-dot"></span><span id="liveBadgeText">Basis 2019</span></span>
+        </div>
+
+        <div class="exec-bar exec-bar-unified" aria-label="Ringkasan status portal Desa Rowoindah">
+          <div class="exec-cell">
+            <span class="exec-label">Status Portal</span>
+            <span class="exec-val"><span class="pulse-dot is-checking" id="execStatusDot" aria-hidden="true"></span><span id="execStatusText">Menyambung...</span></span>
+            <span class="exec-sub" id="execSyncText">Mengecek koneksi server</span>
+          </div>
+          <div class="exec-cell">
+            <span class="exec-label">Arsip DPT 2019</span>
+            <span class="exec-val" id="execTotal">3.767</span>
+            <span class="exec-sub">Data referensi warga</span>
+          </div>
+          <div class="exec-cell">
+            <span class="exec-label">Cakupan Wilayah</span>
+            <span class="exec-val" id="execWilayah">2 Dusun &bull; 10 RW</span>
+            <span class="exec-sub">Rowo &amp; Langsepan</span>
+          </div>
+          <div class="exec-cell">
+            <span class="exec-label">Total Kunjungan</span>
+            <span class="exec-val"><span id="visitTotal" class="skel">000</span></span>
+            <span class="exec-sub">Hari ini: <strong id="visitToday" class="skel">00</strong></span>
+          </div>
+        </div>
+
+        <div class="bento-2">
+          <!-- Kiri: Sebaran Dusun & Progres -->
+          <div class="surface-card">
+            <div class="card-subhead">
+              <h3>Sebaran Wilayah &amp; Progres</h3>
+            </div>
+
+            <div class="bar-block">
+              <div class="bar-meta">
+                <span>Proporsi per Dusun</span>
+                <strong id="barDusunSummary">Rowo 51,3% &bull; Langsepan 48,7%</strong>
+              </div>
+              <div class="bar-track" aria-label="Perbandingan jumlah data Dusun Rowo dan Dusun Langsepan">
+                <div class="bar-seg-rowo" id="barRowo" style="width: 51.3%;"></div>
+                <div class="bar-seg-lang" id="barLang" style="width: 48.7%;"></div>
+              </div>
+              <div class="bar-legend">
+                <span class="legend-item"><span class="legend-dot rowo"></span>Rowo (RW 001&ndash;005): <span id="statRowo">1.932</span></span>
+                <span class="legend-item"><span class="legend-dot lang"></span>Langsepan (RW 006&ndash;010): <span id="statLang">1.835</span></span>
+              </div>
+            </div>
+
+            <div class="bar-block">
+              <div class="bar-meta">
+                <span>Progres Pemeriksaan Status</span>
+                <strong id="statProgresText" class="skel">Memuat...</strong>
+              </div>
+              <div class="bar-track" aria-label="Persentase entri yang sudah diberi penanda status">
+                <div class="bar-seg-check" id="barProgres" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanan: Catatan Teknis -->
+          <div class="surface-card">
+            <div class="card-subhead">
+              <h3>Catatan Teknis Dirapikan</h3>
+              <span class="issue-total-pill" id="issueTotalPill">Memuat...</span>
+            </div>
+
+            <div class="issue-grid">
+              <div class="issue-tile">
+                <span class="issue-name">NIK Kosong / &ne; 16 Digit</span>
+                <span class="issue-val warn-red skel" id="issNikKurang">00</span>
+              </div>
+              <div class="issue-tile">
+                <span class="issue-name">Indikasi Ganda</span>
+                <span class="issue-val skel" id="issGanda">00</span>
+              </div>
+              <div class="issue-tile">
+                <span class="issue-name">Status: CEK NIK</span>
+                <span class="issue-val skel" id="issCekNik">00</span>
+              </div>
+              <div class="issue-tile">
+                <span class="issue-name">Cek NIK (Ganda)</span>
+                <span class="issue-val warn-red skel" id="issCekNikGanda">00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="muted-note" id="statCaption">
+          Basis awal DPT &amp; DPTb tahun 2019 (bukan statistik penduduk resmi terkini). Daftar nama bermasalah sengaja <strong>tidak dipajang terbuka</strong> demi menjaga privasi warga; kategori sensitif juga tidak ditampilkan di ringkasan ini.
+        </p>
+      </div>
+    </section>
+
+    <!-- KABAR JEMBER TERKINI (SLIDER RSS OTOMATIS) -->
+    <section class="band" id="sec-berita">
+      <div class="wrap">
+        <div class="news-head">
+          <div>
+            <div class="sec-kicker">Kabar Lokal Terupdate</div>
+            <h2 class="sec-title">Kabar Jember Terkini</h2>
+            <p class="sec-desc">Cuplikan 10 berita terbaru seputar Kabupaten Jember &amp; Kec. Ajung &mdash; klik panah kiri/kanan atau geser untuk melihat lainnya</p>
+          </div>
+          <span class="news-counter" id="newsCounter">Memuat...</span>
+        </div>
+
+        <div class="news-slider-wrap">
+          <button type="button" class="news-side-btn prev" id="newsPrev" aria-label="Berita sebelumnya">&#8249;</button>
+          <div class="news-slider" id="newsSlider" role="region" aria-label="Daftar slider berita Jember terbaru">
+            <div class="news-card" aria-hidden="true">
+              <div class="news-thumb"><span class="news-num-badge">01</span></div>
+              <div class="news-body">
+                <div>
+                  <div class="news-skel-line" style="width:42%;"></div>
+                  <div class="news-skel-line" style="width:94%;height:14px;"></div>
+                  <div class="news-skel-line" style="width:76%;height:14px;"></div>
+                </div>
+                <div class="news-skel-line" style="width:46%;margin-bottom:0;"></div>
+              </div>
+            </div>
+            <div class="news-card" aria-hidden="true">
+              <div class="news-thumb"><span class="news-num-badge">02</span></div>
+              <div class="news-body">
+                <div>
+                  <div class="news-skel-line" style="width:38%;"></div>
+                  <div class="news-skel-line" style="width:90%;height:14px;"></div>
+                  <div class="news-skel-line" style="width:70%;height:14px;"></div>
+                </div>
+                <div class="news-skel-line" style="width:44%;margin-bottom:0;"></div>
+              </div>
+            </div>
+            <div class="news-card" aria-hidden="true">
+              <div class="news-thumb"><span class="news-num-badge">03</span></div>
+              <div class="news-body">
+                <div>
+                  <div class="news-skel-line" style="width:40%;"></div>
+                  <div class="news-skel-line" style="width:92%;height:14px;"></div>
+                  <div class="news-skel-line" style="width:74%;height:14px;"></div>
+                </div>
+                <div class="news-skel-line" style="width:48%;margin-bottom:0;"></div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="news-side-btn next" id="newsNext" aria-label="Berita berikutnya">&#8250;</button>
+        </div>
+
+        <div class="news-footer-bar">
+          <div class="news-dots" id="newsDots" aria-label="Indikator halaman berita"></div>
+          <a class="news-fb-link" href="https://web.facebook.com/groups/593639800834193" target="_blank" rel="noopener noreferrer">
+            <span>Info Warga Rowoindah (Grup FB) &#8599;</span>
+          </a>
+        </div>
+
+        <div class="mading-board" aria-label="Papan Mading Indeks Berita Jember">
+          <div class="mading-head">
+            <span class="mading-title-wrap">
+              <span class="mading-live-dot" aria-hidden="true"></span>
+              <span>Papan Mading Kabar Jember</span>
+            </span>
+            <span class="mading-sub" id="madingUpdated">Indeks cepat 01&ndash;10 &bull; Memuat...</span>
+          </div>
+          <ol class="mading-list" id="madingList">
+            <li class="mading-item"><div class="mading-row"><span class="mading-no">01</span><div class="news-skel-line" style="width:72%;margin:0;"></div></div></li>
+            <li class="mading-item"><div class="mading-row"><span class="mading-no">02</span><div class="news-skel-line" style="width:64%;margin:0;"></div></div></li>
+            <li class="mading-item"><div class="mading-row"><span class="mading-no">03</span><div class="news-skel-line" style="width:78%;margin:0;"></div></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
     <!-- PANEL TERPADU: PINTASAN LAYANAN PUBLIK & KONTAK DARURAT -->
-    <section class="band" id="sec-bansos">
+    <section class="band alt" id="sec-bansos">
       <div class="wrap">
         <div class="hub-head">
           <div class="hub-kicker">Akses Cepat Warga</div>
@@ -4223,254 +4479,8 @@
       </div>
     </section>
 
-    <!-- REKAP ANONIM ARSIP DATA -->
-    <section class="band alt" id="sec-arsip">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <div class="sec-kicker">Ringkasan Data Umum Warga</div>
-            <h2 class="sec-title">Rekap Data Umum Warga</h2>
-            <p class="sec-desc">Ringkasan angka sebaran wilayah &amp; progres pemutakhiran data warga Desa Rowoindah</p>
-          </div>
-          <span class="live-pill offline" id="liveBadge"><span class="live-dot"></span><span id="liveBadgeText">Basis 2019</span></span>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-num" id="statTotal">3.767</div>
-            <div class="kpi-label">Arsip DPT</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-num">2</div>
-            <div class="kpi-label">Dusun</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-num" id="statRw">10</div>
-            <div class="kpi-label">RW (001&ndash;010)</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-num" id="statRt">&mdash;</div>
-            <div class="kpi-label">RT</div>
-          </div>
-        </div>
-
-        <div class="bento-2">
-          <!-- Kiri: Sebaran Dusun & Progres -->
-          <div class="surface-card">
-            <div class="card-subhead">
-              <h3>Sebaran Wilayah &amp; Progres</h3>
-            </div>
-
-            <div class="bar-block">
-              <div class="bar-meta">
-                <span>Proporsi per Dusun</span>
-                <strong id="barDusunSummary">Rowo 51,3% &bull; Langsepan 48,7%</strong>
-              </div>
-              <div class="bar-track" aria-label="Perbandingan jumlah data Dusun Rowo dan Dusun Langsepan">
-                <div class="bar-seg-rowo" id="barRowo" style="width: 51.3%;"></div>
-                <div class="bar-seg-lang" id="barLang" style="width: 48.7%;"></div>
-              </div>
-              <div class="bar-legend">
-                <span class="legend-item"><span class="legend-dot rowo"></span>Rowo (RW 001&ndash;005): <span id="statRowo">1.932</span></span>
-                <span class="legend-item"><span class="legend-dot lang"></span>Langsepan (RW 006&ndash;010): <span id="statLang">1.835</span></span>
-              </div>
-            </div>
-
-            <div class="bar-block">
-              <div class="bar-meta">
-                <span>Progres Pemeriksaan Status</span>
-                <strong id="statProgresText" class="skel">Memuat...</strong>
-              </div>
-              <div class="bar-track" aria-label="Persentase entri yang sudah diberi penanda status">
-                <div class="bar-seg-check" id="barProgres" style="width: 0%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Kanan: Catatan Teknis -->
-          <div class="surface-card">
-            <div class="card-subhead">
-              <h3>Catatan Teknis Dirapikan</h3>
-              <span class="issue-total-pill" id="issueTotalPill">Memuat...</span>
-            </div>
-
-            <div class="issue-grid">
-              <div class="issue-tile">
-                <span class="issue-name">NIK Kosong / &ne; 16 Digit</span>
-                <span class="issue-val warn-red skel" id="issNikKurang">00</span>
-              </div>
-              <div class="issue-tile">
-                <span class="issue-name">Indikasi Ganda</span>
-                <span class="issue-val skel" id="issGanda">00</span>
-              </div>
-              <div class="issue-tile">
-                <span class="issue-name">Status: CEK NIK</span>
-                <span class="issue-val skel" id="issCekNik">00</span>
-              </div>
-              <div class="issue-tile">
-                <span class="issue-name">Cek NIK (Ganda)</span>
-                <span class="issue-val warn-red skel" id="issCekNikGanda">00</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <p class="muted-note" id="statCaption">
-          Basis awal DPT &amp; DPTb tahun 2019 (bukan statistik penduduk resmi terkini). Daftar nama bermasalah sengaja <strong>tidak dipajang terbuka</strong> demi menjaga privasi warga; kategori sensitif juga tidak ditampilkan di ringkasan ini.
-        </p>
-      </div>
-    </section>
-
-
-    <!-- KABAR JEMBER TERKINI (SLIDER RSS OTOMATIS) -->
-    <section class="band" id="sec-berita">
-      <div class="wrap">
-        <div class="news-head">
-          <div>
-            <div class="sec-kicker">Kabar Lokal Terupdate</div>
-            <h2 class="sec-title">Kabar Jember Terkini</h2>
-            <p class="sec-desc">Cuplikan 10 berita terbaru seputar Kabupaten Jember &amp; Kec. Ajung &mdash; klik panah kiri/kanan atau geser untuk melihat lainnya</p>
-          </div>
-          <span class="news-counter" id="newsCounter">Memuat...</span>
-        </div>
-
-        <div class="news-slider-wrap">
-          <button type="button" class="news-side-btn prev" id="newsPrev" aria-label="Berita sebelumnya">&#8249;</button>
-          <div class="news-slider" id="newsSlider" role="region" aria-label="Daftar slider berita Jember terbaru">
-            <div class="news-card" aria-hidden="true">
-              <div class="news-thumb"><span class="news-num-badge">01</span></div>
-              <div class="news-body">
-                <div>
-                  <div class="news-skel-line" style="width:42%;"></div>
-                  <div class="news-skel-line" style="width:94%;height:14px;"></div>
-                  <div class="news-skel-line" style="width:76%;height:14px;"></div>
-                </div>
-                <div class="news-skel-line" style="width:46%;margin-bottom:0;"></div>
-              </div>
-            </div>
-            <div class="news-card" aria-hidden="true">
-              <div class="news-thumb"><span class="news-num-badge">02</span></div>
-              <div class="news-body">
-                <div>
-                  <div class="news-skel-line" style="width:38%;"></div>
-                  <div class="news-skel-line" style="width:90%;height:14px;"></div>
-                  <div class="news-skel-line" style="width:70%;height:14px;"></div>
-                </div>
-                <div class="news-skel-line" style="width:44%;margin-bottom:0;"></div>
-              </div>
-            </div>
-            <div class="news-card" aria-hidden="true">
-              <div class="news-thumb"><span class="news-num-badge">03</span></div>
-              <div class="news-body">
-                <div>
-                  <div class="news-skel-line" style="width:40%;"></div>
-                  <div class="news-skel-line" style="width:92%;height:14px;"></div>
-                  <div class="news-skel-line" style="width:74%;height:14px;"></div>
-                </div>
-                <div class="news-skel-line" style="width:48%;margin-bottom:0;"></div>
-              </div>
-            </div>
-          </div>
-          <button type="button" class="news-side-btn next" id="newsNext" aria-label="Berita berikutnya">&#8250;</button>
-        </div>
-
-        <div class="news-footer-bar">
-          <div class="news-dots" id="newsDots" aria-label="Indikator halaman berita"></div>
-          <a class="news-fb-link" href="https://web.facebook.com/groups/593639800834193" target="_blank" rel="noopener noreferrer">
-            <span>Info Warga Rowoindah (Grup FB) &#8599;</span>
-          </a>
-        </div>
-
-        <div class="mading-board" aria-label="Papan Mading Indeks Berita Jember">
-          <div class="mading-head">
-            <span class="mading-title-wrap">
-              <span class="mading-live-dot" aria-hidden="true"></span>
-              <span>Papan Mading Kabar Jember</span>
-            </span>
-            <span class="mading-sub" id="madingUpdated">Indeks cepat 01&ndash;10 &bull; Memuat...</span>
-          </div>
-          <ol class="mading-list" id="madingList">
-            <li class="mading-item"><div class="mading-row"><span class="mading-no">01</span><div class="news-skel-line" style="width:72%;margin:0;"></div></div></li>
-            <li class="mading-item"><div class="mading-row"><span class="mading-no">02</span><div class="news-skel-line" style="width:64%;margin:0;"></div></div></li>
-            <li class="mading-item"><div class="mading-row"><span class="mading-no">03</span><div class="news-skel-line" style="width:78%;margin:0;"></div></div></li>
-          </ol>
-        </div>
-        <div class="kamling-board" id="posKamling" aria-label="Pos Kamling Obrolan Warga Rowoindah">
-          <div class="kamling-head">
-            <span class="kamling-title-wrap">
-              <span class="mading-live-dot" aria-hidden="true"></span>
-              <span>Pos Kamling Rowoindah</span>
-              <span class="kamling-chan-tag">#pos-kamling</span>
-              <span class="kamling-guard-pill">Dijaga Jarwo</span>
-            </span>
-            <button type="button" class="kamling-refresh-btn" id="kamlingRefresh">Segarkan &#8635;</button>
-          </div>
-          <div class="kamling-body">
-            <div class="kamling-main">
-              <div class="kamling-pin">
-                <span class="kamling-av is-sm is-jarwo" aria-hidden="true">&#128737;&#65039;</span>
-                <span><strong>@Jarwo (Penjaga Pos):</strong> Monggo mampir ngopi &amp; sapa warga santai di sini! Dilarang nitip <strong>NIK, nomor HP, atau link spam</strong> ya rek.</span>
-              </div>
-              <div class="kamling-feed" id="kamlingFeed">
-                <div class="kamling-empty">Memuat obrolan Pos Kamling...</div>
-              </div>
-            </div>
-            <aside class="kamling-nicklist" aria-label="Daftar warga di Pos Kamling">
-              <div class="kamling-nick-head">
-                <span>Warga Gabung</span>
-                <span class="kamling-nick-count" id="kamlingNickCount">1</span>
-              </div>
-              <ul class="kamling-nick-ul" id="kamlingNickList">
-                <li class="kamling-nick-item" data-nick="Jarwo">
-                  <span class="kamling-av is-sm is-jarwo" aria-hidden="true">&#128737;&#65039;</span>
-                  <div class="kamling-nick-meta">
-                    <span class="kamling-nick-name"><span class="kamling-nick-op">@</span>Jarwo</span>
-                    <span class="kamling-nick-sub">Penjaga Pos</span>
-                  </div>
-                </li>
-              </ul>
-            </aside>
-          </div>
-          <form class="kamling-form" id="kamlingForm">
-            <div class="kamling-id-box" id="kamlingIdBox">
-              <div class="kamling-row-top">
-                <input type="text" class="kamling-input" id="kamlingNama" maxlength="24" placeholder="Nama panggilan..." autocomplete="nickname" required>
-                <select class="kamling-select" id="kamlingAsal" aria-label="Asal warga">
-                  <option value="Dusun Rowo">Dusun Rowo</option>
-                  <option value="Dusun Langsepan">Dusun Langsepan</option>
-                  <option value="Warga Jember">Warga Jember</option>
-                  <option value="Tamu">Tamu</option>
-                </select>
-              </div>
-              <div class="kamling-av-picker" id="kamlingAvPicker" role="radiogroup" aria-label="Pilih avatar obrolan">
-                <span class="kamling-av-label">Avatar:</span>
-                <button type="button" class="kamling-av-opt is-auto is-active" data-av="auto" title="Dipilihkan acak otomatis">&#127922; Acak</button>
-                <button type="button" class="kamling-av-opt" data-av="av1" title="Mas / Bapak">&#129492;</button>
-                <button type="button" class="kamling-av-opt" data-av="av2" title="Mbak / Ibu">&#128105;</button>
-                <button type="button" class="kamling-av-opt" data-av="av3" title="Pemuda">&#129506;</button>
-                <button type="button" class="kamling-av-opt" data-av="av4" title="Ibu / Ukhti">&#129493;</button>
-                <button type="button" class="kamling-av-opt" data-av="av5" title="Sesepuh">&#128116;</button>
-                <button type="button" class="kamling-av-opt" data-av="av6" title="Santuy">&#128526;</button>
-                <button type="button" class="kamling-av-opt" data-av="av7" title="Ronda">&#129312;</button>
-                <button type="button" class="kamling-av-opt" data-av="av8" title="Warga Tani">&#129489;&#8205;&#127806;</button>
-              </div>
-            </div>
-            <div class="kamling-joined-bar" id="kamlingJoinedBar">
-              <span class="kamling-joined-me" id="kamlingJoinedMe"></span>
-              <button type="button" class="kamling-edit-btn" id="kamlingEditId">Ubah profil</button>
-            </div>
-            <div class="kamling-row-bot">
-              <input type="text" class="kamling-input" id="kamlingPesan" maxlength="200" placeholder="Tulis sapaan santai warga (maks. 200 huruf)..." autocomplete="off" required>
-              <button type="submit" class="kamling-send-btn" id="kamlingSend">Kirim</button>
-            </div>
-            <div class="kamling-status" id="kamlingStatus">Bebas login &bull; Otomatis terfilter dari NIK &amp; link spam</div>
-          </form>
-        </div>
-      </div>
-    </section>
-
     <!-- TENTANG PORTAL & RUANG KOMUNITAS -->
-    <section class="band alt" id="sec-info">
+    <section class="band" id="sec-info">
       <div class="wrap">
         <div class="sec-head">
           <div>
@@ -4546,7 +4556,7 @@
     </section>
 
     <!-- FAQ -->
-    <section class="band" id="sec-faq">
+    <section class="band alt" id="sec-faq">
       <div class="wrap">
         <div class="sec-head">
           <div>
@@ -4903,7 +4913,7 @@
 
     /* === ACTIVE NAV SCROLL SPY === */
     (function initNavSpy() {
-      const sections = ['sec-nik', 'sec-bansos', 'sec-arsip', 'sec-berita', 'sec-info', 'sec-faq'];
+      const sections = ['sec-nik', 'sec-kamling', 'sec-arsip', 'sec-berita', 'sec-bansos', 'sec-info', 'sec-faq'];
       const sectionEls = sections.map(function (id) { return document.getElementById(id); }).filter(Boolean);
       const navbarEl = document.querySelector('.navbar');
       const mobileSubnav = document.querySelector('.mobile-subnav');
@@ -5182,7 +5192,7 @@
             const pRowo = dusunSum > 0 ? Math.round((rowo / dusunSum) * 1000) / 10 : 50;
             const pLang = dusunSum > 0 ? Math.round((100 - pRowo) * 10) / 10 : 50;
 
-            document.getElementById('statTotal').textContent = fmtAngka.format(total);
+            var statTotalEl = document.getElementById('statTotal'); if (statTotalEl) statTotalEl.textContent = fmtAngka.format(total);
             var execTotalEl = document.getElementById('execTotal');
             if (execTotalEl) execTotalEl.textContent = fmtAngka.format(total);
             var jmlRw = Number(a.totalRw) || 10;
