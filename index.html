@@ -3506,11 +3506,66 @@
 
     /* Panel Nicklist Kanan (gaya mIRC) */
     .kamling-nicklist {
+      position: relative;
       border-left: 1.5px solid rgba(21, 128, 61, 0.16);
       background: rgba(15, 63, 36, 0.025);
       display: flex;
       flex-direction: column;
       min-width: 0;
+    }
+    .kamling-whois-pop {
+      position: absolute;
+      right: 10px;
+      top: 44px;
+      z-index: 40;
+      min-width: 185px;
+      max-width: 230px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--kartu, #ffffff);
+      border: 1px solid rgba(21, 128, 61, 0.25);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+    }
+    html[data-theme="dark"] .kamling-whois-pop {
+      background: #0d1f16;
+      border-color: rgba(74, 222, 128, 0.28);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    .kamling-whois-pop.is-open {
+      display: flex;
+    }
+    .kamling-whois-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kamling-whois-nick {
+      font-weight: 800;
+      color: var(--teks);
+      font-size: 12.8px;
+      word-break: break-word;
+    }
+    .kamling-whois-role {
+      font-size: 11px;
+      color: var(--teks-muted);
+    }
+    .kamling-whois-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #16a34a;
+      color: #ffffff;
+      text-align: center;
+    }
+    .kamling-whois-btn:hover {
+      background: #15803d;
     }
     html[data-theme="dark"] .kamling-nicklist {
       border-left-color: rgba(74, 222, 128, 0.15);
@@ -6575,25 +6630,25 @@
         }
 
         const jarwoLi =
-          '<li class="kamling-nick-item" data-nick="Jarwo" title="Klik untuk memanggil @Jarwo">' +
+          '<li class="kamling-nick-item" data-nick="Jarwo" data-asal="Penjaga Pos (Bot AI)" data-avatar="jarwo" data-founder="0" title="@Jarwo &middot; Penjaga Pos (klik untuk detail)">' +
             '<span class="kamling-av is-sm is-jarwo" aria-hidden="true">&#128737;&#65039;</span>' +
             '<div class="kamling-nick-meta">' +
               '<span class="kamling-nick-name"><span class="kamling-nick-op">@</span>Jarwo</span>' +
-              '<span class="kamling-nick-sub">Penjaga Pos</span>' +
             '</div>' +
           '</li>';
 
         const userLis = users.map(function (u) {
           const meLabel = u.isMe ? ' (Kamu)' : '';
+          const asalLabel = u.founder ? 'Admin' : (u.asal || 'Warga');
+          const avCode = u.founder ? 'founder' : (u.avatar || 'auto');
           const badge = u.founder
             ? '<span class="kamling-founder-badge">~</span>'
             : '<span class="kamling-nick-voice">+</span>';
           return (
-            '<li class="kamling-nick-item" data-nick="' + esc(u.nama) + '" title="Klik untuk sapa ' + esc(u.nama) + '">' +
-              renderAvHtml(u.founder ? 'founder' : u.avatar, u.nama, true) +
+            '<li class="kamling-nick-item" data-nick="' + esc(u.nama) + '" data-asal="' + esc(asalLabel) + '" data-avatar="' + esc(avCode) + '" data-founder="' + (u.founder ? '1' : '0') + '" title="' + esc(u.nama) + ' &middot; ' + esc(asalLabel) + ' (klik untuk detail)">' +
+              renderAvHtml(avCode, u.nama, true) +
               '<div class="kamling-nick-meta">' +
                 '<span class="kamling-nick-name">' + badge + esc(u.nama) + meLabel + '</span>' +
-                '<span class="kamling-nick-sub">' + esc(u.founder ? 'Admin' : u.asal) + '</span>' +
               '</div>' +
             '</li>'
           );
@@ -6629,17 +6684,62 @@
         renderNickList(merged);
       }
 
-      if (nickListEl) {
+      let whoisPopEl = null;
+      function closeWhoisPop() {
+        if (whoisPopEl) whoisPopEl.classList.remove('is-open');
+      }
+      if (nickListEl && nickListEl.parentElement) {
+        whoisPopEl = document.createElement('div');
+        whoisPopEl.className = 'kamling-whois-pop';
+        nickListEl.parentElement.appendChild(whoisPopEl);
+
         nickListEl.addEventListener('click', function (e) {
           const li = e.target.closest('.kamling-nick-item');
-          if (!li || !pesanEl) return;
-          const nick = li.getAttribute('data-nick');
+          if (!li) return;
+          e.stopPropagation();
+          const nick = li.getAttribute('data-nick') || '';
+          const asal = li.getAttribute('data-asal') || 'Warga';
+          const av = li.getAttribute('data-avatar') || 'auto';
+          const isF = li.getAttribute('data-founder') === '1';
           if (!nick) return;
-          const prefix = '@' + nick + ' ';
-          if (pesanEl.value.indexOf(prefix) !== 0) {
-            pesanEl.value = prefix + pesanEl.value;
+
+          const badge = nick.toLowerCase() === 'jarwo'
+            ? '<span class="kamling-nick-op">@</span>'
+            : (isF ? '<span class="kamling-founder-badge">~</span>' : '<span class="kamling-nick-voice">+</span>');
+
+          whoisPopEl.innerHTML =
+            '<div class="kamling-whois-top">' +
+              renderAvHtml(av, nick, false) +
+              '<div>' +
+                '<div class="kamling-whois-nick">' + badge + esc(nick) + '</div>' +
+                '<div class="kamling-whois-role">' + esc(asal) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="kamling-whois-btn" data-mention="' + esc(nick) + '">Sapa @' + esc(nick) + '</button>';
+
+          const topPos = Math.max(38, Math.min(li.offsetTop + 34, 340));
+          whoisPopEl.style.top = topPos + 'px';
+          whoisPopEl.classList.add('is-open');
+        });
+
+        whoisPopEl.addEventListener('click', function (e) {
+          const btn = e.target.closest('.kamling-whois-btn');
+          if (!btn || !pesanEl) return;
+          const nick = btn.getAttribute('data-mention');
+          if (nick) {
+            const prefix = '@' + nick + ' ';
+            if (pesanEl.value.indexOf(prefix) !== 0) {
+              pesanEl.value = prefix + pesanEl.value;
+            }
+            pesanEl.focus();
           }
-          pesanEl.focus();
+          closeWhoisPop();
+        });
+
+        document.addEventListener('click', function (e) {
+          if (whoisPopEl && !whoisPopEl.contains(e.target) && !nickListEl.contains(e.target)) {
+            closeWhoisPop();
+          }
         });
       }
 
