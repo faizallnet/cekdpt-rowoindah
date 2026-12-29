@@ -4165,7 +4165,7 @@
             <span class="kamling-title-wrap">
               <span class="mading-live-dot" aria-hidden="true"></span>
               <span>Pos Kamling Rowoindah</span>
-              <span class="kamling-chan-tag">#pos-kamling</span>
+              <span class="kamling-chan-tag">#rowoindah</span>
               <span class="kamling-guard-pill">Dijaga Jarwo</span>
             </span>
             <button type="button" class="kamling-refresh-btn" id="kamlingRefresh">Segarkan &#8635;</button>
@@ -4233,7 +4233,7 @@
               <input type="text" class="kamling-input" id="kamlingPesan" maxlength="200" placeholder="Tulis sapaan santai... (ketik @ untuk manggil warga atau @Jarwo)" autocomplete="off" required>
               <button type="submit" class="kamling-send-btn" id="kamlingSend">Kirim</button>
             </div>
-            <div class="kamling-status" id="kamlingStatus">Menyambung ke #rowoindah IRC (irc.or.id:6667)...</div>
+            <div class="kamling-status" id="kamlingStatus">Menyambung ke #rowoindah...</div>
           </form>
         </div>
       </div>
@@ -6685,7 +6685,7 @@
               ws.send(JSON.stringify({ type: 'ping' }));
             }
           }, 25000);
-          setStatus('Terhubung real-time ke #rowoindah (irc.or.id:6667)!', 'ok');
+          setStatus('Live #rowoindah', 'ok');
 
           // Jika user sebelumnya sudah join di sesi ini, kirim ulang join
           if (isJoined) {
@@ -6712,9 +6712,9 @@
             renderFeed(wsItems);
             syncWsUsers();
             if (wsIrcConnected) {
-              setStatus('Live #rowoindah (irc.or.id:6667) &bull; Bebas isi nick atau otomatis warga_dusun_XXX', 'ok');
+              setStatus('Live #rowoindah · Bebas isi nick atau langsung chat', 'ok');
             } else {
-              setStatus('Bridge web aktif, menunggu koneksi ulang ke irc.or.id...', '');
+              setStatus('Menyambung ulang ke #rowoindah...', '');
             }
             return;
           }
@@ -6723,8 +6723,8 @@
             wsIrcConnected = !!data.ircConnected;
             setStatus(
               wsIrcConnected
-                ? 'Live #rowoindah (irc.or.id:6667) tersambung!'
-                : 'Bridge sedang menyambung ulang ke irc.or.id...',
+                ? 'Live #rowoindah'
+                : 'Menyambung ulang ke #rowoindah...',
               wsIrcConnected ? 'ok' : ''
             );
             return;
