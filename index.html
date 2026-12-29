@@ -6990,6 +6990,9 @@
             wsItems.push(mapWsMsgToItem(data));
             if (wsItems.length > 50) wsItems.shift();
             renderFeed(wsItems);
+            if (String(data.nick || '').toLowerCase() === 'jarwo') {
+              setStatus('Live #rowoindah · Jarwo sudah nyahut!', 'ok');
+            }
             return;
           }
 
@@ -7209,20 +7212,16 @@
           }));
 
           const manggilJarwoLive = /\bjarwo\b/i.test(pesan);
-          const pengirimNick = rawNama || currentNick || 'Warga';
           pesanEl.value = '';
           feedEl.scrollTop = feedEl.scrollHeight;
           setStatus(
             manggilJarwoLive
-              ? 'Terkirim ke #rowoindah · Memanggil Jarwo...'
+              ? 'Terkirim ke #rowoindah · Mbah Jarwo sedang meracik jawaban...'
               : (wsIrcConnected
                   ? 'Terkirim ke #rowoindah (Web + mIRC)!'
                   : 'Terkirim di web (bridge IRC sedang reconnect).'),
             'ok'
           );
-          if (manggilJarwoLive) {
-            panggilJarwoLive(pengirimNick, pesan);
-          }
           return;
         }
 
