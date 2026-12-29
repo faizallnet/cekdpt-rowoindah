@@ -4194,7 +4194,7 @@
           <form class="kamling-form" id="kamlingForm">
             <div class="kamling-id-box" id="kamlingIdBox">
               <div class="kamling-row-top">
-                <input type="text" class="kamling-input" id="kamlingNama" maxlength="24" placeholder="Nama panggilan..." autocomplete="nickname" required>
+                <input type="text" class="kamling-input" id="kamlingNama" maxlength="24" placeholder="Nick sendiri (kosong = warga_dusun_XXX)..." autocomplete="nickname">
                 <select class="kamling-select" id="kamlingAsal" aria-label="Asal warga">
                   <option value="Dusun Rowo">Dusun Rowo</option>
                   <option value="Dusun Langsepan">Dusun Langsepan</option>
@@ -4227,7 +4227,7 @@
               <input type="text" class="kamling-input" id="kamlingPesan" maxlength="200" placeholder="Tulis sapaan santai... (ketik @ untuk manggil warga atau @Jarwo)" autocomplete="off" required>
               <button type="submit" class="kamling-send-btn" id="kamlingSend">Kirim</button>
             </div>
-            <div class="kamling-status" id="kamlingStatus">Bebas login &bull; Otomatis terfilter dari NIK &amp; link spam</div>
+            <div class="kamling-status" id="kamlingStatus">Menyambung ke #rowoindah IRC (irc.or.id:6667)...</div>
           </form>
         </div>
       </div>
@@ -6123,7 +6123,7 @@
     })();
 
 
-    /* === POS KAMLING PRO (GAYA mIRC: JOIN/QUIT, @MENTION, @JARWO, FOUNDER) === */
+    /* === POS KAMLING PRO + LIVE BRIDGE IRC (irc.or.id:6667 #rowoindah) === */
     (function initPosKamling() {
       const feedEl = document.getElementById('kamlingFeed');
       const eventsEl = document.getElementById('kamlingEvents');
@@ -6145,7 +6145,9 @@
       const statusEl = document.getElementById('kamlingStatus');
       if (!feedEl || !formEl) return;
 
+      const WS_URL = 'wss://irc.rowoindah.web.id';
       const endpoint = (typeof API_URL !== 'undefined' && API_URL) ? API_URL : '';
+
       let sid = '';
       try {
         sid = sessionStorage.getItem('rowoindah_kamling_sid') || '';
@@ -6163,6 +6165,20 @@
       let mentionIdx = 0;
       let founderToken = '';
       try { founderToken = sessionStorage.getItem('rowoindah_kamling_ft') || ''; } catch (e) {}
+
+      // State WebSocket IRC Bridge
+      let ws = null;
+      let wsReady = false;
+      let wsIrcConnected = false;
+      let wsReconnectDelay = 3000;
+      let wsReconnectTimer = null;
+      let wsPingTimer = null;
+      let wsItems = [];
+      let wsEvents = [];
+      let wsWebUsers = [];
+      let wsIrcUsers = [];
+      let currentNick = '';
+      let fallbackTimer = null;
 
       const AVATARS = {
         av1: { emoji: '&#129492;', bg: 'rgba(16, 185, 129, 0.18)' },
@@ -6185,6 +6201,21 @@
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
+      }
+
+      function formatJam(ts) {
+        try {
+          const d = ts ? new Date(ts) : new Date();
+          return d.toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+            timeZone: 'Asia/Jakarta'
+          });
+        } catch (e) {
+          const d = new Date();
+          return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
       }
 
       function hashAvatarByName(name) {
@@ -6217,17 +6248,17 @@
         isJoined = joined;
         if (idBoxEl) idBoxEl.classList.toggle('is-hidden', joined);
         if (joinedBarEl) joinedBarEl.classList.toggle('is-show', joined);
-        if (namaEl) namaEl.required = !joined;
+        if (namaEl) namaEl.required = false; // Boleh kosong -> default warga_dusun_Number / warga_Number
         try { sessionStorage.setItem('rowoindah_kamling_joined', joined ? '1' : '0'); } catch (e) {}
         if (joined && joinedMeEl) {
-          const nm = (namaEl && namaEl.value.trim()) || 'Warga';
+          const nm = currentNick || (namaEl && namaEl.value.trim()) || 'warga';
           const as = founderToken ? 'Founder' : ((asalEl && asalEl.value) || 'Warga Jember');
           const crown = founderToken ? '<span class="kamling-founder-badge">~</span>' : '';
           joinedMeEl.innerHTML = renderAvHtml(selectedAv, nm, true) + '<span>Ngobrol sebagai <strong>' + crown + esc(nm) + '</strong> &middot; ' + esc(as) + '</span>';
         }
       }
 
-      // Isi awal dari preferensi lokal; status gabung pakai sessionStorage (tutup tab = otomatis quit!)
+      // Isi awal dari preferensi lokal; status gabung pakai sessionStorage
       try {
         const savedName = localStorage.getItem('rowoindah_kamling_nama');
         const savedAsal = localStorage.getItem('rowoindah_kamling_asal');
@@ -6240,8 +6271,9 @@
         }
         const sessJoined = sessionStorage.getItem('rowoindah_kamling_joined') === '1';
         if (sessJoined && savedName && savedName.trim().length >= 2) {
+          currentNick = savedName.trim();
           if (selectedAv === 'auto') {
-            selectedAv = hashAvatarByName(savedName);
+            selectedAv = hashAvatarByName(currentNick);
             setPickerActive(selectedAv);
           }
           applyJoinedUI(true);
@@ -6266,7 +6298,7 @@
 
       function kirimQuitPresence(useBeacon) {
         if (!endpoint || !isJoined) return;
-        const nm = (namaEl && namaEl.value.trim()) || '';
+        const nm = currentNick || (namaEl && namaEl.value.trim()) || '';
         const payload = JSON.stringify({
           action: 'kamling_presence',
           mode: 'quit',
@@ -6288,7 +6320,7 @@
         })
           .then(function (r) { return r.json(); })
           .then(function (data) {
-            if (data && data.ok) {
+            if (data && data.ok && !wsReady) {
               renderNickList(data.online || []);
               renderEvents(data.events || []);
             }
@@ -6298,20 +6330,26 @@
 
       if (quitBtn) {
         quitBtn.addEventListener('click', function () {
-          kirimQuitPresence(false);
+          if (wsReady && ws) {
+            try { ws.close(); } catch (e) {}
+          } else {
+            kirimQuitPresence(false);
+          }
+          currentNick = '';
           founderToken = '';
           try {
             sessionStorage.removeItem('rowoindah_kamling_ft');
             sessionStorage.setItem('rowoindah_kamling_joined', '0');
           } catch (e) {}
           applyJoinedUI(false);
-          setStatus('Kamu keluar dari #pos-kamling.', '');
+          setStatus('Kamu keluar dari #rowoindah.', '');
+          // Reconnect standby untuk menerima pesan masuk saja
+          setTimeout(connectWs, 400);
         });
       }
 
-      // Auto-quit otomatis saat tab/browser ditutup
       window.addEventListener('pagehide', function () {
-        if (isJoined) kirimQuitPresence(true);
+        if (isJoined && !wsReady) kirimQuitPresence(true);
       });
 
       function setStatus(text, type) {
@@ -6337,6 +6375,27 @@
         }).join('');
       }
 
+      function pushWsEvent(ev) {
+        let text = '';
+        let jenis = 'sys';
+        if (ev.kind === 'join') {
+          jenis = 'join';
+          const srcLabel = ev.source === 'irc' ? 'mIRC' : (ev.asal || 'Web');
+          text = (ev.nick || 'Warga') + ' bergabung (' + srcLabel + ')';
+        } else if (ev.kind === 'quit') {
+          jenis = 'quit';
+          text = (ev.nick || 'Warga') + ' keluar';
+        } else if (ev.kind === 'nick') {
+          jenis = 'sys';
+          text = (ev.oldNick || 'Warga') + ' ganti nick menjadi ' + (ev.nick || 'Warga');
+        } else {
+          return;
+        }
+        wsEvents.unshift({ jenis: jenis, waktu: formatJam(ev.ts), text: text });
+        if (wsEvents.length > 3) wsEvents.length = 3;
+        renderEvents(wsEvents);
+      }
+
       function renderNickList(onlineArr) {
         if (!nickListEl) return;
         onlineUsers = Array.isArray(onlineArr) ? onlineArr : [];
@@ -6354,13 +6413,13 @@
             asal: String(u.asal || 'Warga').trim(),
             avatar: u.avatar || '',
             founder: !!u.founder,
-            isMe: (u.sid && u.sid === sid)
+            isMe: !!u.isMe || (u.sid && u.sid === sid)
           });
         });
 
         // Pastikan diri sendiri langsung tampil jika sudah join
-        if (isJoined && namaEl && namaEl.value.trim().length >= 2) {
-          const myName = namaEl.value.trim();
+        const myName = currentNick || (namaEl && namaEl.value.trim()) || '';
+        if (isJoined && myName.length >= 2) {
           const myKey = myName.toLowerCase();
           if (!seen[myKey] && myKey !== 'jarwo') {
             seen[myKey] = true;
@@ -6401,6 +6460,32 @@
 
         nickListEl.innerHTML = jarwoLi + userLis;
         if (nickCountEl) nickCountEl.textContent = String(1 + users.length);
+      }
+
+      function syncWsUsers() {
+        const merged = [];
+        wsWebUsers.forEach(function (u) {
+          const nm = (typeof u === 'string') ? u : (u && u.nick) || '';
+          if (!nm) return;
+          merged.push({
+            nama: nm,
+            asal: (u && u.asal) || 'Web',
+            avatar: (u && u.avatar) || 'auto',
+            founder: false,
+            isMe: currentNick && nm.toLowerCase() === currentNick.toLowerCase()
+          });
+        });
+        wsIrcUsers.forEach(function (nm) {
+          if (!nm) return;
+          merged.push({
+            nama: nm,
+            asal: 'mIRC #rowoindah',
+            avatar: 'auto',
+            founder: false,
+            isMe: false
+          });
+        });
+        renderNickList(merged);
       }
 
       if (nickListEl) {
@@ -6543,13 +6628,172 @@
         }).join('');
       }
 
+      function mapWsMsgToItem(m) {
+        return {
+          nama: m.nick || 'Warga',
+          asal: m.asal || (m.source === 'irc' ? 'mIRC #rowoindah' : 'Web'),
+          avatar: m.avatar || 'auto',
+          waktu: formatJam(m.ts),
+          pesan: m.action ? ('* ' + (m.text || '')) : (m.text || ''),
+          founder: false
+        };
+      }
+
+      function startFallbackPolling() {
+        if (fallbackTimer) return;
+        loadFeed(true);
+        fallbackTimer = setInterval(function () {
+          if (!wsReady) loadFeed(true);
+        }, 45000);
+      }
+
+      function stopFallbackPolling() {
+        if (fallbackTimer) {
+          clearInterval(fallbackTimer);
+          fallbackTimer = null;
+        }
+      }
+
+      function connectWs() {
+        if (wsReconnectTimer) {
+          clearTimeout(wsReconnectTimer);
+          wsReconnectTimer = null;
+        }
+        if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+
+        try {
+          ws = new WebSocket(WS_URL);
+        } catch (e) {
+          startFallbackPolling();
+          return;
+        }
+
+        ws.addEventListener('open', function () {
+          wsReady = true;
+          wsReconnectDelay = 3000;
+          stopFallbackPolling();
+          if (wsPingTimer) clearInterval(wsPingTimer);
+          wsPingTimer = setInterval(function () {
+            if (ws && ws.readyState === 1) {
+              ws.send(JSON.stringify({ type: 'ping' }));
+            }
+          }, 25000);
+          setStatus('Terhubung real-time ke #rowoindah (irc.or.id:6667)!', 'ok');
+
+          // Jika user sebelumnya sudah join di sesi ini, kirim ulang join
+          if (isJoined) {
+            ws.send(JSON.stringify({
+              type: 'join',
+              nick: currentNick || (namaEl && namaEl.value.trim()) || '',
+              asal: (asalEl && asalEl.value) || 'Warga Jember',
+              avatar: selectedAv
+            }));
+          }
+        });
+
+        ws.addEventListener('message', function (ev) {
+          let data;
+          try { data = JSON.parse(ev.data); } catch (e) { return; }
+
+          if (data.type === 'init') {
+            wsIrcConnected = !!data.ircConnected;
+            wsWebUsers = Array.isArray(data.webUsers) ? data.webUsers : [];
+            wsIrcUsers = Array.isArray(data.ircUsers) ? data.ircUsers : [];
+            wsItems = Array.isArray(data.history)
+              ? data.history.map(mapWsMsgToItem).reverse()
+              : [];
+            renderFeed(wsItems);
+            syncWsUsers();
+            if (wsIrcConnected) {
+              setStatus('Live #rowoindah (irc.or.id:6667) &bull; Bebas isi nick atau otomatis warga_dusun_XXX', 'ok');
+            } else {
+              setStatus('Bridge web aktif, menunggu koneksi ulang ke irc.or.id...', '');
+            }
+            return;
+          }
+
+          if (data.type === 'status') {
+            wsIrcConnected = !!data.ircConnected;
+            setStatus(
+              wsIrcConnected
+                ? 'Live #rowoindah (irc.or.id:6667) tersambung!'
+                : 'Bridge sedang menyambung ulang ke irc.or.id...',
+              wsIrcConnected ? 'ok' : ''
+            );
+            return;
+          }
+
+          if (data.type === 'joined') {
+            currentNick = data.nick || '';
+            if (data.avatar && AVATARS[data.avatar]) {
+              selectedAv = data.avatar;
+              setPickerActive(selectedAv);
+            }
+            if (namaEl && currentNick) {
+              namaEl.value = currentNick;
+              try { localStorage.setItem('rowoindah_kamling_nama', currentNick); } catch (e) {}
+            }
+            applyJoinedUI(true);
+            syncWsUsers();
+            return;
+          }
+
+          if (data.type === 'users') {
+            wsWebUsers = Array.isArray(data.webUsers) ? data.webUsers : [];
+            wsIrcUsers = Array.isArray(data.ircUsers) ? data.ircUsers : [];
+            syncWsUsers();
+            return;
+          }
+
+          if (data.type === 'message') {
+            wsItems.unshift(mapWsMsgToItem(data));
+            if (wsItems.length > 50) wsItems.length = 50;
+            renderFeed(wsItems);
+            return;
+          }
+
+          if (data.type === 'event') {
+            pushWsEvent(data);
+            return;
+          }
+
+          if (data.type === 'system') {
+            setStatus(data.text || 'Pesan sistem', '');
+            return;
+          }
+
+          if (data.type === 'error') {
+            setStatus(data.message || 'Pesan tidak dapat dikirim.', 'err');
+          }
+        });
+
+        ws.addEventListener('close', function () {
+          wsReady = false;
+          wsIrcConnected = false;
+          if (wsPingTimer) {
+            clearInterval(wsPingTimer);
+            wsPingTimer = null;
+          }
+          setStatus('Mode cadangan (bridge PC sedang offline, mencoba sambung ulang...)', '');
+          startFallbackPolling();
+          wsReconnectTimer = setTimeout(connectWs, wsReconnectDelay);
+          wsReconnectDelay = Math.min(wsReconnectDelay * 1.5, 20000);
+        });
+
+        ws.addEventListener('error', function () {
+          wsReady = false;
+        });
+      }
+
+      // Mode Fallback Google Apps Script (fix_kode.gs)
       function loadFeed(silent) {
         if (!endpoint) return;
         if (!silent && refreshBtn) refreshBtn.textContent = 'Memuat...';
         let qs = '?action=kamling';
-        if (isJoined && namaEl && namaEl.value.trim().length >= 2) {
+        const myName = currentNick || (namaEl && namaEl.value.trim()) || '';
+        if (isJoined && myName.length >= 2) {
           qs += '&sid=' + encodeURIComponent(sid) +
-                '&nama=' + encodeURIComponent(namaEl.value.trim()) +
+                '&nama=' + encodeURIComponent(myName) +
                 '&asal=' + encodeURIComponent((asalEl && asalEl.value) || 'Warga Jember') +
                 '&av=' + encodeURIComponent(selectedAv || 'av1') +
                 (founderToken ? '&ft=' + encodeURIComponent(founderToken) : '');
@@ -6557,22 +6801,32 @@
         fetch(endpoint + qs)
           .then(function (r) { return r.json(); })
           .then(function (data) {
-            if (data && data.ok) {
+            if (data && data.ok && !wsReady) {
               renderFeed(data.items || []);
               renderNickList(data.online || []);
               renderEvents(data.events || []);
             }
           })
           .catch(function () {
-            if (!silent) setStatus('Gagal menyegarkan Pos Kamling, coba lagi sebentar.', 'err');
+            if (!silent && !wsReady) setStatus('Gagal menyegarkan Pos Kamling, coba lagi sebentar.', 'err');
           })
           .finally(function () {
             if (refreshBtn) refreshBtn.innerHTML = 'Segarkan &#8635;';
           });
       }
 
+      function makeDefaultFallbackNick(rawNama, asal) {
+        const clean = String(rawNama || '').trim();
+        if (clean.length >= 2) return clean;
+        const low = String(asal || '').toLowerCase();
+        let slug = '';
+        if (low.indexOf('rowo') !== -1) slug = 'rowo';
+        else if (low.indexOf('langsepan') !== -1) slug = 'langsepan';
+        const num = Math.floor(100 + Math.random() * 900);
+        return slug ? ('warga_' + slug + '_' + num) : ('warga_' + num);
+      }
+
       function cekFilterLokal(nama, pesan) {
-        if (nama.length < 2) return 'Isi nama panggilan minimal 2 huruf ya.';
         if (pesan.length < 2) return 'Pesan terlalu pendek.';
         const gabung = nama + ' ' + pesan;
         if (pesan.replace(/\D/g, '').length >= 9) {
@@ -6589,9 +6843,9 @@
 
       formEl.addEventListener('submit', function (e) {
         e.preventDefault();
-        if (busy || !endpoint) return;
+        if (busy) return;
         closeMentionMenu();
-        const nama = (namaEl.value || '').trim();
+        const rawNama = (namaEl.value || '').trim();
         const asal = (asalEl.value || 'Warga Jember').trim();
         const pesan = (pesanEl.value || '').trim();
 
@@ -6601,8 +6855,9 @@
           setPickerActive(selectedAv);
         }
 
-        // Tangani perintah Founder (/founder, /kick, /mute, /unmute, /clear)
+        // Tangani perintah Founder (/founder, /kick, /mute, /unmute, /clear) via GAS
         if (/^\/(founder|kick|mute|unmute|clear)\b/i.test(pesan)) {
+          if (!endpoint) return;
           busy = true;
           sendBtn.disabled = true;
           sendBtn.textContent = '...';
@@ -6613,7 +6868,7 @@
             body: JSON.stringify({
               action: 'kamling_cmd',
               command: pesan,
-              nama: nama || 'F41Z',
+              nama: rawNama || currentNick || 'F41Z',
               avatar: selectedAv,
               sessionId: sid,
               founderToken: founderToken
@@ -6627,11 +6882,12 @@
                   founderToken = data.founderToken;
                   try { sessionStorage.setItem('rowoindah_kamling_ft', founderToken); } catch (eFt) {}
                   if (!namaEl.value.trim()) namaEl.value = 'F41Z';
+                  currentNick = namaEl.value.trim();
                   applyJoinedUI(true);
                 }
-                if (data.items) renderFeed(data.items);
-                if (data.online) renderNickList(data.online);
-                if (data.events) renderEvents(data.events);
+                if (data.items && !wsReady) renderFeed(data.items);
+                if (data.online && !wsReady) renderNickList(data.online);
+                if (data.events && !wsReady) renderEvents(data.events);
                 setStatus(data.notice || 'Perintah Founder dijalankan.', 'ok');
               } else {
                 setStatus((data && data.error) ? data.error : 'Perintah ditolak.', 'err');
@@ -6648,31 +6904,72 @@
           return;
         }
 
-        const errMsg = cekFilterLokal(nama, pesan);
+        const errMsg = cekFilterLokal(rawNama, pesan);
         if (errMsg) {
           setStatus(errMsg, 'err');
-          if (nama.length < 2 && isJoined) applyJoinedUI(false);
           return;
         }
+
+        try {
+          localStorage.setItem('rowoindah_kamling_asal', asal);
+          localStorage.setItem('rowoindah_kamling_av', selectedAv);
+          if (rawNama.length >= 2) localStorage.setItem('rowoindah_kamling_nama', rawNama);
+        } catch (errLs) {}
+
+        // === JALUR UTAMA: LIVE WEBSOCKET KE BRIDGE IRC (#rowoindah) ===
+        if (wsReady && ws && ws.readyState === 1) {
+          // Jika belum join atau user baru ubah nick di form
+          if (!isJoined || (rawNama !== currentNick && !idBoxEl.classList.contains('is-hidden'))) {
+            ws.send(JSON.stringify({
+              type: isJoined ? 'nick' : 'join',
+              nick: rawNama, // kosong -> bridge otomatis bikin warga_dusun_Number / warga_Number
+              asal: asal,
+              avatar: selectedAv
+            }));
+          }
+
+          ws.send(JSON.stringify({
+            type: 'chat',
+            nick: rawNama || currentNick,
+            asal: asal,
+            avatar: selectedAv,
+            text: pesan
+          }));
+
+          pesanEl.value = '';
+          feedEl.scrollTop = 0;
+          setStatus(
+            wsIrcConnected
+              ? 'Terkirim ke #rowoindah (Web + mIRC)!'
+              : 'Terkirim di web (bridge IRC sedang reconnect).',
+            'ok'
+          );
+          return;
+        }
+
+        // === JALUR CADANGAN: GOOGLE APPS SCRIPT (jika PC/bridge offline) ===
+        if (!endpoint) {
+          setStatus('Bridge IRC sedang offline dan server cadangan tidak tersedia.', 'err');
+          return;
+        }
+
+        const fallbackNama = makeDefaultFallbackNick(rawNama || currentNick, asal);
+        currentNick = fallbackNama;
+        if (namaEl) namaEl.value = fallbackNama;
+        try { localStorage.setItem('rowoindah_kamling_nama', fallbackNama); } catch (e) {}
 
         busy = true;
         sendBtn.disabled = true;
         sendBtn.textContent = 'Mengirim...';
         const manggilJarwo = /\bjarwo\b/i.test(pesan);
-        setStatus(manggilJarwo ? 'Menyampaikan ke Pos Kamling & memanggil Jarwo...' : 'Menyampaikan ke Pos Kamling...', '');
-
-        try {
-          localStorage.setItem('rowoindah_kamling_nama', nama);
-          localStorage.setItem('rowoindah_kamling_asal', asal);
-          localStorage.setItem('rowoindah_kamling_av', selectedAv);
-        } catch (errLs) {}
+        setStatus(manggilJarwo ? 'Mode cadangan: mengirim & memanggil Jarwo...' : 'Mode cadangan: mengirim ke Pos Kamling...', '');
 
         fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'kamling_send',
-            nama: nama,
+            nama: fallbackNama,
             asal: asal,
             avatar: selectedAv,
             pesan: pesan,
@@ -6690,7 +6987,7 @@
               renderNickList(data.online || []);
               renderEvents(data.events || []);
               feedEl.scrollTop = 0;
-              setStatus(manggilJarwo ? 'Terkirim! Jarwo juga ikut nyahut di atas.' : 'Pesan terkirim ke Pos Kamling!', 'ok');
+              setStatus(manggilJarwo ? 'Terkirim (mode cadangan)! Jarwo ikut nyahut.' : 'Terkirim (mode cadangan)!', 'ok');
             } else {
               setStatus((data && data.error) ? data.error : 'Gagal mengirim pesan, coba lagi ya.', 'err');
             }
@@ -6706,15 +7003,18 @@
       });
 
       if (refreshBtn) {
-        refreshBtn.addEventListener('click', function () { loadFeed(false); });
+        refreshBtn.addEventListener('click', function () {
+          if (wsReady && ws) {
+            setStatus('Koneksi sudah live real-time ke #rowoindah!', 'ok');
+          } else {
+            connectWs();
+            loadFeed(false);
+          }
+        });
       }
 
       renderNickList([]);
-      loadFeed(true);
-      // Auto-refresh & heartbeat tiap 45 detik agar user idle tetap di daftar sampai tab ditutup
-      setInterval(function () {
-        loadFeed(true);
-      }, 45000);
+      connectWs();
     })();
 
     /* === ASISTEN JARWO === */
