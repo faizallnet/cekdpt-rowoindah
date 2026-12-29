@@ -5328,6 +5328,79 @@
       applyFilter('all', true);
     })();
 
+    /* === PELACAK AKTIVITAS ANONIM HARIAN (LOG_AKTIVITAS) === */
+    (function initPortalActivityTracker() {
+      const endpoint = (typeof API_URL !== 'undefined' && API_URL && API_URL.indexOf('TEMPEL_URL_APPS_SCRIPT') === -1) ? API_URL : '';
+      if (!endpoint) return;
+
+      const queue = {};
+      let flushTimer = null;
+
+      function flushEvents() {
+        if (flushTimer) {
+          clearTimeout(flushTimer);
+          flushTimer = null;
+        }
+        const keys = Object.keys(queue);
+        if (keys.length === 0) return;
+        const payloadObj = { action: 'track_event', events: {} };
+        keys.forEach(function (k) {
+          if (queue[k] > 0) payloadObj.events[k] = queue[k];
+          delete queue[k];
+        });
+        if (Object.keys(payloadObj.events).length === 0) return;
+
+        const bodyStr = JSON.stringify(payloadObj);
+        try {
+          if (navigator.sendBeacon) {
+            const blob = new Blob([bodyStr], { type: 'text/plain;charset=utf-8' });
+            navigator.sendBeacon(endpoint, blob);
+            return;
+          }
+        } catch (e) {}
+        try {
+          fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyStr,
+            keepalive: true
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      function track(name) {
+        queue[name] = (queue[name] || 0) + 1;
+        if (!flushTimer) {
+          flushTimer = setTimeout(flushEvents, 8000);
+        }
+      }
+
+      document.addEventListener('click', function (e) {
+        const t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('.news-card, .mading-row')) {
+          track('klik_berita');
+        } else if (t.closest('#sec-bansos a, #sec-bansos button, .wa-btn')) {
+          track('klik_layanan');
+        } else if (t.closest('#chatFab, #chatTeaserText')) {
+          track('buka_jarwo');
+        } else if (t.closest('#btnInstallApp, #btnInstallAppMobile')) {
+          track('klik_install');
+        }
+      }, true);
+
+      document.addEventListener('submit', function (e) {
+        if (e.target && e.target.id === 'kamlingForm') {
+          track('pos_kamling');
+        }
+      }, true);
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) flushEvents();
+      });
+      window.addEventListener('pagehide', flushEvents);
+    })();
+
     /* === ACTIVE NAV SCROLL SPY === */
     (function initNavSpy() {
       const sections = ['sec-nik', 'sec-kamling', 'sec-arsip', 'sec-berita', 'sec-bansos', 'sec-info', 'sec-faq'];
@@ -5571,7 +5644,8 @@
         shouldHit = false;
       }
 
-      const url = API_URL + '?action=stats' + (shouldHit ? '&hit=1' : '');
+      const devType = (window.innerWidth <= 768) ? 'hp' : 'pc';
+      const url = API_URL + '?action=stats' + (shouldHit ? ('&hit=1&dev=' + devType) : '');
       fetch(url)
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
