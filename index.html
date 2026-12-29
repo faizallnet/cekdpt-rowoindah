@@ -3381,9 +3381,17 @@
     .kamling-msg {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      padding: 8px 14px;
-      border-bottom: 1px solid rgba(15, 63, 36, 0.08);
+      gap: 8px;
+      padding: 6px 14px;
+      border-bottom: 1px solid rgba(15, 63, 36, 0.07);
+    }
+    .kamling-msg-inline {
+      flex: 1;
+      min-width: 0;
+      font-size: 13.2px;
+      line-height: 1.48;
+      word-break: break-word;
+      padding-top: 1px;
     }
     .kamling-msg:last-child {
       border-bottom: none;
@@ -3433,8 +3441,24 @@
       font-size: 11.5px;
     }
     .kamling-name {
-      font-weight: 800;
-      color: var(--teks);
+      font-weight: 700;
+      color: #15803d;
+      margin-right: 5px;
+    }
+    html[data-theme="dark"] .kamling-name {
+      color: #86efac;
+    }
+    .kamling-name.is-founder-name {
+      color: #b45309;
+    }
+    html[data-theme="dark"] .kamling-name.is-founder-name {
+      color: #fbbf24;
+    }
+    .kamling-name.is-jarwo-name {
+      color: #16a34a;
+    }
+    html[data-theme="dark"] .kamling-name.is-jarwo-name {
+      color: #4ade80;
     }
     .kamling-asal {
       font-size: 10px;
@@ -3449,13 +3473,16 @@
       color: #86efac;
     }
     .kamling-time {
-      margin-left: auto;
+      flex-shrink: 0;
+      margin-left: 8px;
+      margin-top: 3px;
       font-size: 10.5px;
       color: var(--teks-muted);
+      opacity: 0.72;
     }
     .kamling-text {
-      font-size: 12.8px;
-      line-height: 1.45;
+      font-size: 13.2px;
+      line-height: 1.48;
       color: var(--teks);
       word-break: break-word;
     }
@@ -6559,7 +6586,7 @@
             nama: nm,
             asal: (u && u.asal) || 'Web',
             avatar: (u && u.avatar) || 'auto',
-            founder: false,
+            founder: !!(u && u.founder),
             isMe: currentNick && nm.toLowerCase() === currentNick.toLowerCase()
           });
         });
@@ -6700,17 +6727,15 @@
           const badge = isJarwo
             ? '<span class="kamling-nick-op">@</span>'
             : (isF ? '<span class="kamling-founder-badge">~</span>' : '');
+          const nameCls = isJarwo ? ' is-jarwo-name' : (isF ? ' is-founder-name' : '');
           return (
             '<div class="kamling-msg' + (isJarwo ? ' is-jarwo-msg' : '') + '">' +
-              renderAvHtml(it.avatar, nm, false) +
-              '<div class="kamling-msg-body">' +
-                '<div class="kamling-msg-head">' +
-                  '<span class="kamling-name">' + badge + esc(nm) + '</span>' +
-                  '<span class="kamling-asal' + (isF ? ' is-founder' : '') + '">' + esc(it.asal || 'Warga') + '</span>' +
-                  '<span class="kamling-time">' + esc(it.waktu || '') + '</span>' +
-                '</div>' +
-                '<div class="kamling-text">' + esc(it.pesan || '') + '</div>' +
+              renderAvHtml(it.avatar, nm, true) +
+              '<div class="kamling-msg-inline">' +
+                '<span class="kamling-name' + nameCls + '">' + badge + esc(nm) + ':</span>' +
+                '<span class="kamling-text">' + esc(it.pesan || '') + '</span>' +
               '</div>' +
+              '<span class="kamling-time">' + esc(it.waktu || '') + '</span>' +
             '</div>'
           );
         }).join('');
@@ -6724,7 +6749,7 @@
           avatar: m.avatar || 'auto',
           waktu: formatJam(m.ts),
           pesan: m.action ? ('* ' + (m.text || '')) : (m.text || ''),
-          founder: false
+          founder: !!m.founder
         };
       }
 
@@ -6774,8 +6799,9 @@
             ws.send(JSON.stringify({
               type: 'join',
               nick: currentNick || (namaEl && namaEl.value.trim()) || '',
-              asal: (asalEl && asalEl.value) || 'Warga Jember',
-              avatar: selectedAv
+              asal: founderToken ? 'Founder' : ((asalEl && asalEl.value) || 'Warga Jember'),
+              avatar: selectedAv,
+              founder: !!founderToken
             }));
           }
         });
@@ -6973,6 +6999,15 @@
                   if (!namaEl.value.trim()) namaEl.value = 'F41Z';
                   currentNick = namaEl.value.trim();
                   applyJoinedUI(true);
+                  if (wsReady && ws && ws.readyState === 1) {
+                    ws.send(JSON.stringify({
+                      type: isJoined ? 'nick' : 'join',
+                      nick: currentNick,
+                      asal: 'Founder',
+                      avatar: selectedAv,
+                      founder: true
+                    }));
+                  }
                 }
                 if (data.items && !wsReady) renderFeed(data.items.slice().reverse());
                 if (data.online && !wsReady) renderNickList(data.online);
@@ -7012,16 +7047,18 @@
             ws.send(JSON.stringify({
               type: isJoined ? 'nick' : 'join',
               nick: rawNama, // kosong -> bridge otomatis bikin warga_dusun_Number / warga_Number
-              asal: asal,
-              avatar: selectedAv
+              asal: founderToken ? 'Founder' : asal,
+              avatar: selectedAv,
+              founder: !!founderToken
             }));
           }
 
           ws.send(JSON.stringify({
             type: 'chat',
             nick: rawNama || currentNick,
-            asal: asal,
+            asal: founderToken ? 'Founder' : asal,
             avatar: selectedAv,
+            founder: !!founderToken,
             text: pesan
           }));
 
