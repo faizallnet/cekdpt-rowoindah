@@ -6561,7 +6561,7 @@
         try { sessionStorage.setItem('rowoindah_kamling_joined', joined ? '1' : '0'); } catch (e) {}
         if (joined && joinedMeEl) {
           const nm = currentNick || (namaEl && namaEl.value.trim()) || 'warga';
-          const as = founderToken ? 'Admin' : ((asalEl && asalEl.value) || 'Warga Jember');
+          const as = founderToken ? 'Administrator' : ((asalEl && asalEl.value) || 'Warga Jember');
           const crown = founderToken ? '<span class="kamling-founder-badge">~</span>' : '';
           joinedMeEl.innerHTML = renderAvHtml(founderToken ? 'founder' : selectedAv, nm, true) + '<span>Ngobrol sebagai <strong>' + crown + esc(nm) + '</strong> &middot; ' + esc(as) + '</span>';
         }
@@ -6739,7 +6739,7 @@
             seen[myKey] = true;
             users.unshift({
               nama: myName,
-              asal: founderToken ? 'Admin' : ((asalEl && asalEl.value) || 'Warga Jember'),
+              asal: founderToken ? 'Administrator' : ((asalEl && asalEl.value) || 'Warga Jember'),
               avatar: selectedAv,
               founder: !!founderToken,
               isMe: true
@@ -6757,7 +6757,7 @@
 
         const userLis = users.map(function (u) {
           const meLabel = u.isMe ? ' (Kamu)' : '';
-          const asalLabel = u.founder ? 'Admin' : (u.asal || 'Warga');
+          const asalLabel = u.founder ? 'Administrator' : (u.asal || 'Warga');
           const avCode = u.founder ? 'founder' : (u.avatar || 'auto');
           const badge = u.founder
             ? '<span class="kamling-founder-badge">~</span>'
@@ -6789,13 +6789,15 @@
             isMe: currentNick && nm.toLowerCase() === currentNick.toLowerCase()
           });
         });
-        wsIrcUsers.forEach(function (nm) {
+        wsIrcUsers.forEach(function (u) {
+          const nm = (typeof u === 'string') ? u : (u && u.nick) || '';
           if (!nm) return;
+          const isF = !!(u && typeof u === 'object' && u.founder);
           merged.push({
             nama: nm,
-            asal: 'mIRC #rowoindah',
-            avatar: 'auto',
-            founder: false,
+            asal: (u && typeof u === 'object' && u.asal) || (isF ? 'Administrator' : 'mIRC #rowoindah'),
+            avatar: (u && typeof u === 'object' && u.avatar) || (isF ? 'founder' : 'auto'),
+            founder: isF,
             isMe: false
           });
         });
@@ -6980,7 +6982,7 @@
           }
           const nm = it.nama || 'Warga';
           const isJarwo = (it.avatar === 'jarwo' || nm.toLowerCase() === 'jarwo');
-          const isF = !!it.founder || it.asal === 'Founder' || it.asal === 'Admin';
+          const isF = !!it.founder || it.asal === 'Founder' || it.asal === 'Admin' || it.asal === 'Administrator';
           const badge = isJarwo
             ? '<span class="kamling-nick-op">@</span>'
             : (isF ? '<span class="kamling-founder-badge">~</span>' : '');
@@ -7056,7 +7058,7 @@
             ws.send(JSON.stringify({
               type: 'join',
               nick: currentNick || (namaEl && namaEl.value.trim()) || '',
-              asal: founderToken ? 'Admin' : ((asalEl && asalEl.value) || 'Warga Jember'),
+              asal: founderToken ? 'Administrator' : ((asalEl && asalEl.value) || 'Warga Jember'),
               avatar: selectedAv,
               founder: !!founderToken
             }));
@@ -7129,6 +7131,13 @@
 
           if (data.type === 'event') {
             pushWsEvent(data);
+            return;
+          }
+
+          if (data.type === 'clear') {
+            wsItems = [];
+            renderFeed(wsItems);
+            setStatus(data.text || 'Obrolan dibersihkan oleh Administrator.', 'ok');
             return;
           }
 
@@ -7265,7 +7274,7 @@
                     ws.send(JSON.stringify({
                       type: isJoined ? 'nick' : 'join',
                       nick: currentNick,
-                      asal: 'Admin',
+                      asal: 'Administrator',
                       avatar: 'founder',
                       founder: true
                     }));
@@ -7327,7 +7336,7 @@
             ws.send(JSON.stringify({
               type: isJoined ? 'nick' : 'join',
               nick: rawNama, // kosong -> bridge otomatis bikin warga_dusun_Number / warga_Number
-              asal: founderToken ? 'Admin' : asal,
+              asal: founderToken ? 'Administrator' : asal,
               avatar: selectedAv,
               founder: !!founderToken
             }));
@@ -7336,7 +7345,7 @@
           ws.send(JSON.stringify({
             type: 'chat',
             nick: rawNama || currentNick,
-            asal: founderToken ? 'Admin' : asal,
+            asal: founderToken ? 'Administrator' : asal,
             avatar: selectedAv,
             founder: !!founderToken,
             text: pesan
