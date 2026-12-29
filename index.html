@@ -6185,6 +6185,88 @@
       let wsIrcUsers = [];
       let currentNick = '';
       let fallbackTimer = null;
+      let lastJarwoCallAt = 0;
+
+      function bersihkanTeksJarwo(raw) {
+        return String(raw || '')
+          .replace(/\*\*(.+?)\*\*/g, '$1')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 380);
+      }
+
+      function panggilJarwoLive(pengirim, pesanAsli) {
+        if (!endpoint) return;
+        const now = Date.now();
+        if (now - lastJarwoCallAt < 8000) return; // Jeda 8 detik agar kuota AI aman
+        lastJarwoCallAt = now;
+
+        const pertanyaan = String(pesanAsli || '').replace(/@?jarwo\b/ig, '').trim() || pesanAsli;
+        setStatus('Jarwo sedang mengetik balasan...', '');
+
+        fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'chat',
+            userName: pengirim || 'Warga',
+            sessionId: sid,
+            sapaan: 'bro',
+            device: (window.innerWidth < 900 ? 'HP' : 'Desktop'),
+            messages: [{ role: 'user', text: pertanyaan }]
+          })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data || !data.reply) return;
+            const replyClean = bersihkanTeksJarwo(data.reply);
+            if (!replyClean) return;
+            const fullText = '@' + (pengirim || 'Warga') + ' ' + replyClean;
+
+            // Kirim ke bridge agar semua warga web & mIRC #rowoindah ikut lihat balasan Jarwo
+            let echoed = false;
+            if (wsReady && ws && ws.readyState === 1) {
+              const prevCount = wsItems.length;
+              ws.send(JSON.stringify({
+                type: 'jarwo',
+                text: fullText
+              }));
+              // Fallback lokal jika bridge PC belum di-update dengan handler 'jarwo'
+              setTimeout(function () {
+                const alreadyShown = wsItems.slice(prevCount).some(function (it) {
+                  return String(it.nama || '').toLowerCase() === 'jarwo' && it.pesan === fullText;
+                });
+                if (!alreadyShown) {
+                  wsItems.push({
+                    nama: 'Jarwo',
+                    asal: 'Penjaga Pos',
+                    avatar: 'jarwo',
+                    waktu: formatJam(Date.now()),
+                    pesan: fullText,
+                    founder: false
+                  });
+                  if (wsItems.length > 50) wsItems.shift();
+                  renderFeed(wsItems);
+                }
+              }, 900);
+              echoed = true;
+            }
+            if (!echoed) {
+              wsItems.push({
+                nama: 'Jarwo',
+                asal: 'Penjaga Pos',
+                avatar: 'jarwo',
+                waktu: formatJam(Date.now()),
+                pesan: fullText,
+                founder: false
+              });
+              if (wsItems.length > 50) wsItems.shift();
+              renderFeed(wsItems);
+            }
+            setStatus('Live #rowoindah · Jarwo sudah nyahut!', 'ok');
+          })
+          .catch(function () {});
+      }
 
       const AVATARS = {
         av1: { emoji: '&#129492;', bg: 'rgba(16, 185, 129, 0.18)' },
@@ -6943,14 +7025,21 @@
             text: pesan
           }));
 
+          const manggilJarwoLive = /\bjarwo\b/i.test(pesan);
+          const pengirimNick = rawNama || currentNick || 'Warga';
           pesanEl.value = '';
           feedEl.scrollTop = feedEl.scrollHeight;
           setStatus(
-            wsIrcConnected
-              ? 'Terkirim ke #rowoindah (Web + mIRC)!'
-              : 'Terkirim di web (bridge IRC sedang reconnect).',
+            manggilJarwoLive
+              ? 'Terkirim ke #rowoindah · Memanggil Jarwo...'
+              : (wsIrcConnected
+                  ? 'Terkirim ke #rowoindah (Web + mIRC)!'
+                  : 'Terkirim di web (bridge IRC sedang reconnect).'),
             'ok'
           );
+          if (manggilJarwoLive) {
+            panggilJarwoLive(pengirimNick, pesan);
+          }
           return;
         }
 
