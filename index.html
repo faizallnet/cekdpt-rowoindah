@@ -6314,9 +6314,12 @@
           const link = (it.link && /^https?:\/\//i.test(it.link))
             ? it.link
             : 'https://news.google.com/search?q=Jember&hl=id&gl=ID&ceid=ID:id';
-          const hasImg = !!(it.gambar && /^https?:\/\//i.test(it.gambar));
+          const rawImg = (it.gambar && /^https?:\/\//i.test(it.gambar))
+            ? String(it.gambar).replace(/^http:\/\//i, 'https://')
+            : '';
+          const hasImg = !!rawImg;
           const mediaHtml = hasImg
-            ? '<img src="' + escHtml(it.gambar) + '" alt="' + escHtml(it.judul || 'Kabar Jember') + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+            ? '<img src="' + escHtml(rawImg) + '" data-raw-src="' + escHtml(rawImg) + '" alt="' + escHtml(it.judul || 'Kabar Jember') + '" loading="eager" decoding="async" referrerpolicy="no-referrer">'
             : FALLBACK_ICON_SVG;
 
           return (
@@ -6339,9 +6342,15 @@
           );
         }).join('');
 
-        // Jika gambar dari media berita gagal muat, ganti otomatis ke visual kaca elegan
+        // Jika gambar asli diblokir hotlink/operator di HP, coba 1x lewat proxy webp ringan sebelum fallback SVG
         slider.querySelectorAll('.news-thumb img').forEach(function (img) {
           img.addEventListener('error', function () {
+            const rawSrc = img.getAttribute('data-raw-src') || '';
+            if (rawSrc && !img.getAttribute('data-proxied')) {
+              img.setAttribute('data-proxied', '1');
+              img.src = 'https://wsrv.nl/?url=' + encodeURIComponent(rawSrc) + '&w=640&output=webp';
+              return;
+            }
             const box = img.parentElement;
             if (!box) return;
             img.remove();
@@ -6389,19 +6398,49 @@
         return;
       }
 
-      fetch(endpoint + '?action=berita&limit=10')
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          if (data && data.ok && Array.isArray(data.items) && data.items.length > 0) {
-            renderBerita(data.items);
-            renderMading(data.items, data.updatedAt || '');
-          } else {
-            renderEmpty('Berita Jember sedang diperbarui. Ketuk untuk membaca langsung di Google News.');
+      const NEWS_CACHE_KEY = 'rowoindah_kabar_cache_v1';
+      let renderedFromCache = false;
+      try {
+        const cachedRaw = localStorage.getItem(NEWS_CACHE_KEY);
+        if (cachedRaw) {
+          const cachedObj = JSON.parse(cachedRaw);
+          if (cachedObj && Array.isArray(cachedObj.items) && cachedObj.items.length > 0 && (Date.now() - (cachedObj.ts || 0)) < 30 * 60 * 1000) {
+            renderBerita(cachedObj.items);
+            renderMading(cachedObj.items, cachedObj.updatedAt || '');
+            renderedFromCache = true;
           }
-        })
-        .catch(function () {
-          renderEmpty('Koneksi berita Jember sedang sibuk. Ketuk untuk membaca langsung di Google News.');
-        });
+        }
+      } catch (e) {}
+
+      function loadBerita(attempt) {
+        fetch(endpoint + '?action=berita&limit=10', { redirect: 'follow' })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data && data.ok && Array.isArray(data.items) && data.items.length > 0) {
+              renderBerita(data.items);
+              renderMading(data.items, data.updatedAt || '');
+              try {
+                localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({
+                  ts: Date.now(),
+                  updatedAt: data.updatedAt || '',
+                  items: data.items
+                }));
+              } catch (e) {}
+            } else if (!renderedFromCache) {
+              renderEmpty('Berita Jember sedang diperbarui. Ketuk untuk membaca langsung di Google News.');
+            }
+          })
+          .catch(function () {
+            if (attempt < 1) {
+              setTimeout(function () { loadBerita(attempt + 1); }, 2500);
+              return;
+            }
+            if (!renderedFromCache) {
+              renderEmpty('Koneksi berita Jember sedang sibuk. Ketuk untuk membaca langsung di Google News.');
+            }
+          });
+      }
+      loadBerita(0);
     })();
 
 
