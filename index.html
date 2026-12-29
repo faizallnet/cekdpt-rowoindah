@@ -6362,10 +6362,61 @@
         syncSliderUI();
       }
 
+      // Auto-slide Kabar Jember tiap 5 detik (pause 1 menit saat disentuh/diklik/digeser manual)
+      const NEWS_AUTO_MS = 5000;
+      const NEWS_PAUSE_MS = 60000;
+      let autoSlidePausedUntil = 0;
+      let isBeritaInView = false;
+      let isProgrammaticSlide = false;
+      let progSlideTimer = null;
+
+      function pauseAutoSlide() {
+        autoSlidePausedUntil = Date.now() + NEWS_PAUSE_MS;
+      }
+
+      function markProgrammaticSlide() {
+        isProgrammaticSlide = true;
+        if (progSlideTimer) clearTimeout(progSlideTimer);
+        progSlideTimer = setTimeout(function () { isProgrammaticSlide = false; }, 900);
+      }
+
+      function advanceOneCard() {
+        const maxScroll = Math.max(0, slider.scrollWidth - slider.clientWidth);
+        if (maxScroll <= 0) return;
+        markProgrammaticSlide();
+        if (slider.scrollLeft >= maxScroll - 10) {
+          slider.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          const card = slider.querySelector('.news-card');
+          const oneStep = card ? (card.getBoundingClientRect().width + 16) : getStepWidth();
+          slider.scrollBy({ left: oneStep, behavior: 'smooth' });
+        }
+      }
+
+      const secBeritaEl = document.getElementById('sec-berita');
+      if (secBeritaEl && 'IntersectionObserver' in window) {
+        const beritaObs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            isBeritaInView = entry.isIntersecting;
+          });
+        }, { threshold: 0.2 });
+        beritaObs.observe(secBeritaEl);
+      } else {
+        isBeritaInView = true;
+      }
+
+      setInterval(function () {
+        if (totalItems <= 1 || document.hidden || !isBeritaInView) return;
+        if (Date.now() < autoSlidePausedUntil) return;
+        advanceOneCard();
+      }, NEWS_AUTO_MS);
+
       if (prevBtn) {
         prevBtn.addEventListener('click', function () {
+          pauseAutoSlide();
           const maxScroll = Math.max(0, slider.scrollWidth - slider.clientWidth);
           if (maxScroll <= 0) return;
+          markProgrammaticSlide();
           if (slider.scrollLeft <= 8) {
             slider.scrollTo({ left: maxScroll, behavior: 'smooth' });
           } else {
@@ -6375,8 +6426,10 @@
       }
       if (nextBtn) {
         nextBtn.addEventListener('click', function () {
+          pauseAutoSlide();
           const maxScroll = Math.max(0, slider.scrollWidth - slider.clientWidth);
           if (maxScroll <= 0) return;
+          markProgrammaticSlide();
           if (slider.scrollLeft >= maxScroll - 8) {
             slider.scrollTo({ left: 0, behavior: 'smooth' });
           } else {
@@ -6384,7 +6437,16 @@
           }
         });
       }
-      slider.addEventListener('scroll', syncSliderUI, { passive: true });
+      if (dotsEl) {
+        dotsEl.addEventListener('click', pauseAutoSlide);
+      }
+      slider.addEventListener('touchstart', pauseAutoSlide, { passive: true });
+      slider.addEventListener('pointerdown', pauseAutoSlide, { passive: true });
+      slider.addEventListener('wheel', pauseAutoSlide, { passive: true });
+      slider.addEventListener('scroll', function () {
+        syncSliderUI();
+        if (!isProgrammaticSlide) pauseAutoSlide();
+      }, { passive: true });
       window.addEventListener('resize', function () {
         if (totalItems > 0) {
           renderDots();
