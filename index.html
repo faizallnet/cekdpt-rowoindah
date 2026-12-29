@@ -2919,6 +2919,263 @@
       display: none !important;
     }
 
+  
+    /* === SLIDER KABAR JEMBER (RSS OTOMATIS) === */
+    .news-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .news-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .news-counter {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teks-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--permukaan);
+    }
+    .news-nav-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--permukaan);
+      color: var(--teks);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease;
+    }
+    .news-nav-btn:hover:not(:disabled) {
+      border-color: #16a34a;
+      color: #15803d;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -8px rgba(22, 163, 74, 0.35);
+    }
+    html[data-theme="dark"] .news-nav-btn {
+      background: rgba(18, 36, 27, 0.85);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    html[data-theme="dark"] .news-nav-btn:hover:not(:disabled) {
+      border-color: #4ade80;
+      color: #86efac;
+      box-shadow: 0 0 18px -4px rgba(74, 222, 128, 0.4);
+    }
+    .news-nav-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+    .news-slider {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 6px 2px 14px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .news-slider::-webkit-scrollbar {
+      display: none;
+    }
+    .news-card {
+      position: relative;
+      flex: 0 0 85%;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 196px;
+      padding: 18px 18px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--permukaan);
+      color: inherit;
+      text-decoration: none;
+      overflow: hidden;
+      isolation: isolate;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    @media (min-width: 640px) {
+      .news-card {
+        flex: 0 0 calc((100% - 16px) / 2);
+      }
+    }
+    @media (min-width: 1024px) {
+      .news-card {
+        flex: 0 0 calc((100% - 32px) / 3);
+      }
+    }
+    .news-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(120% 85% at 50% 0%, rgba(22, 163, 74, 0.22) 0%, transparent 72%);
+      transition: opacity 0.3s ease;
+    }
+    html[data-theme="dark"] .news-card {
+      background: linear-gradient(180deg, rgba(19, 36, 28, 0.92) 0%, rgba(12, 24, 19, 0.96) 100%);
+      border-color: rgba(255, 255, 255, 0.09);
+    }
+    html[data-theme="dark"] .news-card::before {
+      background: radial-gradient(120% 85% at 50% 0%, rgba(74, 222, 128, 0.22) 0%, transparent 72%);
+    }
+    @media (hover: hover) {
+      .news-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(22, 163, 74, 0.65);
+        box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.22), 0 18px 36px -14px rgba(15, 23, 42, 0.24);
+      }
+      html[data-theme="dark"] .news-card:hover {
+        border-color: rgba(74, 222, 128, 0.72);
+        box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.26), 0 20px 40px -14px rgba(0, 0, 0, 0.65);
+      }
+      .news-card:hover::before {
+        opacity: 1;
+      }
+      .news-card:hover .news-read {
+        transform: translateX(3px);
+      }
+    }
+    .news-card-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .news-num {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #15803d;
+      background: rgba(22, 163, 74, 0.12);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    html[data-theme="dark"] .news-num {
+      color: #86efac;
+      background: rgba(74, 222, 128, 0.16);
+    }
+    .news-source {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--teks-muted);
+      max-width: 68%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .news-card-title {
+      position: relative;
+      z-index: 1;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--teks);
+      margin: 0 0 14px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .news-card-foot {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11.8px;
+      color: var(--teks-muted);
+    }
+    .news-read {
+      font-weight: 700;
+      color: #15803d;
+      transition: transform 0.2s ease;
+    }
+    html[data-theme="dark"] .news-read {
+      color: #4ade80;
+    }
+    .news-skel-line {
+      height: 12px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.22);
+      margin-bottom: 10px;
+    }
+    .news-footer-bar {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .news-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .news-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(148, 163, 184, 0.45);
+      cursor: pointer;
+      transition: width 0.22s ease, background-color 0.22s ease;
+    }
+    .news-dot.is-active {
+      width: 22px;
+      background: #16a34a;
+    }
+    html[data-theme="dark"] .news-dot.is-active {
+      background: #4ade80;
+    }
+    .news-fb-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #15803d;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(22, 163, 74, 0.35);
+      background: rgba(22, 163, 74, 0.08);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .news-fb-link:hover {
+      transform: translateY(-1px);
+      background: rgba(22, 163, 74, 0.14);
+    }
+    html[data-theme="dark"] .news-fb-link {
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.35);
+      background: rgba(74, 222, 128, 0.10);
+    }
+
   </style>
 </head>
 <body>
@@ -2944,6 +3201,7 @@
         <a class="nav-link active" href="#sec-nik">Cek NIK</a>
         <a class="nav-link" href="#sec-bansos" data-hub-tab="layanan">Layanan Publik</a>
         <a class="nav-link" href="#sec-arsip">Rekap Arsip</a>
+        <a class="nav-link" href="#sec-berita">Kabar Jember</a>
         <a class="nav-link" href="#sec-bansos" data-hub-tab="darurat">Darurat</a>
         <a class="nav-link" href="#sec-info">Tentang</a>
         <a class="nav-link" href="#sec-faq">FAQ</a>
@@ -2995,6 +3253,7 @@
       <a class="mnav-pill active" href="#sec-nik">Cek NIK</a>
       <a class="mnav-pill" href="#sec-bansos" data-hub-tab="layanan">Layanan</a>
       <a class="mnav-pill" href="#sec-arsip">Arsip 2019</a>
+      <a class="mnav-pill" href="#sec-berita">Kabar</a>
       <a class="mnav-pill" href="#sec-bansos" data-hub-tab="darurat">Darurat</a>
       <a class="mnav-pill" href="#sec-info">Tentang</a>
       <a class="mnav-pill" href="#sec-faq">FAQ</a>
@@ -3468,6 +3727,59 @@
       </div>
     </section>
 
+
+    <!-- KABAR JEMBER TERKINI (SLIDER RSS OTOMATIS) -->
+    <section class="band" id="sec-berita">
+      <div class="wrap">
+        <div class="news-head">
+          <div>
+            <div class="sec-kicker">Kabar Lokal Otomatis</div>
+            <h2 class="sec-title">Kabar Jember Terkini</h2>
+            <p class="sec-desc">Cuplikan 10 berita terbaru seputar Kabupaten Jember &amp; Kec. Ajung &mdash; geser atau klik panah untuk melihat lainnya</p>
+          </div>
+          <div class="news-controls" aria-label="Navigasi slider berita Jember">
+            <span class="news-counter" id="newsCounter">Memuat...</span>
+            <button type="button" class="news-nav-btn" id="newsPrev" aria-label="Berita sebelumnya">&#8249;</button>
+            <button type="button" class="news-nav-btn" id="newsNext" aria-label="Berita berikutnya">&#8250;</button>
+          </div>
+        </div>
+
+        <div class="news-slider" id="newsSlider" role="region" aria-label="Daftar slider berita Jember terbaru">
+          <div class="news-card" aria-hidden="true">
+            <div>
+              <div class="news-skel-line" style="width:36%;"></div>
+              <div class="news-skel-line" style="width:94%;height:15px;"></div>
+              <div class="news-skel-line" style="width:80%;height:15px;"></div>
+            </div>
+            <div class="news-skel-line" style="width:45%;margin-bottom:0;"></div>
+          </div>
+          <div class="news-card" aria-hidden="true">
+            <div>
+              <div class="news-skel-line" style="width:40%;"></div>
+              <div class="news-skel-line" style="width:90%;height:15px;"></div>
+              <div class="news-skel-line" style="width:74%;height:15px;"></div>
+            </div>
+            <div class="news-skel-line" style="width:42%;margin-bottom:0;"></div>
+          </div>
+          <div class="news-card" aria-hidden="true">
+            <div>
+              <div class="news-skel-line" style="width:34%;"></div>
+              <div class="news-skel-line" style="width:92%;height:15px;"></div>
+              <div class="news-skel-line" style="width:78%;height:15px;"></div>
+            </div>
+            <div class="news-skel-line" style="width:48%;margin-bottom:0;"></div>
+          </div>
+        </div>
+
+        <div class="news-footer-bar">
+          <div class="news-dots" id="newsDots" aria-label="Indikator halaman berita"></div>
+          <a class="news-fb-link" href="https://web.facebook.com/groups/593639800834193" target="_blank" rel="noopener noreferrer">
+            <span>Info Warga Rowoindah (Grup FB) &#8599;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- TENTANG PORTAL & RUANG KOMUNITAS -->
     <section class="band alt" id="sec-info">
       <div class="wrap">
@@ -3637,7 +3949,8 @@
           <ul class="footer-links">
             <li><a href="#sec-nik">Cek Status NIK</a></li>
             <li><a href="#sec-bansos" data-hub-tab="layanan">Pintasan Layanan Publik</a></li>
-            <li><a href="#sec-arsip">Rekap Anonim Arsip 2019</a></li>
+            <li><a href="#sec-arsip">Rekap Data Umum Warga</a></li>
+            <li><a href="#sec-berita">Kabar Jember Terkini</a></li>
             <li><a href="#sec-bansos" data-hub-tab="darurat">Kontak Darurat Lokal</a></li>
             <li><a href="#sec-info">Tentang &amp; Ruang Warga</a></li>
             <li><a href="#sec-faq">Pertanyaan Umum (FAQ)</a></li>
@@ -3901,7 +4214,7 @@
 
     /* === ACTIVE NAV SCROLL SPY === */
     (function initNavSpy() {
-      const sections = ['sec-nik', 'sec-bansos', 'sec-arsip', 'sec-info', 'sec-faq'];
+      const sections = ['sec-nik', 'sec-bansos', 'sec-arsip', 'sec-berita', 'sec-info', 'sec-faq'];
       const sectionEls = sections.map(function (id) { return document.getElementById(id); }).filter(Boolean);
       const navbarEl = document.querySelector('.navbar');
       const mobileSubnav = document.querySelector('.mobile-subnav');
@@ -4727,6 +5040,169 @@
         '</div>';
       bukaModalHasil();
     }
+
+
+    /* === SLIDER KABAR JEMBER (RSS LIVE VIA APPS SCRIPT) === */
+    (function initKabarJemberSlider() {
+      const slider = document.getElementById('newsSlider');
+      const prevBtn = document.getElementById('newsPrev');
+      const nextBtn = document.getElementById('newsNext');
+      const counterEl = document.getElementById('newsCounter');
+      const dotsEl = document.getElementById('newsDots');
+      if (!slider) return;
+
+      let totalItems = 0;
+
+      function escHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getVisibleCount() {
+        if (window.innerWidth >= 1024) return 3;
+        if (window.innerWidth >= 640) return 2;
+        return 1;
+      }
+
+      function getStepWidth() {
+        const card = slider.querySelector('.news-card');
+        if (!card) return slider.clientWidth;
+        const gap = 16;
+        return (card.getBoundingClientRect().width + gap) * getVisibleCount();
+      }
+
+      function syncSliderUI() {
+        const maxScroll = Math.max(0, slider.scrollWidth - slider.clientWidth - 4);
+        if (prevBtn) prevBtn.disabled = slider.scrollLeft <= 4;
+        if (nextBtn) nextBtn.disabled = slider.scrollLeft >= maxScroll;
+
+        const vis = getVisibleCount();
+        const pages = Math.max(1, Math.ceil(totalItems / vis));
+        const curPage = maxScroll > 0
+          ? Math.min(pages - 1, Math.round((slider.scrollLeft / maxScroll) * (pages - 1)))
+          : 0;
+
+        if (counterEl && totalItems > 0) {
+          const startIdx = Math.min(totalItems, curPage * vis + 1);
+          const endIdx = Math.min(totalItems, startIdx + vis - 1);
+          counterEl.textContent = (vis > 1 ? (startIdx + '–' + endIdx) : String(startIdx)) + ' / ' + totalItems;
+        }
+
+        if (dotsEl) {
+          const dots = dotsEl.querySelectorAll('.news-dot');
+          dots.forEach(function (d, i) {
+            d.classList.toggle('is-active', i === curPage);
+          });
+        }
+      }
+
+      function renderDots() {
+        if (!dotsEl) return;
+        const pages = Math.max(1, Math.ceil(totalItems / getVisibleCount()));
+        dotsEl.innerHTML = '';
+        for (let i = 0; i < pages; i++) {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'news-dot' + (i === 0 ? ' is-active' : '');
+          dot.setAttribute('aria-label', 'Halaman berita ' + (i + 1));
+          dot.addEventListener('click', (function (idx) {
+            return function () {
+              const maxScroll = Math.max(0, slider.scrollWidth - slider.clientWidth);
+              const target = pages > 1 ? (maxScroll * idx) / (pages - 1) : 0;
+              slider.scrollTo({ left: target, behavior: 'smooth' });
+            };
+          })(i));
+          dotsEl.appendChild(dot);
+        }
+      }
+
+      function renderEmpty(msg) {
+        totalItems = 0;
+        if (counterEl) counterEl.textContent = 'RSS Jember';
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        if (dotsEl) dotsEl.innerHTML = '';
+        slider.innerHTML =
+          '<a class="news-card" href="https://news.google.com/search?q=Jember&hl=id&gl=ID&ceid=ID:id" target="_blank" rel="noopener noreferrer">' +
+            '<div>' +
+              '<div class="news-card-top"><span class="news-num">RSS</span><span class="news-source">Google News Jember</span></div>' +
+              '<h3 class="news-card-title">' + escHtml(msg) + '</h3>' +
+            '</div>' +
+            '<div class="news-card-foot"><span>Buka langsung berita Jember</span><span class="news-read">Buka &#8599;</span></div>' +
+          '</a>';
+      }
+
+      function renderBerita(items) {
+        if (!Array.isArray(items) || items.length === 0) {
+          renderEmpty('Belum ada cuplikan berita Jember yang termuat. Ketuk untuk lihat langsung di Google News.');
+          return;
+        }
+        totalItems = items.length;
+        slider.innerHTML = items.map(function (it, idx) {
+          const no = String(idx + 1).padStart(2, '0');
+          const link = (it.link && /^https?:\/\//i.test(it.link))
+            ? it.link
+            : 'https://news.google.com/search?q=Jember&hl=id&gl=ID&ceid=ID:id';
+          return (
+            '<a class="news-card" href="' + escHtml(link) + '" target="_blank" rel="noopener noreferrer">' +
+              '<div>' +
+                '<div class="news-card-top">' +
+                  '<span class="news-num">' + no + '</span>' +
+                  '<span class="news-source">' + escHtml(it.sumber || 'Berita Jember') + '</span>' +
+                '</div>' +
+                '<h3 class="news-card-title">' + escHtml(it.judul || '-') + '</h3>' +
+              '</div>' +
+              '<div class="news-card-foot">' +
+                '<span>' + escHtml(it.tanggal || 'Terbaru') + '</span>' +
+                '<span class="news-read">Baca &#8599;</span>' +
+              '</div>' +
+            '</a>'
+          );
+        }).join('');
+        renderDots();
+        syncSliderUI();
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+          slider.scrollBy({ left: -getStepWidth(), behavior: 'smooth' });
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          slider.scrollBy({ left: getStepWidth(), behavior: 'smooth' });
+        });
+      }
+      slider.addEventListener('scroll', syncSliderUI, { passive: true });
+      window.addEventListener('resize', function () {
+        if (totalItems > 0) {
+          renderDots();
+          syncSliderUI();
+        }
+      });
+
+      const endpoint = (typeof API_URL !== 'undefined' && API_URL) ? API_URL : '';
+      if (!endpoint) {
+        renderEmpty('Server berita belum terhubung. Ketuk untuk membuka berita Jember langsung.');
+        return;
+      }
+
+      fetch(endpoint + '?action=berita&limit=10')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.ok && Array.isArray(data.items) && data.items.length > 0) {
+            renderBerita(data.items);
+          } else {
+            renderEmpty('Berita Jember sedang diperbarui. Ketuk untuk membaca langsung di Google News.');
+          }
+        })
+        .catch(function () {
+          renderEmpty('Koneksi berita Jember sedang sibuk. Ketuk untuk membaca langsung di Google News.');
+        });
+    })();
 
     /* === ASISTEN JARWO === */
     (function () {
