@@ -667,9 +667,14 @@
     }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       margin-bottom: 16px;
+    }
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
     }
     .kpi-card {
       background: var(--kartu);
@@ -3370,9 +3375,9 @@
       <div class="wrap">
         <div class="sec-head">
           <div>
-            <div class="sec-kicker">Transparansi Tanpa Data Pribadi</div>
-            <h2 class="sec-title">Rekap Anonim Arsip Data</h2>
-            <p class="sec-desc">Ringkasan angka sebaran wilayah &amp; catatan teknis tanpa menampilkan nama maupun NIK</p>
+            <div class="sec-kicker">Ringkasan Data Umum Warga</div>
+            <h2 class="sec-title">Rekap Data Umum Warga</h2>
+            <p class="sec-desc">Ringkasan angka sebaran wilayah &amp; progres pemutakhiran data warga Desa Rowoindah</p>
           </div>
           <span class="live-pill offline" id="liveBadge"><span class="live-dot"></span><span id="liveBadgeText">Basis 2019</span></span>
         </div>
@@ -3387,8 +3392,12 @@
             <div class="kpi-label">Dusun</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-num">10</div>
+            <div class="kpi-num" id="statRw">10</div>
             <div class="kpi-label">RW (001&ndash;010)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-num" id="statRt">&mdash;</div>
+            <div class="kpi-label">RT</div>
           </div>
         </div>
 
@@ -3496,7 +3505,7 @@
               <h3>Ruang Warga &amp; Komunikasi</h3>
             </div>
             <p class="community-desc">
-              Portal ini sengaja tidak memakai kolom komentar terbuka agar warga tidak keliru menuliskan data pribadi di ruang publik. Diskusi santai tetap lewat grup Facebook komunitas, dan koreksi data langsung ke WhatsApp admin.
+              Portal ini sengaja tidak memakai kolom komentar terbuka agar ruang diskusi warga tetap rapi dan terarah. Diskusi santai tetap lewat grup Facebook komunitas, dan koreksi data langsung ke WhatsApp admin.
             </p>
 
             <div class="action-stack">
@@ -3584,7 +3593,7 @@
               <span>Apa yang terjadi jika saya mengirim koreksi lewat WhatsApp?</span>
               <span class="faq-toggle">+</span>
             </summary>
-            <p>Admin hanya dapat membantu mencatat atau memperbarui data tersebut di dalam <strong>database pribadi portal ini saja</strong>. Untuk pembaruan resmi pada KTP, KK, atau administrasi kependudukan lainnya, warga tetap dapat mengurusnya melalui layanan resmi kependudukan sesuai ketentuan yang berlaku.</p>
+            <p>Admin hanya dapat membantu mencatat atau memperbarui data tersebut di dalam <strong>database internal portal ini saja</strong>. Untuk pembaruan resmi pada KTP, KK, atau administrasi kependudukan lainnya, warga tetap dapat mengurusnya melalui layanan resmi kependudukan sesuai ketentuan yang berlaku.</p>
           </details>
 
           <details class="faq-item">
@@ -4174,10 +4183,16 @@
             document.getElementById('statTotal').textContent = fmtAngka.format(total);
             var execTotalEl = document.getElementById('execTotal');
             if (execTotalEl) execTotalEl.textContent = fmtAngka.format(total);
+            var jmlRw = Number(a.totalRw) || 10;
+            var statRwEl = document.getElementById('statRw');
+            if (statRwEl) statRwEl.textContent = fmtAngka.format(jmlRw);
+            var statRtEl = document.getElementById('statRt');
             var execWilayahEl = document.getElementById('execWilayah');
-            if (execWilayahEl && Number(a.totalRt) > 0) {
-              var jmlRw = Number(a.totalRw) || 10;
-              execWilayahEl.textContent = '2 Dusun • ' + jmlRw + ' RW • ' + Number(a.totalRt) + ' RT';
+            if (Number(a.totalRt) > 0) {
+              if (statRtEl) statRtEl.textContent = fmtAngka.format(Number(a.totalRt));
+              if (execWilayahEl) {
+                execWilayahEl.textContent = '2 Dusun • ' + jmlRw + ' RW • ' + Number(a.totalRt) + ' RT';
+              }
             }
             document.getElementById('statRowo').textContent = fmtAngka.format(rowo);
             document.getElementById('statLang').textContent = fmtAngka.format(lang);
