@@ -6385,7 +6385,54 @@
       let wsReconnectDelay = 3000;
       let wsReconnectTimer = null;
       let wsPingTimer = null;
-      let wsItems = [];
+      const KAMLING_HISTORY_KEY = 'rowoindah_kamling_hist_v1';
+      const KAMLING_MAX_HISTORY = 10;
+      const KAMLING_HISTORY_TTL_MS = 12 * 60 * 60 * 1000; // Auto-clear setelah 12 jam
+
+      function pruneLocalHistory(arr) {
+        const now = Date.now();
+        const list = Array.isArray(arr) ? arr : [];
+        return list.filter(function (it) {
+          if (!it) return false;
+          const ts = Number(it.ts) || 0;
+          return ts > 0 && (now - ts) <= KAMLING_HISTORY_TTL_MS;
+        }).slice(-KAMLING_MAX_HISTORY);
+      }
+
+      function saveLocalHistory(arr) {
+        const cleaned = pruneLocalHistory(arr);
+        try {
+          if (cleaned.length === 0) {
+            localStorage.removeItem(KAMLING_HISTORY_KEY);
+          } else {
+            localStorage.setItem(KAMLING_HISTORY_KEY, JSON.stringify(cleaned));
+          }
+        } catch (e) {}
+        return cleaned;
+      }
+
+      function loadLocalHistory() {
+        try {
+          const raw = localStorage.getItem(KAMLING_HISTORY_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          const cleaned = pruneLocalHistory(parsed);
+          if (cleaned.length === 0) {
+            localStorage.removeItem(KAMLING_HISTORY_KEY);
+          } else if (Array.isArray(parsed) && cleaned.length !== parsed.length) {
+            localStorage.setItem(KAMLING_HISTORY_KEY, JSON.stringify(cleaned));
+          }
+          return cleaned;
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function clearLocalHistory() {
+        try { localStorage.removeItem(KAMLING_HISTORY_KEY); } catch (e) {}
+      }
+
+      let wsItems = loadLocalHistory();
       let wsEvents = [];
       let wsWebUsers = [];
       let wsIrcUsers = [];
@@ -6704,9 +6751,10 @@
           isEvent: true,
           evKind: kind,
           evHtml: htmlText,
-          waktu: formatJam(ev.ts)
+          waktu: formatJam(ev.ts),
+          ts: Number(ev.ts) || Date.now()
         });
-        if (wsItems.length > 60) wsItems.shift();
+        wsItems = saveLocalHistory(wsItems);
         renderFeed(wsItems);
       }
 
@@ -7008,9 +7056,23 @@
           avatar: m.avatar || 'auto',
           waktu: formatJam(m.ts),
           pesan: m.action ? ('* ' + (m.text || '')) : (m.text || ''),
-          founder: !!m.founder
+          founder: !!m.founder,
+          ts: Number(m.ts) || Date.now()
         };
       }
+
+      function checkLocalHistoryExpiry() {
+        const beforeLen = wsItems.length;
+        const cleaned = pruneLocalHistory(wsItems);
+        if (cleaned.length !== beforeLen) {
+          wsItems = saveLocalHistory(cleaned);
+          renderFeed(wsItems);
+        }
+      }
+      setInterval(checkLocalHistoryExpiry, 60000);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) checkLocalHistoryExpiry();
+      });
 
       function startFallbackPolling() {
         if (fallbackTimer) return;
@@ -7073,9 +7135,24 @@
             wsIrcConnected = !!data.ircConnected;
             wsWebUsers = Array.isArray(data.webUsers) ? data.webUsers : [];
             wsIrcUsers = Array.isArray(data.ircUsers) ? data.ircUsers : [];
-            wsItems = Array.isArray(data.history)
-              ? data.history.map(mapWsMsgToItem)
-              : [];
+            const localHist = loadLocalHistory();
+            if (localHist.length > 0) {
+              wsItems = localHist;
+            } else {
+              const jarwoPreview = Array.isArray(data.history)
+                ? data.history
+                    .filter(function (m) {
+                      return m && (
+                        m.source === 'bot' ||
+                        String(m.nick || '').toLowerCase() === 'jarwo' ||
+                        m.avatar === 'jarwo'
+                      );
+                    })
+                    .slice(-2)
+                    .map(mapWsMsgToItem)
+                : [];
+              wsItems = pruneLocalHistory(jarwoPreview);
+            }
             renderFeed(wsItems);
             syncWsUsers();
             if (wsIrcConnected) {
@@ -7121,7 +7198,7 @@
 
           if (data.type === 'message') {
             wsItems.push(mapWsMsgToItem(data));
-            if (wsItems.length > 50) wsItems.shift();
+            wsItems = saveLocalHistory(wsItems);
             renderFeed(wsItems);
             if (String(data.nick || '').toLowerCase() === 'jarwo') {
               setStatus('Live #rowoindah · Jarwo sudah nyahut!', 'ok');
@@ -7136,6 +7213,7 @@
 
           if (data.type === 'clear') {
             wsItems = [];
+            clearLocalHistory();
             renderFeed(wsItems);
             setStatus(data.text || 'Obrolan dibersihkan oleh Administrator.', 'ok');
             return;
@@ -7186,7 +7264,8 @@
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (data && data.ok && !wsReady) {
-              renderFeed((data.items || []).slice().reverse());
+              wsItems = loadLocalHistory();
+              renderFeed(wsItems);
               renderNickList(data.online || []);
               renderEvents(data.events || []);
             }
