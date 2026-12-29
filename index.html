@@ -3428,6 +3428,17 @@
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(34, 197, 94, 0.28));
       border-color: #4ade80;
     }
+    .kamling-av.is-founder {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border-color: #d97706;
+      color: #b45309;
+      font-weight: 800;
+    }
+    html[data-theme="dark"] .kamling-av.is-founder {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.30), rgba(217, 119, 6, 0.18));
+      border-color: #fbbf24;
+      color: #fbbf24;
+    }
     .kamling-msg-body {
       flex: 1;
       min-width: 0;
@@ -6347,6 +6358,9 @@
         if (code === 'jarwo' || String(fallbackName || '').toLowerCase() === 'jarwo') {
           return '<span class="kamling-av is-jarwo' + (small ? ' is-sm' : '') + '" aria-hidden="true">&#128737;&#65039;</span>';
         }
+        if (code === 'founder') {
+          return '<span class="kamling-av is-founder' + (small ? ' is-sm' : '') + '" aria-hidden="true">&#9733;</span>';
+        }
         const key = (code && AVATARS[code]) ? code : hashAvatarByName(fallbackName);
         const spec = AVATARS[key] || AVATARS.av1;
         return '<span class="kamling-av' + (small ? ' is-sm' : '') + '" style="background:' + spec.bg + ';" aria-hidden="true">' + spec.emoji + '</span>';
@@ -6369,7 +6383,7 @@
           const nm = currentNick || (namaEl && namaEl.value.trim()) || 'warga';
           const as = founderToken ? 'Founder' : ((asalEl && asalEl.value) || 'Warga Jember');
           const crown = founderToken ? '<span class="kamling-founder-badge">~</span>' : '';
-          joinedMeEl.innerHTML = renderAvHtml(selectedAv, nm, true) + '<span>Ngobrol sebagai <strong>' + crown + esc(nm) + '</strong> &middot; ' + esc(as) + '</span>';
+          joinedMeEl.innerHTML = renderAvHtml(founderToken ? 'founder' : selectedAv, nm, true) + '<span>Ngobrol sebagai <strong>' + crown + esc(nm) + '</strong> &middot; ' + esc(as) + '</span>';
         }
       }
 
@@ -6564,7 +6578,7 @@
             : '<span class="kamling-nick-voice">+</span>';
           return (
             '<li class="kamling-nick-item" data-nick="' + esc(u.nama) + '" title="Klik untuk sapa ' + esc(u.nama) + '">' +
-              renderAvHtml(u.avatar, u.nama, true) +
+              renderAvHtml(u.founder ? 'founder' : u.avatar, u.nama, true) +
               '<div class="kamling-nick-meta">' +
                 '<span class="kamling-nick-name">' + badge + esc(u.nama) + meLabel + '</span>' +
                 '<span class="kamling-nick-sub">' + esc(u.asal) + '</span>' +
@@ -6672,7 +6686,7 @@
         mentionMenuEl.innerHTML = mentionCandidates.map(function (u, i) {
           return (
             '<button type="button" class="kamling-mention-item' + (i === mentionIdx ? ' is-sel' : '') + '" data-nick="' + esc(u.nama) + '">' +
-              renderAvHtml(u.avatar, u.nama, true) +
+              renderAvHtml(u.founder ? 'founder' : u.avatar, u.nama, true) +
               '<span><strong>' + esc(u.prefix) + esc(u.nama) + '</strong></span>' +
               '<span class="kamling-mention-sub">' + esc(u.asal) + '</span>' +
             '</button>'
@@ -6730,7 +6744,7 @@
           const nameCls = isJarwo ? ' is-jarwo-name' : (isF ? ' is-founder-name' : '');
           return (
             '<div class="kamling-msg' + (isJarwo ? ' is-jarwo-msg' : '') + '">' +
-              renderAvHtml(it.avatar, nm, true) +
+              renderAvHtml(isF ? 'founder' : it.avatar, nm, true) +
               '<div class="kamling-msg-inline">' +
                 '<span class="kamling-name' + nameCls + '">' + badge + esc(nm) + ':</span>' +
                 '<span class="kamling-text">' + esc(it.pesan || '') + '</span>' +
@@ -6965,7 +6979,7 @@
         const pesan = (pesanEl.value || '').trim();
 
         // Jika belum memilih avatar (masih 'auto'), pilihkan acak otomatis lalu kunci
-        if (!AVATARS[selectedAv]) {
+        if (!founderToken && !AVATARS[selectedAv]) {
           selectedAv = AV_KEYS[Math.floor(Math.random() * AV_KEYS.length)];
           setPickerActive(selectedAv);
         }
@@ -6995,18 +7009,38 @@
               if (data && data.ok) {
                 if (data.founderToken) {
                   founderToken = data.founderToken;
+                  selectedAv = 'founder';
                   try { sessionStorage.setItem('rowoindah_kamling_ft', founderToken); } catch (eFt) {}
                   if (!namaEl.value.trim()) namaEl.value = 'F41Z';
                   currentNick = namaEl.value.trim();
                   applyJoinedUI(true);
+                  const salamJuragan = 'Sugeng rawuh Juragan ~' + currentNick + '... monggo kopinya dulu \u2615';
                   if (wsReady && ws && ws.readyState === 1) {
                     ws.send(JSON.stringify({
                       type: isJoined ? 'nick' : 'join',
                       nick: currentNick,
                       asal: 'Founder',
-                      avatar: selectedAv,
+                      avatar: 'founder',
                       founder: true
                     }));
+                    setTimeout(function () {
+                      if (wsReady && ws && ws.readyState === 1) {
+                        ws.send(JSON.stringify({
+                          type: 'jarwo',
+                          text: salamJuragan
+                        }));
+                      }
+                    }, 350);
+                  } else {
+                    wsItems.push({
+                      nama: 'Jarwo',
+                      asal: 'Penjaga Pos',
+                      avatar: 'jarwo',
+                      waktu: formatJam(Date.now()),
+                      pesan: salamJuragan,
+                      founder: false
+                    });
+                    renderFeed(wsItems);
                   }
                 }
                 if (data.items && !wsReady) renderFeed(data.items.slice().reverse());
