@@ -7849,7 +7849,7 @@
         (async () => {
           let sfRes = null;
           if (typeof evalFenViaBridge === 'function') {
-            sfRes = await evalFenViaBridge(fen, turnNow, 15);
+            sfRes = await evalFenViaBridge(fen, turnNow, 20);
           }
           if (!sfRes && myGen === sandboxEvalGen && reviewSandbox.active && typeof initStockfishWorker === 'function' && typeof evalFenWithStockfish === 'function') {
             const ok = await initStockfishWorker();
@@ -8265,11 +8265,11 @@
       let bridgeSfAvailable = null; // null = belum dicek, true/false = cache sesi sementara
       let bridgeSfCheckedAt = 0;
 
-      async function evalFenViaBridge(fen, sideToMove, depth = 15) {
+      async function evalFenViaBridge(fen, sideToMove, depth = 20) {
         if (bridgeSfAvailable === false && (Date.now() - bridgeSfCheckedAt) < 45000) return null;
         try {
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = ctrl ? setTimeout(() => ctrl.abort(), 7500) : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 11000) : null;
           const resp = await fetch(BRIDGE_CHESS_API + '/api/chess-eval', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -8294,11 +8294,11 @@
         return null;
       }
 
-      async function evalBatchViaBridge(fens, depth = 15) {
+      async function evalBatchViaBridge(fens, depth = 18) {
         if (bridgeSfAvailable === false && (Date.now() - bridgeSfCheckedAt) < 30000) return null;
         try {
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = ctrl ? setTimeout(() => ctrl.abort(), 45000) : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 90000) : null;
           const resp = await fetch(BRIDGE_CHESS_API + '/api/chess-review', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -8479,24 +8479,72 @@
         return { cpWhite: Math.round(bestVal), bestUci: moveToUci(bestMove) };
       }
 
-      function classifyMove(cpLoss, isBook, isExactBest, movedPieceVal, wasCapture, evalAfterForMover) {
-        if (isBook) return 'book';
-        if (cpLoss <= 12 && movedPieceVal >= 300 && !wasCapture && evalAfterForMover >= 150 && isExactBest) {
-          return 'brilliant';
-        }
-        if (isExactBest && cpLoss <= 10 && evalAfterForMover >= 120) return 'great';
-        if (isExactBest || cpLoss <= 18) return 'best';
-        if (cpLoss <= 55) return 'good';
-        if (cpLoss <= 130) return 'inaccuracy';
-        if (cpLoss <= 260) return 'mistake';
-        return 'blunder';
+      function evalToWinPct(cp) {
+        const clamped = Math.max(-1000, Math.min(1000, cp));
+        return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * clamped)) - 1);
       }
 
-      function calcAccuracyPct(losses) {
-        if (!losses.length) return 100.0;
-        const avg = losses.reduce((a, b) => a + Math.min(500, Math.max(0, b)), 0) / losses.length;
-        const acc = 103.1668 * Math.exp(-0.0042 * avg) - 3.1669;
-        return Math.max(5, Math.min(99.9, Math.round(acc * 10) / 10));
+      function classifyMove(cpLoss, isBook, isExactBest, isTrueSacrifice, isForced, beforeForMover, afterForMover, secondForMover) {
+        const winBefore = evalToWinPct(beforeForMover);
+        const winAfter = evalToWinPct(afterForMover);
+        const winLoss = Math.max(0, winBefore - winAfter);
+        const hasPv2 = typeof secondForMover === 'number' && !isNaN(secondForMover);
+        const winSecond = hasPv2 ? evalToWinPct(secondForMover) : null;
+        const pvGapWin = hasPv2 ? Math.max(0, winBefore - winSecond) : 0;
+
+        if (isBook && winLoss < 5.0) return { cls: 'book', winLoss };
+        if (isForced) return { cls: 'best', winLoss: 0 };
+
+        // !! Brilian (Standar Chess.com V2):
+        // Pengorbanan perwira sukarela yang terbaik/nyaris terbaik, hasil tidak kalah,
+        // dan jika tidak mengorbankan (pilihan #2 / MultiPV 2) belum menang telak (winSecond < 85%)
+        if (
+          isTrueSacrifice &&
+          (isExactBest || (winLoss <= 2.0 && cpLoss <= 20)) &&
+          afterForMover >= -30 &&
+          (hasPv2 ? winSecond < 85.0 : beforeForMover < 550)
+        ) {
+          return { cls: 'brilliant', winLoss };
+        }
+
+        // ! Hebat (Only Move / Langkah Kritis sejati):
+        // Dengan MultiPV 2: langkah #1 unggul >= 16% Win% atas alternatif #2 & belum menang telak (< 92%)
+        if (
+          isExactBest &&
+          winLoss <= 1.5 &&
+          (
+            hasPv2
+              ? (pvGapWin >= 16.0 && winBefore < 92.0)
+              : (
+                  beforeForMover < 450 &&
+                  (
+                    (beforeForMover <= 200 && afterForMover >= 150) ||
+                    (afterForMover >= 8500 && beforeForMover < 8500) ||
+                    (beforeForMover <= -150 && afterForMover >= -30)
+                  )
+                )
+          )
+        ) {
+          return { cls: 'great', winLoss };
+        }
+
+        if (isExactBest || winLoss <= 2.0) return { cls: 'best', winLoss };
+        if (winLoss < 5.0) return { cls: 'good', winLoss };
+        if (winLoss < 10.0) return { cls: 'inaccuracy', winLoss };
+        if (winLoss < 16.0) return { cls: 'mistake', winLoss };
+        return { cls: 'blunder', winLoss };
+      }
+
+      function calcAccuracyPct(winLosses) {
+        if (!winLosses.length) return 100.0;
+        let sumAcc = 0;
+        for (const wl of winLosses) {
+          const cleanWl = Math.max(0, Math.min(100, wl));
+          const moveAcc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * cleanWl) - 3.1669));
+          sumAcc += moveAcc;
+        }
+        const avgAcc = sumAcc / winLosses.length;
+        return Math.max(5.0, Math.min(99.9, Math.round(avgAcc * 10) / 10));
       }
 
       function renderClassSummary() {
@@ -8566,16 +8614,16 @@
         reviewProgressFillEl.style.width = '18%';
         reviewProgressTxtEl.textContent = `Menganalisis ${total} langkah via Stockfish NNUE Bridge...`;
         reviewEngineBadgeEl.textContent = '⚡ NNUE Bridge...';
-        const bridgeBatch = await evalBatchViaBridge(fenJobs, 15);
+        const bridgeBatch = await evalBatchViaBridge(fenJobs, 18);
         if (token !== reviewState.cancelToken) return;
 
         let useSF = false;
         const bridgeResults = bridgeBatch ? bridgeBatch.results : null;
         if (bridgeResults) {
-          reviewState.engineName = '⚡ Stockfish NNUE';
+          reviewState.engineName = `⚡ Stockfish NNUE d${bridgeBatch.depth || 18}`;
           reviewEngineBadgeEl.textContent = reviewState.engineName;
           reviewProgressFillEl.style.width = '88%';
-          reviewProgressTxtEl.textContent = `Menyusun laporan ${total} langkah (${bridgeBatch.engine || 'Stockfish NNUE'} d${bridgeBatch.depth || 15})...`;
+          reviewProgressTxtEl.textContent = `Menyusun laporan ${total} langkah (${bridgeBatch.engine || 'Stockfish NNUE'} d${bridgeBatch.depth || 18}, MultiPV 2)...`;
         } else {
           reviewProgressTxtEl.textContent = 'Bridge offline — memakai Stockfish Browser...';
           useSF = await initStockfishWorker();
@@ -8613,9 +8661,16 @@
           const playedMove = legalBefore.find(m => moveToUci(m) === snapOrig.uci);
           if (!playedMove) break;
           const movedPiece = sim.board[playedMove.fr][playedMove.fc];
-          const movedVal = movedPiece ? (PIECE_VAL[movedPiece.toLowerCase()] || 100) : 100;
-          const wasCap = Boolean(playedMove.captured || playedMove.enPassant);
+          const movedType = movedPiece ? movedPiece.toLowerCase() : 'p';
+          const movedVal = movedPiece ? (PIECE_VAL[movedType] || 100) : 100;
+          const capVal = playedMove.captured
+            ? (PIECE_VAL[playedMove.captured.toLowerCase()] || 100)
+            : (playedMove.enPassant ? 100 : 0);
           const snapAfter = sim.commitMove(playedMove);
+
+          const enemyColor = moverColor === 'w' ? 'b' : 'w';
+          const landedUnderAttack = sim.isSquareAttacked(playedMove.tr, playedMove.tc, enemyColor);
+          const isTrueSacrifice = movedType !== 'k' && movedVal >= 300 && landedUnderAttack && (movedVal - capVal >= 200);
 
           let evalAfter;
           if (bridgeResults && bridgeResults[i + 1]) {
@@ -8627,12 +8682,17 @@
 
           const beforeForMover = moverColor === 'w' ? evalBefore.cpWhite : -evalBefore.cpWhite;
           const afterForMover = moverColor === 'w' ? evalAfter.cpWhite : -evalAfter.cpWhite;
+          const secondForMover = (typeof evalBefore.secondCpWhite === 'number')
+            ? (moverColor === 'w' ? evalBefore.secondCpWhite : -evalBefore.secondCpWhite)
+            : null;
           const cpLoss = Math.max(0, beforeForMover - afterForMover);
           const isExactBest = Boolean(evalBefore.bestUci && evalBefore.bestUci === snapOrig.uci);
-          const cls = classifyMove(cpLoss, isBook, isExactBest, movedVal, wasCap, afterForMover);
+          const isForced = legalBefore.length === 1;
+          const classRes = classifyMove(cpLoss, isBook, isExactBest, isTrueSacrifice, isForced, beforeForMover, afterForMover, secondForMover);
+          const cls = classRes.cls;
 
-          if (moverColor === 'w') lossesW.push(cpLoss);
-          else lossesB.push(cpLoss);
+          if (moverColor === 'w') lossesW.push(classRes.winLoss);
+          else lossesB.push(classRes.winLoss);
 
           reviewState.results.push({
             ply: i + 1,
