@@ -8338,6 +8338,25 @@
         return null;
       }
 
+      async function lookupBookViaBridge(fen) {
+        if (bridgeSfAvailable === false && (Date.now() - bridgeSfCheckedAt) < 45000) return [];
+        try {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 500) : null;
+          const resp = await fetch(BRIDGE_CHESS_API + '/api/chess-book', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fen }),
+            signal: ctrl ? ctrl.signal : undefined,
+          });
+          if (timer) clearTimeout(timer);
+          if (!resp.ok) return [];
+          const data = await resp.json();
+          if (data && data.ok && Array.isArray(data.moves)) return data.moves;
+        } catch (e) {}
+        return [];
+      }
+
       function evalFenWithStockfish(fen, sideToMove) {
         return new Promise((resolve) => {
           if (!sfReady || !sfWorker) { resolve(null); return; }
@@ -8411,7 +8430,27 @@
         const legal = gameObj.generateLegalMoves(false);
         if (legal.length === 0) return null;
 
-        // Tetap cek buku pembukaan di 6 langkah awal agar variasi pembukaan tetap seru
+        // Prioritas #1: Buku Pembukaan Polyglot (.bin / Perfect 2021) dari Bridge (hingga langkah 16)
+        if (gameObj.history.length < 16 && typeof lookupBookViaBridge === 'function') {
+          const pgMoves = await lookupBookViaBridge(gameObj.toFEN());
+          if (pgMoves && pgMoves.length > 0) {
+            const weighted = pgMoves
+              .map(pm => ({ move: legal.find(m => moveToUci(m) === pm.uci), weight: Math.max(1, Number(pm.weight || 1)) }))
+              .filter(x => Boolean(x.move));
+            if (weighted.length > 0) {
+              const topSlice = weighted.slice(0, 5);
+              const totalW = topSlice.reduce((acc, x) => acc + x.weight, 0);
+              let pick = Math.random() * totalW;
+              let chosen = topSlice[0].move;
+              for (const x of topSlice) {
+                pick -= x.weight;
+                if (pick <= 0) { chosen = x.move; break; }
+              }
+              return { move: chosen, fromBook: true, openingName: detectOpeningName() || 'Teori Buku GM', viaStockfish: true };
+            }
+          }
+        }
+        // Fallback: cek buku pembukaan lokal
         const uciSeq = gameObj.history.map(h => h.uci).join(' ');
         const bookEntry = OPENING_BOOK[uciSeq];
         if (bookEntry) {
@@ -8663,13 +8702,13 @@
         const sim = new ChessGame();
         let prevEval = { cpWhite: 20, bestUci: '' };
         const lossesW = [], lossesB = [];
+        let stillInBookPrefix = true;
 
         for (let i = 0; i < total; i++) {
           if (token !== reviewState.cancelToken) return;
           const snapOrig = reviewState.sourceGame.history[i];
           const moverColor = sim.turn;
           const uciPrefix = srcUcis.slice(0, i + 1).join(' ');
-          const isBook = i < 8 && Boolean(OPENING_BOOK[uciPrefix]);
 
           let evalBefore = prevEval;
           if (bridgeResults && bridgeResults[i]) {
@@ -8678,6 +8717,11 @@
             const res0 = useSF ? await evalFenWithStockfish(sim.toFEN(), sim.turn) : null;
             evalBefore = res0 || evalPosLocal(sim);
           }
+
+          const inPolyglotBook = Boolean(evalBefore && Array.isArray(evalBefore.bookMoves) && evalBefore.bookMoves.includes(snapOrig.uci));
+          const inLocalBook = i < 8 && Boolean(OPENING_BOOK[uciPrefix]);
+          const isBook = stillInBookPrefix && i < 32 && (inPolyglotBook || inLocalBook);
+          if (!isBook) stillInBookPrefix = false;
 
           const legalBefore = sim.generateLegalMoves(false);
           let bestSan = '';
