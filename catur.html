@@ -2065,6 +2065,144 @@
     }
     .app-footer-link:hover { color: #a7f3d0; }
 
+    /* ============================================================
+       PRO 3-MODE SIDEBAR WORKSPACE (setup | playing | review)
+       ============================================================ */
+    .start-match-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.30);
+    }
+    .start-match-btn:hover {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      transform: translateY(-1px);
+    }
+    @keyframes startBtnPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+      50% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+    }
+    .start-match-btn.pulse-hint {
+      animation: startBtnPulse 0.65s ease 2;
+    }
+
+    .match-room-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(5, 18, 13, 0.68);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      margin-bottom: 10px;
+    }
+    .match-room-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+    .match-room-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .match-room-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: #a7f3d0;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .match-room-pill.finished {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    /* View Visibility Rules */
+    .side-panel[data-view="setup"] #aiRoomCard,
+    .side-panel[data-view="setup"] #reviewCard,
+    .side-panel[data-view="setup"] #movesCard {
+      display: none !important;
+    }
+
+    .side-panel[data-view="playing"] #rekorCard,
+    .side-panel[data-view="playing"] #historyCard,
+    .side-panel[data-view="playing"] #leaderboardCard,
+    .side-panel[data-view="playing"] #reviewCard {
+      display: none !important;
+    }
+    .side-panel[data-view="playing"][data-mode="ai"] #setupCard {
+      display: none !important;
+    }
+    .side-panel[data-view="playing"][data-mode="pvp"] #aiRoomCard {
+      display: none !important;
+    }
+    .side-panel[data-view="playing"][data-mode="pvp"] #setupCard .mode-switch {
+      display: none !important;
+    }
+    .side-panel[data-view="playing"] #movesBox {
+      height: 230px;
+      max-height: 230px;
+    }
+
+    .side-panel[data-view="review"] #setupCard,
+    .side-panel[data-view="review"] #aiRoomCard,
+    .side-panel[data-view="review"] #rekorCard,
+    .side-panel[data-view="review"] #historyCard,
+    .side-panel[data-view="review"] #leaderboardCard {
+      display: none !important;
+    }
+    .side-panel[data-view="review"] #reviewCard {
+      display: flex !important;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .side-panel[data-view="review"] #movesBox {
+      height: 132px;
+      max-height: 132px;
+    }
+    .side-panel[data-view="review"] #btnRunReview {
+      display: none !important;
+    }
+    /* Compact 2-column classification grid so Review + Notation fit beside board without scrolling chaos */
+    .side-panel[data-view="review"] .class-summary-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .side-panel[data-view="review"] .class-sum-row {
+      padding: 4px 7px;
+      font-size: 0.72rem;
+    }
+    .side-panel[data-view="review"] .acc-grid {
+      margin-bottom: 6px;
+    }
+    .side-panel[data-view="review"] .acc-box {
+      padding: 7px 8px;
+    }
+    .side-panel[data-view="review"] .review-adv-box {
+      margin-bottom: 6px;
+      padding: 8px 10px;
+    }
+    .side-panel[data-view="review"] .review-move-coach {
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+    }
+
     .square.best-hint-from::after,
     .square.best-hint-to::after {
       content: "";
@@ -2696,9 +2834,9 @@
         </div>
       </section>
 
-      <!-- Slim 288px Glass Sidebar -->
-      <aside class="side-panel">
-        <div class="panel-card">
+      <!-- Focused 3-Mode Pro Sidebar (setup | playing | review) -->
+      <aside id="sidePanel" class="side-panel" data-view="setup" data-mode="ai">
+        <div id="setupCard" class="panel-card">
           <div class="mode-switch" role="tablist" aria-label="Pilih Mode Catur">
             <button id="btnModeAI" class="mode-tab active" type="button" role="tab" aria-selected="true">VS Mbah Jarwo</button>
             <button id="btnModePvP" class="mode-tab" type="button" role="tab" aria-selected="false">
@@ -2751,24 +2889,10 @@
             <div id="aiTcSubpanel" class="tc-subpanel" aria-live="polite"></div>
             <div id="aiTcCaption" class="tc-caption">Santai tanpa batas waktu — cocok buat ngopi.</div>
 
-            <div class="controls-grid cols-4">
-              <button id="btnUndo" class="ctrl-btn" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-                <span>Undo</span>
-              </button>
-              <button id="btnFlip" class="ctrl-btn" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-                <span>Balik</span>
-              </button>
-              <button id="btnAiResign" class="ctrl-btn danger" type="button" disabled title="Menyerah agar ronde tercatat & bisa di-Review">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                <span>Menyerah</span>
-              </button>
-              <button id="btnNew" class="ctrl-btn primary" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <span>Baru</span>
-              </button>
-            </div>
+            <button id="btnStartAiMatch" class="ctrl-btn primary start-match-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span>Mulai Main</span>
+            </button>
           </div>
 
           <!-- Panel Mode Duel 1 vs 1 Online -->
@@ -2865,7 +2989,39 @@
           </div>
         </div>
 
-        <div class="panel-card">
+        <!-- Ruang Pertandingan Aktif (VS Mbah Jarwo) -->
+        <div id="aiRoomCard" class="panel-card">
+          <div class="match-room-head">
+            <div>
+              <div id="aiRoomTitle" class="match-room-title">VS Mbah Jarwo • Ronda</div>
+              <div id="aiRoomMeta" class="match-room-sub">Putih • Bebas (∞)</div>
+            </div>
+            <span id="aiRoomStatusPill" class="match-room-pill">Berlangsung</span>
+          </div>
+          <div class="controls-grid cols-4">
+            <button id="btnUndo" class="ctrl-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+              <span>Undo</span>
+            </button>
+            <button id="btnFlip" class="ctrl-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <span>Balik</span>
+            </button>
+            <button id="btnAiResign" class="ctrl-btn danger" type="button" disabled title="Menyerah agar ronde tercatat & bisa di-Review">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+              <span>Menyerah</span>
+            </button>
+            <button id="btnNew" class="ctrl-btn" type="button" title="Kembali ke Menu Pengaturan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>Menu</span>
+            </button>
+          </div>
+          <button id="btnAiPlayAgain" class="ctrl-btn primary" type="button" style="width:100%;margin-top:8px;display:none;">
+            <span>Main Lagi (Ronde Baru)</span>
+          </button>
+        </div>
+
+        <div id="rekorCard" class="panel-card">
           <div class="panel-title">
             <span>Rekor Pos Kamling</span>
             <button id="btnResetScore" class="mini-link-btn" type="button">Reset</button>
@@ -2933,7 +3089,7 @@
           <button id="btnCloseReview" class="ctrl-btn" type="button" style="width:100%;">Tutup Mode Review</button>
         </div>
 
-        <div class="panel-card">
+        <div id="movesCard" class="panel-card">
           <div class="panel-title">
             <span>Catatan Langkah</span>
             <span style="display:inline-flex;align-items:center;gap:8px;">
@@ -2964,7 +3120,7 @@
           </button>
         </div>
 
-        <div class="panel-card">
+        <div id="historyCard" class="panel-card">
           <div class="panel-title">
             <span>Riwayat Pertandingan</span>
             <button id="btnRefreshHistory" class="mini-link-btn" type="button" title="Muat ulang riwayat akun">↻ Muat</button>
@@ -2974,7 +3130,7 @@
           </div>
         </div>
 
-        <div class="panel-card">
+        <div id="leaderboardCard" class="panel-card">
           <div class="panel-title">
             <span>Top 10 Pos Kamling</span>
             <button id="btnRefreshLb" class="mini-link-btn" type="button" title="Segarkan peringkat">↻ Segarkan</button>
@@ -4057,6 +4213,71 @@
       let pendingPromo = null;
       let matchEnded = false;
       let scoreSubmittedThisMatch = false;
+      let gameStage = 'setup'; // 'setup' | 'playing' | 'finished'
+      let reviewReturnView = 'setup';
+      const sidePanelEl = document.getElementById('sidePanel');
+      const btnStartAiMatch = document.getElementById('btnStartAiMatch');
+      const btnAiPlayAgain = document.getElementById('btnAiPlayAgain');
+      const aiRoomTitleEl = document.getElementById('aiRoomTitle');
+      const aiRoomMetaEl = document.getElementById('aiRoomMeta');
+      const aiRoomStatusPillEl = document.getElementById('aiRoomStatusPill');
+
+      function updateAiRoomHeader() {
+        const lvlNames = { santai: 'Santai', ronda: 'Ronda', serius: 'Serius' };
+        if (aiRoomTitleEl) aiRoomTitleEl.textContent = 'VS Mbah Jarwo • ' + (lvlNames[level] || 'Ronda');
+        if (aiRoomMetaEl) {
+          const sideLabel = playerColor === 'w' ? 'Putih' : 'Hitam';
+          const tcLabel = aiTcConfig.key === 'none' ? 'Bebas (∞)' : ((TC_CATEGORIES[aiTcConfig.key]?.label || 'Kostum') + ' ' + aiTcConfig.short);
+          aiRoomMetaEl.textContent = sideLabel + ' • ' + tcLabel;
+        }
+        if (aiRoomStatusPillEl) {
+          const isFin = gameStage === 'finished' || matchEnded;
+          aiRoomStatusPillEl.textContent = isFin ? 'Selesai' : 'Berlangsung';
+          aiRoomStatusPillEl.classList.toggle('finished', isFin);
+        }
+        if (btnAiPlayAgain) {
+          btnAiPlayAgain.style.display = (gameStage === 'finished' || matchEnded) ? 'inline-flex' : 'none';
+        }
+      }
+
+      function setSidebarView(view) {
+        if (!sidePanelEl) return;
+        sidePanelEl.dataset.view = view;
+        sidePanelEl.dataset.mode = gameMode;
+        if (view === 'playing' && gameMode === 'ai') updateAiRoomHeader();
+      }
+
+      function returnToSetupLobby() {
+        clearTimeout(aiTimer);
+        aiThinking = false;
+        jarwoDotEl.classList.remove('thinking');
+        engineStatusEl.textContent = 'Siap';
+        stopClockTimer();
+        clearPremoves(true);
+        exitReviewMode(true);
+        gameStage = 'setup';
+        matchEnded = false;
+        scoreSubmittedThisMatch = false;
+        game.reset();
+        flipped = playerColor === 'b';
+        selectedSq = null;
+        legalForSelected = [];
+        resultBannerEl.classList.remove('show');
+        openingBadgeEl.style.display = 'none';
+        resetClockForTC(aiTcConfig.key, null, aiTcConfig.mins * 60000, aiTcConfig.inc * 1000, aiTcConfig.short);
+        setSidebarView('setup');
+        setJarwoSpeech('Pilih level, warna bidak, dan format waktu di panel kanan — lalu klik Mulai Main kalau sudah siap!');
+        renderBoard();
+      }
+
+      function nudgeStartButton() {
+        showToast('Pilih mode & format waktu dulu, lalu klik ▶ Mulai Main!');
+        if (btnStartAiMatch) {
+          btnStartAiMatch.classList.remove('pulse-hint');
+          void btnStartAiMatch.offsetWidth;
+          btnStartAiMatch.classList.add('pulse-hint');
+        }
+      }
 
       // ---- Multi Pre-Move Engine (Maks. 3 langkah, ala Chess.com) ----
       const MAX_PREMOVES = 3;
@@ -4069,7 +4290,7 @@
       const btnCancelPremove = document.getElementById('btnCancelPremove');
 
       function canQueuePremoveNow() {
-        if (matchEnded || pendingPromo) return false;
+        if (gameStage !== 'playing' || matchEnded || pendingPromo) return false;
         if (isHistoryLocked()) return false;
         if (gameMode === 'pvp' && pvp.state !== 'playing') return false;
         if (clockState.baseMs > 0 && (playerColor === 'w' ? clockState.wMs : clockState.bMs) <= 0) return false;
@@ -4401,7 +4622,7 @@
         bottomNameEl.textContent = (isBotPlayer ? humanLabel : oppLabel) + (botColor === 'w' ? ' (Putih)' : ' (Hitam)');
 
         const status = game.getGameStatus();
-        const isOver = matchEnded || status.over;
+        const isOver = gameStage !== 'playing' || matchEnded || status.over;
         topStripEl.classList.toggle('turn-active', !isOver && game.turn === topColor);
         bottomStripEl.classList.toggle('turn-active', !isOver && game.turn === botColor);
 
@@ -4462,7 +4683,7 @@
         const lastSnap = dispGame.history[dispGame.history.length - 1];
         const lastMove = lastSnap ? lastSnap.move : null;
         const checkedKing = dispGame.inCheck(dispGame.turn) ? dispGame.findKing(dispGame.turn) : null;
-        const canInteract = !matchEnded && !disp.isViewingHistory && !(reviewState && reviewState.active);
+        const canInteract = gameStage === 'playing' && !matchEnded && !disp.isViewingHistory && !(reviewState && reviewState.active);
 
         const revItem = disp.reviewItem;
         const bestHint = (revItem && revItem.bestUci && ['inaccuracy', 'mistake', 'blunder'].includes(revItem.cls))
@@ -4541,6 +4762,8 @@
       function handleGameOver(status, customOpts) {
         if (matchEnded) return;
         matchEnded = true;
+        gameStage = 'finished';
+        updateAiRoomHeader();
         const opts = customOpts || {};
         // Batalkan drag aktif, promosi menggantung, dan timer AI agar papan 100% terkunci
         clearTimeout(aiTimer);
@@ -4775,6 +4998,7 @@
         gameLoggedThisMatch = false;
         matchEnded = false;
         scoreSubmittedThisMatch = false;
+        gameStage = 'playing';
         clearTimeout(aiTimer);
         aiThinking = false;
         jarwoDotEl.classList.remove('thinking');
@@ -4799,6 +5023,7 @@
         openingBadgeEl.style.display = 'none';
         btnPlayWhite.classList.toggle('active', playerColor === 'w');
         btnPlayBlack.classList.toggle('active', playerColor === 'b');
+        setSidebarView('playing');
         renderBoard();
 
         if (playerColor === 'w') {
@@ -4853,6 +5078,10 @@
 
       boardEl.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (gameStage === 'setup') {
+          if (gameMode === 'ai' && !(reviewState && reviewState.active)) nudgeStartButton();
+          return;
+        }
         if (matchEnded || pendingPromo) return;
         if (isHistoryLocked()) return;
         if (gameMode === 'pvp' && pvp.state !== 'playing') return;
@@ -4979,6 +5208,7 @@
 
       boardEl.addEventListener('click', (e) => {
         if (suppressNextClick) return;
+        if (gameStage === 'setup') return;
         if (matchEnded || pendingPromo) return;
         if (isHistoryLocked()) return;
         if (gameMode === 'pvp' && pvp.state !== 'playing') return;
@@ -5072,9 +5302,55 @@
         });
       });
 
-      btnPlayWhite.addEventListener('click', () => startNewGame('w'));
-      btnPlayBlack.addEventListener('click', () => startNewGame('b'));
-      document.getElementById('btnNew').addEventListener('click', () => startNewGame(playerColor));
+      btnPlayWhite.addEventListener('click', () => {
+        playerColor = 'w';
+        flipped = false;
+        btnPlayWhite.classList.add('active');
+        btnPlayBlack.classList.remove('active');
+        renderBoard();
+      });
+      btnPlayBlack.addEventListener('click', () => {
+        playerColor = 'b';
+        flipped = true;
+        btnPlayWhite.classList.remove('active');
+        btnPlayBlack.classList.add('active');
+        renderBoard();
+      });
+      if (btnStartAiMatch) {
+        btnStartAiMatch.addEventListener('click', () => {
+          gameMode = 'ai';
+          startNewGame(playerColor);
+        });
+      }
+      if (btnAiPlayAgain) {
+        btnAiPlayAgain.addEventListener('click', () => startNewGame(playerColor));
+      }
+      let aiExitArmed = false;
+      let aiExitTimer = null;
+      const btnNewEl = document.getElementById('btnNew');
+      if (btnNewEl) {
+        btnNewEl.addEventListener('click', () => {
+          if (gameStage === 'playing' && !matchEnded && game.history.length > 0) {
+            if (!aiExitArmed) {
+              aiExitArmed = true;
+              const sp = btnNewEl.querySelector('span');
+              if (sp) sp.textContent = 'Yakin?';
+              clearTimeout(aiExitTimer);
+              aiExitTimer = setTimeout(() => {
+                aiExitArmed = false;
+                const s2 = btnNewEl.querySelector('span');
+                if (s2) s2.textContent = 'Menu';
+              }, 3000);
+              return;
+            }
+            aiExitArmed = false;
+            clearTimeout(aiExitTimer);
+            const sp = btnNewEl.querySelector('span');
+            if (sp) sp.textContent = 'Menu';
+          }
+          returnToSetupLobby();
+        });
+      }
       document.getElementById('btnRematch').addEventListener('click', () => {
         if (gameMode === 'pvp') {
           if (pvp.state === 'finished' && pvp.roomCode) {
@@ -5560,6 +5836,14 @@
         pvpMatchCodeEl.textContent = (pvp.roomCode || '----') + (clockState.baseMs > 0 ? (' • ' + clockState.short) : '');
         btnPvpResign.disabled = pvp.state !== 'playing';
         btnPvpRematch.style.display = pvp.state === 'finished' ? 'inline-flex' : 'none';
+        if (gameMode === 'pvp' && !(reviewState && reviewState.active)) {
+          if (pvp.state === 'playing' || pvp.state === 'finished') {
+            setSidebarView('playing');
+          } else {
+            gameStage = 'setup';
+            setSidebarView('setup');
+          }
+        }
         btnPvpRematch.disabled = pvp.rematchRequested;
         btnPvpRematch.querySelector('span').textContent = pvp.rematchRequested
           ? 'Menunggu lawan setuju...'
@@ -5701,6 +5985,7 @@
               gameLoggedThisMatch = false;
               matchEnded = false;
               scoreSubmittedThisMatch = false;
+              gameStage = 'playing';
               clearPremoves(true);
               exitReviewMode(true);
               viewPly = null;
@@ -5710,6 +5995,7 @@
               if (promoModalEl) promoModalEl.classList.remove('open');
               logMainGameAnonim();
               pvp.state = 'playing';
+              setSidebarView('playing');
               pvp.roomCode = msg.code || pvp.roomCode;
               pvp.rematchRequested = false;
               pvp.resignArmed = false;
@@ -5763,7 +6049,9 @@
 
             if (msg.type === 'chess_rejoined') {
               matchEnded = false;
+              gameStage = 'playing';
               pvp.state = 'playing';
+              setSidebarView('playing');
               pvp.roomCode = msg.code || pvp.roomCode;
               playerColor = msg.yourColor === 'b' ? 'b' : 'w';
               flipped = playerColor === 'b';
@@ -5891,6 +6179,7 @@
 
       function setGameMode(mode) {
         if (typeof clearPremoves === 'function') clearPremoves(true);
+        if (sidePanelEl) sidePanelEl.dataset.mode = mode;
         if (mode === gameMode) return;
         if (gameMode === 'pvp' && pvp.roomCode) {
           pvpSend({ type: 'chess_leave' });
@@ -6342,9 +6631,10 @@
         closeTcSubpanel(scope);
 
         if (scope === 'ai') {
-          startNewGame(playerColor);
+          // Pratinjau format waktu tanpa langsung memulai permainan
+          resetClockForTC(cfg.key, null, cfg.mins * 60000, cfg.inc * 1000, cfg.short);
           const cat = TC_CATEGORIES[key] || TC_CATEGORIES.custom;
-          showToast('Format: ' + cat.label + ' (' + short + ')');
+          showToast('Format: ' + cat.label + ' (' + short + ') — klik Mulai Main');
         } else if (gameMode === 'pvp' && pvp.state === 'lobby') {
           resetClockForTC(cfg.key, null, cfg.mins * 60000, cfg.inc * 1000, cfg.short);
         }
@@ -6552,9 +6842,9 @@
       }
 
       function isMatchInProgress() {
-        if (matchEnded) return false;
+        if (matchEnded || gameStage !== 'playing') return false;
         if (gameMode === 'pvp') return pvp.state === 'playing';
-        return game.history.length > 0 && !game.getGameStatus().over;
+        return !game.getGameStatus().over;
       }
 
       function isHistoryLocked() {
@@ -6888,6 +7178,8 @@
         reviewState.results = [];
         viewPly = reviewState.sourceGame.history.length;
 
+        reviewReturnView = (sidePanelEl && sidePanelEl.dataset.view === 'playing') ? 'playing' : 'setup';
+        setSidebarView('review');
         reviewCardEl.classList.add('open');
         reviewProgressWrapEl.style.display = 'block';
         reviewSummaryWrapEl.style.display = 'none';
@@ -6895,6 +7187,7 @@
         reviewProgressTxtEl.textContent = 'Menyiapkan engine Stockfish...';
         reviewEngineBadgeEl.textContent = 'Memuat...';
         renderBoard();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 
         const useSF = await initStockfishWorker();
         if (token !== reviewState.cancelToken) return;
@@ -6990,7 +7283,10 @@
         viewPly = null;
         if (reviewCardEl) reviewCardEl.classList.remove('open');
         if (evalBarWrapEl) evalBarWrapEl.classList.remove('visible');
-        if (!silent) renderBoard();
+        if (!silent) {
+          setSidebarView(reviewReturnView === 'playing' && (gameStage === 'finished' || gameStage === 'playing') ? 'playing' : 'setup');
+          renderBoard();
+        }
       }
 
       // ---- Account + Local Match History ----
@@ -7397,11 +7693,14 @@
         });
       }
 
-      // Boot
+      // Boot (mulai di Ruang Menu/Setup — tidak auto-play!)
       loadStorage();
       loadAuth();
       loadMatchHistory();
+      gameStage = 'setup';
+      setSidebarView('setup');
       resetClockForTC(aiTcConfig.key, null, aiTcConfig.mins * 60000, aiTcConfig.inc * 1000, aiTcConfig.short);
+      setJarwoSpeech('Monggo duduk lur! Pilih level, warna bidak, dan format waktu di panel kanan — lalu klik Mulai Main kalau sudah siap.');
       renderBoard();
       fetchLeaderboard();
     })();
