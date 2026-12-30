@@ -2,10 +2,11 @@
  * Service Worker Ringan (Network-First) — Portal Warga Desa Rowoindah (rowoindah.my.id)
  * - Mengaktifkan fitur Install Aplikasi (WebAPK) di Android/Chrome
  * - Selalu mengambil versi terbaru dari server (auto-update langsung, tidak mengunci versi lama)
+ * - Pre-cache catur.html agar warga tetap bisa main Catur Pos Kamling walau HP sedang offline
  * - Tidak pernah mencegat atau meng-cache API Apps Script, cuaca, maupun request POST Jarwo
  */
-const CACHE_NAME = 'rowoindah-portal-v1';
-const OFFLINE_ASSETS = ['/', '/index.html', '/logo.png', '/manifest.json'];
+const CACHE_NAME = 'rowoindah-portal-v2';
+const OFFLINE_ASSETS = ['/', '/index.html', '/catur.html', '/logo.png', '/manifest.json'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
