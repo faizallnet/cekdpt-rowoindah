@@ -4201,18 +4201,18 @@
     }
 
 
-    /* Hybrid Slide-in Glassmorphism Drawer Menu (Garis 3) */
+    /* Clean Solid Slide-in Drawer Menu (Garis 3) */
     .navbar { position: sticky; top: 0; }
     .nav-drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 15, 10, 0.45);
+      background: rgba(3, 12, 8, 0.58);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.26s ease;
-      z-index: 199;
+      transition: opacity 0.25s ease;
+      z-index: 9998;
     }
     .nav-drawer-backdrop.open {
       opacity: 1;
@@ -4223,26 +4223,25 @@
       top: 0;
       right: 0;
       height: 100dvh;
-      width: min(310px, 84vw);
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(20px) saturate(165%);
-      -webkit-backdrop-filter: blur(20px) saturate(165%);
-      border-left: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow: -14px 0 42px rgba(4, 20, 12, 0.26);
-      padding: 16px 14px 22px;
+      width: min(300px, 82vw);
+      background: #ffffff;
+      border-left: 1px solid var(--garis);
+      border-radius: 18px 0 0 18px;
+      box-shadow: -16px 0 44px rgba(4, 20, 12, 0.24);
+      padding: 18px 14px 24px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       overflow-y: auto;
-      transform: translateX(104%);
+      transform: translateX(105%);
       visibility: hidden;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s ease;
-      z-index: 200;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.32s ease;
+      z-index: 9999;
     }
     html[data-theme="dark"] .nav-drawer {
-      background: rgba(8, 28, 19, 0.76);
-      border-left: 1px solid rgba(134, 239, 172, 0.22);
-      box-shadow: -14px 0 44px rgba(0, 0, 0, 0.52);
+      background: #0a1d15;
+      border-left: 1px solid rgba(134, 239, 172, 0.16);
+      box-shadow: -18px 0 50px rgba(0, 0, 0, 0.65);
     }
     .nav-drawer.open {
       transform: translateX(0);
@@ -4253,11 +4252,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 4px 6px 12px;
+      padding: 2px 6px 14px;
       margin-bottom: 6px;
       border-bottom: 1px solid var(--garis-halus);
-      font-size: 0.92rem;
-      font-weight: 800;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       color: var(--teks);
       white-space: nowrap;
     }
@@ -4272,7 +4272,7 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      font-size: 0.95rem;
+      transition: background 0.15s ease, color 0.15s ease;
       flex-shrink: 0;
     }
     .nav-drawer-close:hover {
@@ -4282,14 +4282,26 @@
     .nav-drawer-link {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 9px 11px;
-      border-radius: 10px;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 11px;
       text-decoration: none;
       color: var(--teks-2);
-      font-size: 0.86rem;
-      font-weight: 600;
-      transition: background 0.14s ease, color 0.14s ease;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    }
+    .nav-drawer-link svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.72;
+    }
+    .nav-drawer-link:hover {
+      transform: translateX(3px);
+    }
+    .nav-drawer-link.active svg, .nav-drawer-link:hover svg {
+      opacity: 1;
     }
     .nav-drawer-link:hover, .nav-drawer-link.active {
       background: var(--sage);
@@ -4526,33 +4538,7 @@
       </div>
     </div>
 
-    <!-- Hybrid Slide-in Glassmorphism Menu (Garis 3) -->
-    <div class="nav-drawer-backdrop" id="navDrawerBackdrop" aria-hidden="true"></div>
-    <div class="nav-drawer" id="navDrawer" role="menu" aria-label="Menu navigasi lengkap">
-      <div class="nav-drawer-head">
-        <span>Menu Portal Rowoindah</span>
-        <button type="button" class="nav-drawer-close" id="btnCloseNavDrawer" aria-label="Tutup menu">✕</button>
-      </div>
-      <a class="nav-drawer-link" href="#sec-nik" role="menuitem"><span>🏠 Beranda / Cek NIK</span></a>
-      <a class="nav-drawer-link" href="#sec-kamling" role="menuitem"><span>💬 Obrolan Pos Kamling</span></a>
-      <a class="nav-drawer-link" href="#sec-game" role="menuitem"><span>♞ Pojok Game</span></a>
-      <a class="nav-drawer-link" href="#sec-berita" role="menuitem"><span>📰 Kabar Jember</span></a>
-      <div class="nav-drawer-divider"></div>
-      <a class="nav-drawer-link" href="#sec-arsip" role="menuitem"><span>📊 Rekap Data Warga</span></a>
-      <a class="nav-drawer-link" href="#sec-bansos" data-hub-tab="layanan" role="menuitem"><span>🏛️ Layanan Publik</span></a>
-      <a class="nav-drawer-link" href="#sec-bansos" data-hub-tab="darurat" role="menuitem"><span>🚨 Kontak Darurat</span></a>
-      <a class="nav-drawer-link" href="#sec-info" role="menuitem"><span>ℹ️ Tentang Portal</span></a>
-      <a class="nav-drawer-link" href="#sec-faq" role="menuitem"><span>❓ FAQ</span></a>
-      <div class="nav-drawer-divider"></div>
-      <button type="button" class="nav-install-link" id="btnInstallApp" aria-label="Unduh atau install aplikasi portal Rowoindah" title="Pasang aplikasi Desa Rowoindah di HP / PC">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-          <polyline points="7 10 12 15 17 10"></polyline>
-          <line x1="12" y1="15" x2="12" y2="3"></line>
-        </svg>
-        <span>Unduh / Install Aplikasi</span>
-      </button>
-    </div>
+
 
     <!-- Mobile Quick-Jump Strip -->
     <nav class="mobile-subnav" aria-label="Navigasi cepat mobile">
@@ -4571,6 +4557,63 @@
       </button>
     </nav>
   </header>
+
+  <!-- Slide-in Navigation Drawer (Garis 3 — di luar header agar bersih & solid) -->
+  <div class="nav-drawer-backdrop" id="navDrawerBackdrop" aria-hidden="true"></div>
+  <aside class="nav-drawer" id="navDrawer" role="menu" aria-label="Menu navigasi lengkap">
+    <div class="nav-drawer-head">
+      <span>Menu Portal Rowoindah</span>
+      <button type="button" class="nav-drawer-close" id="btnCloseNavDrawer" aria-label="Tutup menu">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <a class="nav-drawer-link" href="#sec-nik" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      <span>Beranda / Cek NIK</span>
+    </a>
+    <a class="nav-drawer-link" href="#sec-kamling" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Obrolan Pos Kamling</span>
+    </a>
+    <a class="nav-drawer-link" href="#sec-game" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20H5v-2a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2Z"/><path d="M16 15c0-3.5 1-6.5-1.5-9.5L13 4l-1.5 1.5C9 6.5 7 9 7 11.5c0 1.2 1 2 2.2 1.8l2.3-.5c-.4 1-.8 1.6-1.5 2.2"/></svg>
+      <span>Pojok Game</span>
+    </a>
+    <a class="nav-drawer-link" href="#sec-berita" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>
+      <span>Kabar Jember</span>
+    </a>
+    <div class="nav-drawer-divider"></div>
+    <a class="nav-drawer-link" href="#sec-arsip" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Rekap Data Warga</span>
+    </a>
+    <a class="nav-drawer-link" href="#sec-bansos" data-hub-tab="layanan" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+      <span>Layanan Publik</span>
+    </a>
+    <a class="nav-drawer-link" href="#sec-bansos" data-hub-tab="darurat" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Kontak Darurat</span>
+    </a>
+    <a class="nav-drawer-link" href="#sec-info" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>Tentang Portal</span>
+    </a>
+    <a class="nav-drawer-link" href="#sec-faq" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>FAQ</span>
+    </a>
+    <div class="nav-drawer-divider"></div>
+    <button type="button" class="nav-install-link" id="btnInstallApp" aria-label="Unduh atau install aplikasi portal Rowoindah" title="Pasang aplikasi Desa Rowoindah di HP / PC">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+      <span>Unduh / Install Aplikasi</span>
+    </button>
+  </aside>
 
   <main>
     <!-- HERO SECTION FULL-WIDTH -->
