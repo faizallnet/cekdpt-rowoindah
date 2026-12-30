@@ -75,12 +75,12 @@
       --max-w: 1120px;
       --radius-lg: 20px;
       --radius-md: 14px;
-      --glass-bg: rgba(255, 255, 255, 0.72);
-      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-bg: rgba(255, 255, 255, 0.94);
+      --glass-strong: rgba(255, 255, 255, 0.97);
       --glass-border: rgba(255, 255, 255, 0.82);
       --glass-ring: rgba(15, 63, 36, 0.10);
       --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(15, 63, 36, 0.04);
-      --nav-bg: rgba(250, 253, 251, 0.76);
+      --nav-bg: rgba(250, 253, 251, 0.96);
       --gold-grad: linear-gradient(120deg, #fef08a 0%, #f59e0b 48%, #fde68a 100%);
     }
     html[data-theme="dark"] {
@@ -117,12 +117,12 @@
       --val-ok-teks: #86efac;
       --val-err-bg: rgba(239, 68, 68, 0.22);
       --val-err-teks: #fca5a5;
-      --glass-bg: rgba(14, 26, 20, 0.64);
-      --glass-strong: rgba(11, 22, 17, 0.74);
+      --glass-bg: rgba(14, 26, 20, 0.92);
+      --glass-strong: rgba(11, 22, 17, 0.96);
       --glass-border: rgba(253, 230, 138, 0.16);
       --glass-ring: rgba(255, 255, 255, 0.09);
       --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
-      --nav-bg: rgba(6, 14, 10, 0.74);
+      --nav-bg: rgba(6, 14, 10, 0.96);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html { scroll-behavior: smooth; scroll-padding-top: 72px; overflow-x: clip; max-width: 100%; }
@@ -1392,8 +1392,6 @@
         border-bottom: none;
         z-index: 1200;
         background: var(--kartu) !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
         box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.34) !important;
       }
       .chat-resize-handle,
@@ -1484,8 +1482,6 @@
       z-index: 900;
       transition: background-color 0.25s ease, border-color 0.25s ease;
       background: var(--nav-bg);
-      backdrop-filter: blur(12px) saturate(180%);
-      -webkit-backdrop-filter: blur(12px) saturate(180%);
       border-bottom: 1px solid var(--glass-ring);
       box-shadow: 0 8px 30px -14px rgba(6, 36, 20, 0.16);
     }
@@ -1526,8 +1522,6 @@
       border-bottom: 1px solid var(--garis);
       scrollbar-width: none;
       background: var(--glass-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
     }
     html[data-theme="dark"] .hero {
       background: radial-gradient( ellipse 62% 72% at 0% 0%, rgba(52, 211, 153, 0.19) 0%, rgba(34, 197, 94, 0.12) 22%, rgba(22, 163, 74, 0.055) 46%, rgba(21, 128, 61, 0.015) 70%, transparent 100% ), #071c11;
@@ -1584,8 +1578,6 @@
       border-radius: 99px;
       background: rgba(255, 255, 255, 0.09);
       border: 1px solid rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
     }
@@ -1731,8 +1723,6 @@
     }
     .chat-panel, .chat-teaser {
       background: var(--glass-strong);
-      backdrop-filter: blur(12px) saturate(175%);
-      -webkit-backdrop-filter: blur(12px) saturate(175%);
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shine), 0 26px 56px -12px rgba(0, 0, 0, 0.34);
     }
@@ -1762,8 +1752,6 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       background: var(--glass-strong);
-      backdrop-filter: blur(12px) saturate(175%);
-      -webkit-backdrop-filter: blur(12px) saturate(175%);
       border: 1px solid var(--glass-border);
       border-radius: 18px;
       box-shadow: var(--glass-shine), 0 18px 42px -14px rgba(6, 36, 20, 0.20);
@@ -1834,8 +1822,6 @@
       padding: 18px 20px;
       border-radius: 16px;
       background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--glass-ring);
       box-shadow: var(--glass-shine), 0 8px 24px -14px rgba(15, 63, 36, 0.10);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
@@ -2039,7 +2025,7 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes chatPop { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    @keyframes statusPulse { 0% { box-shadow: 0 0 0 0 rgba(var(--pulse-rgb), 0.55); } 70% { box-shadow: 0 0 0 7px rgba(var(--pulse-rgb), 0); } 100% { box-shadow: 0 0 0 0 rgba(var(--pulse-rgb), 0); } }
+    @keyframes statusPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
     @keyframes skelSweep { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
     @keyframes viewCurtainOpen { from { opacity: 0; transform: scaleY(0.84); } to { opacity: 1; transform: scaleY(1); } }
     @media (max-width: 899px) {
@@ -2107,8 +2093,6 @@
         justify-content: center;
         padding: 12px;
         background: rgba(6, 17, 12, 0.64);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
         animation: none;
       }
       #searchResultView.active .result-sheet {
@@ -2846,8 +2830,6 @@
       border: 1px solid rgba(22, 163, 74, 0.35);
       background: rgba(255, 255, 255, 0.92);
       color: #0f3f24;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.28);
       display: inline-flex;
       align-items: center;
@@ -2983,8 +2965,6 @@
       color: #ecfdf5;
       background: rgba(6, 20, 14, 0.78);
       border: 1px solid rgba(74, 222, 128, 0.42);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
       padding: 3px 9px;
       border-radius: 999px;
     }
@@ -3398,12 +3378,14 @@
       min-width: 0;
       overflow: hidden;
       white-space: nowrap;
+      contain: layout paint;
       mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
       -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
     }
     .kamling-head-ticker-track {
       display: inline-block;
       padding-left: 100%;
+      will-change: transform;
       animation: kamlingTickerScroll 28s linear infinite;
     }
     .kamling-head-ticker:hover .kamling-head-ticker-track {
@@ -4200,8 +4182,6 @@
       position: fixed;
       inset: 0;
       background: rgba(3, 12, 8, 0.58);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
@@ -4486,8 +4466,6 @@
         border-radius: 999px;
         background: rgba(6, 28, 17, 0.58);
         border: 1px solid rgba(134, 239, 172, 0.28);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
         color: #e6f9ef;
         font-size: 11px;
         font-weight: 600;
