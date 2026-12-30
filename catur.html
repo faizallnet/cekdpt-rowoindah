@@ -8265,7 +8265,7 @@
       let bridgeSfAvailable = null; // null = belum dicek, true/false = cache sesi sementara
       let bridgeSfCheckedAt = 0;
 
-      async function evalFenViaBridge(fen, sideToMove, depth = 20) {
+      async function evalFenViaBridge(fen, sideToMove, depth = 20, movetime = 900) {
         if (bridgeSfAvailable === false && (Date.now() - bridgeSfCheckedAt) < 45000) return null;
         try {
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -8273,7 +8273,7 @@
           const resp = await fetch(BRIDGE_CHESS_API + '/api/chess-eval', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fen, sideToMove, depth }),
+            body: JSON.stringify({ fen, sideToMove, depth, movetime }),
             signal: ctrl ? ctrl.signal : undefined,
           });
           if (timer) clearTimeout(timer);
@@ -8294,28 +8294,43 @@
         return null;
       }
 
-      async function evalBatchViaBridge(fens, depth = 18) {
+      async function evalBatchViaBridge(fens, depth = 16, movetime = 320, onProgress = null, shouldCancel = null) {
         if (bridgeSfAvailable === false && (Date.now() - bridgeSfCheckedAt) < 30000) return null;
+        const CHUNK_SIZE = 6; // Pas 2 putaran x 3 Worker Stockfish paralel di Bridge
+        const allResults = [];
+        let engineName = 'Stockfish NNUE';
+        let usedDepth = depth;
         try {
-          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = ctrl ? setTimeout(() => ctrl.abort(), 90000) : null;
-          const resp = await fetch(BRIDGE_CHESS_API + '/api/chess-review', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fens, depth }),
-            signal: ctrl ? ctrl.signal : undefined,
-          });
-          if (timer) clearTimeout(timer);
-          if (!resp.ok) {
-            if (resp.status === 503) { bridgeSfAvailable = false; bridgeSfCheckedAt = Date.now(); }
-            return null;
-          }
-          const data = await resp.json();
-          if (data && data.ok && Array.isArray(data.results) && data.results.length === fens.length) {
+          for (let offset = 0; offset < fens.length; offset += CHUNK_SIZE) {
+            if (typeof shouldCancel === 'function' && shouldCancel()) return null;
+            const slice = fens.slice(offset, offset + CHUNK_SIZE);
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+            const resp = await fetch(BRIDGE_CHESS_API + '/api/chess-review', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ fens: slice, depth, movetime }),
+              signal: ctrl ? ctrl.signal : undefined,
+            });
+            if (timer) clearTimeout(timer);
+            if (!resp.ok) {
+              if (resp.status === 503) { bridgeSfAvailable = false; bridgeSfCheckedAt = Date.now(); }
+              return null;
+            }
+            const data = await resp.json();
+            if (!data || !data.ok || !Array.isArray(data.results) || data.results.length !== slice.length) {
+              return null;
+            }
             bridgeSfAvailable = true;
             bridgeSfCheckedAt = Date.now();
-            return data;
+            if (data.engine) engineName = data.engine;
+            if (data.depth) usedDepth = data.depth;
+            allResults.push(...data.results);
+            if (typeof onProgress === 'function') {
+              onProgress(allResults.length, fens.length, engineName, usedDepth);
+            }
           }
+          return { ok: true, engine: engineName, depth: usedDepth, results: allResults };
         } catch (e) {
           bridgeSfAvailable = false;
           bridgeSfCheckedAt = Date.now();
@@ -8611,19 +8626,32 @@
           fenJobs.push({ fen: preSim.toFEN(), sideToMove: preSim.turn });
         }
 
-        reviewProgressFillEl.style.width = '18%';
-        reviewProgressTxtEl.textContent = `Menganalisis ${total} langkah via Stockfish NNUE Bridge...`;
+        reviewProgressFillEl.style.width = '4%';
+        reviewProgressTxtEl.textContent = `Menghubungkan ke Stockfish NNUE Bridge (0 / ${total} langkah)...`;
         reviewEngineBadgeEl.textContent = '⚡ NNUE Bridge...';
-        const bridgeBatch = await evalBatchViaBridge(fenJobs, 18);
+        const bridgeBatch = await evalBatchViaBridge(
+          fenJobs,
+          16,
+          320,
+          (donePos, totalPos, engName, dVal) => {
+            if (token !== reviewState.cancelToken) return;
+            const doneMoves = Math.min(total, Math.max(0, donePos - 1));
+            const pct = Math.min(98, Math.max(5, Math.round((donePos / totalPos) * 100)));
+            reviewProgressFillEl.style.width = pct + '%';
+            reviewProgressTxtEl.textContent = `Menganalisis ${doneMoves} / ${total} langkah (${pct}%) • ${engName} d${dVal}`;
+            reviewEngineBadgeEl.textContent = `⚡ NNUE d${dVal}`;
+          },
+          () => token !== reviewState.cancelToken
+        );
         if (token !== reviewState.cancelToken) return;
 
         let useSF = false;
         const bridgeResults = bridgeBatch ? bridgeBatch.results : null;
         if (bridgeResults) {
-          reviewState.engineName = `⚡ Stockfish NNUE d${bridgeBatch.depth || 18}`;
+          reviewState.engineName = `⚡ Stockfish NNUE d${bridgeBatch.depth || 16}`;
           reviewEngineBadgeEl.textContent = reviewState.engineName;
-          reviewProgressFillEl.style.width = '88%';
-          reviewProgressTxtEl.textContent = `Menyusun laporan ${total} langkah (${bridgeBatch.engine || 'Stockfish NNUE'} d${bridgeBatch.depth || 18}, MultiPV 2)...`;
+          reviewProgressFillEl.style.width = '100%';
+          reviewProgressTxtEl.textContent = `Menyusun laporan ${total} langkah (${bridgeBatch.engine || 'Stockfish NNUE'} d${bridgeBatch.depth || 16}, MultiPV 2)...`;
         } else {
           reviewProgressTxtEl.textContent = 'Bridge offline — memakai Stockfish Browser...';
           useSF = await initStockfishWorker();
