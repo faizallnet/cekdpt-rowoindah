@@ -84,15 +84,37 @@
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(52, 211, 153, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.24);
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 45%, rgba(22, 101, 52, 0.45), rgba(6, 19, 14, 0.85));
+      border: 1px solid rgba(229, 192, 123, 0.34);
       display: grid;
       place-items: center;
-      color: #a7f3d0;
       flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-logo-bg {
+      position: absolute;
+      inset: 2px;
+      width: calc(100% - 4px);
+      height: calc(100% - 4px);
+      object-fit: contain;
+      opacity: 0.62;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .brand-knight-fg {
+      position: relative;
+      z-index: 2;
+      width: 31px;
+      height: 31px;
+      filter: drop-shadow(0 0 2.5px rgba(253, 224, 71, 0.92)) drop-shadow(0 0 7px rgba(52, 211, 153, 0.62));
+      pointer-events: none;
     }
 
     .brand-text {
@@ -1038,7 +1060,7 @@
         gap: 12px;
       }
       .topbar { padding: 8px 10px; margin-bottom: 10px; }
-      .brand-icon { width: 32px; height: 32px; }
+      .brand-icon { width: 38px; height: 38px; } .brand-knight-fg { width: 27px; height: 27px; }
       .brand-text h1 { font-size: 0.9rem; }
       .brand-text p { font-size: 0.69rem; }
       .icon-btn {
@@ -1076,9 +1098,14 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 20H5v-2a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2Z"/>
-            <path d="M16 15c0-3.5 1-6.5-1.5-9.5L13 4l-1.5 1.5C9 6.5 7 9 7 11.5c0 1.2 1 2 2.2 1.8l2.3-.5c-.4 1-.8 1.6-1.5 2.2"/>
+          <img class="brand-logo-bg" src="https://rowoindah.my.id/logo.png" alt="" loading="eager" decoding="async" onerror="this.style.display='none'" />
+          <svg class="brand-knight-fg" viewBox="0 0 45 45">
+            <g fill="#0b1f16" stroke="#fef08a" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/>
+              <path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/>
+              <circle cx="9.5" cy="25.5" r=".7" fill="#fef08a" stroke="none"/>
+              <ellipse cx="15" cy="15.5" rx=".7" ry="1.5" transform="rotate(30 15 15.5)" fill="#fef08a" stroke="none"/>
+            </g>
           </svg>
         </div>
         <div class="brand-text">
