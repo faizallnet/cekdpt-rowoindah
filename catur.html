@@ -68,6 +68,11 @@
       padding: 14px 14px 28px;
       overflow-x: clip;
     }
+    @media (min-width: 1220px) {
+      .app-shell {
+        max-width: 1340px;
+      }
+    }
 
     /* Symmetric 3-Column Frosted Glass Header */
     .topbar {
@@ -272,20 +277,47 @@
       color: #f3dfb6;
     }
 
-    /* Main Grid — Board Prominent, Slim 288px Pro Sidebar */
+    /* Main Grid — Adaptive: 3-Column Wide PC (>=1220px), 2-Column Laptop/Tablet, 1-Column Mobile */
     .main-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
+      grid-template-columns: minmax(0, 1fr) 352px;
+      grid-template-areas:
+        "board right"
+        "left left";
       gap: 16px;
       align-items: start;
     }
 
     .board-column {
+      grid-area: board;
       display: flex;
       flex-direction: column;
       gap: 9px;
       min-width: 0;
       max-width: 100%;
+    }
+
+    .left-panel {
+      grid-area: left;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    @media (min-width: 1220px) {
+      .main-grid {
+        grid-template-columns: 280px minmax(0, 1fr) 348px;
+        grid-template-areas: "left board right";
+        gap: 16px;
+      }
+      .left-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
     }
 
     /* Jarwo Banter Glass Card (Fixed height 2-line slot — anti gerak-gerak) */
@@ -784,8 +816,9 @@
       gap: 7px;
     }
 
-    /* Slim Frosted Glass Right Sidebar */
+    /* Slim Right Sidebar */
     .side-panel {
+      grid-area: right;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1747,7 +1780,16 @@
       .app-shell { padding: 10px 10px 24px; }
       .main-grid {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          "board"
+          "right"
+          "left";
         gap: 12px;
+      }
+      .left-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
       }
       .topbar { height: auto; padding: 8px 10px; gap: 8px; margin: 0 0 10px; }
       .toast {
@@ -2608,9 +2650,19 @@
       display: flex !important;
     }
 
+    @media (max-width: 1219px) {
+      .main-grid[data-view="playing"] .left-panel,
+      .main-grid[data-view="review"] .left-panel {
+        display: none !important;
+      }
+    }
+
     @media (min-width: 981px) {
       .main-grid[data-view="review"] {
         align-items: stretch;
+      }
+      .main-grid[data-view="review"] .left-panel {
+        align-self: start;
       }
       .main-grid[data-view="review"] .side-panel {
         height: 100%;
@@ -3753,16 +3805,10 @@
           </div>
         </div>
 
-        <div id="historyCard" class="panel-card">
-          <div class="panel-title">
-            <span>Riwayat Pertandingan</span>
-            <button id="btnRefreshHistory" class="mini-link-btn" type="button" title="Muat ulang riwayat akun">↻ Muat</button>
-          </div>
-          <div id="matchHistoryList" class="history-list">
-            <div class="lb-empty">Belum ada pertandingan tersimpan. Selesaikan 1 game untuk bisa di-review!</div>
-          </div>
-        </div>
+      </aside>
 
+      <!-- Left Panel on Wide PC (>=1220px), Bottom Panel on Laptop/Tablet/Mobile -->
+      <aside id="leftPanel" class="left-panel" aria-label="Peringkat dan Riwayat Pertandingan">
         <div id="leaderboardCard" class="panel-card">
           <div class="panel-title">
             <span>Top 10 Pos Kamling</span>
@@ -3770,6 +3816,16 @@
           </div>
           <div id="lbList" class="lb-list">
             <div class="lb-empty">Memuat papan peringkat...</div>
+          </div>
+        </div>
+
+        <div id="historyCard" class="panel-card">
+          <div class="panel-title">
+            <span>Riwayat Pertandingan</span>
+            <button id="btnRefreshHistory" class="mini-link-btn" type="button" title="Muat ulang riwayat akun">↻ Muat</button>
+          </div>
+          <div id="matchHistoryList" class="history-list">
+            <div class="lb-empty">Belum ada pertandingan tersimpan. Selesaikan 1 game untuk bisa di-review!</div>
           </div>
         </div>
       </aside>
