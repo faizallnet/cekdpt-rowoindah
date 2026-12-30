@@ -1049,78 +1049,273 @@
       justify-content: space-between;
     }
 
-    .level-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .jarwo-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .jarwo-heading-title {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
-      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: linear-gradient(95deg, #ecfdf5 0%, #6ee7b7 55%, #fcd34d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .jarwo-heading-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      color: #6ee7b7;
+      font-size: 0.72rem;
+      -webkit-text-fill-color: #6ee7b7;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .engine-pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 999px;
+      padding: 2px 8px;
+      letter-spacing: 0.01em;
     }
 
-    .level-btn {
+    .level-meter-card {
+      --lvl-color: #f59e0b;
+      --lvl-glow: rgba(245, 158, 11, 0.34);
+      --lvl-pct: 42.86%;
+      background: linear-gradient(180deg, rgba(10, 26, 20, 0.72), rgba(7, 19, 15, 0.88));
+      border: 1px solid rgba(148, 198, 174, 0.18);
+      border-radius: 12px;
+      padding: 10px 11px 9px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .level-meter-card.dukun-mode {
+      border-color: rgba(192, 132, 252, 0.48);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 16px rgba(168, 85, 247, 0.18);
+    }
+    .level-meter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .level-meter-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #07130f;
+      background: var(--lvl-color);
+      box-shadow: 0 0 10px var(--lvl-glow), inset 0 1px 0 rgba(255,255,255,0.45);
+      flex-shrink: 0;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .level-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .level-desc {
+      font-size: 0.70rem;
+      color: #9db8aa;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .level-slider-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 22px;
+      margin: 0 2px 5px;
+    }
+    .level-slider {
+      -webkit-appearance: none;
       appearance: none;
-      border: 1px solid var(--border);
-      background: var(--glass-2);
-      color: var(--text-muted);
-      border-radius: 9px;
-      padding: 7px 4px;
-      text-align: center;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
       cursor: pointer;
-      transition: all 0.15s ease;
+      background: linear-gradient(
+        90deg,
+        var(--lvl-color) 0%,
+        var(--lvl-color) var(--lvl-pct),
+        rgba(255, 255, 255, 0.11) var(--lvl-pct),
+        rgba(255, 255, 255, 0.11) 100%
+      );
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .level-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 48%, #94a3b8 100%);
+      border: 2.5px solid var(--lvl-color);
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.6), 0 0 10px var(--lvl-glow);
+      cursor: grab;
+      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .level-slider::-webkit-slider-thumb:hover { transform: scale(1.1); }
+    .level-slider::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(0.98); }
+    .level-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 48%, #94a3b8 100%);
+      border: 2.5px solid var(--lvl-color);
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.6), 0 0 10px var(--lvl-glow);
+      cursor: grab;
     }
 
-    .level-btn strong {
-      display: block;
-      font-size: 0.74rem;
-      font-weight: 500;
-      color: var(--text-soft);
-      margin-bottom: 1px;
+    .level-ticks {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 2px;
+      margin-top: 2px;
     }
-
-    .level-btn span {
-      display: block;
-      font-size: 0.64rem;
-      opacity: 0.75;
+    .level-tick {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #7c9a8b;
+      font-size: 0.70rem;
+      font-weight: 600;
+      padding: 3px 0 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.15s ease, background 0.15s ease, transform 0.12s ease;
     }
-
-    .level-btn:hover {
-      background: var(--glass-hover);
-      border-color: var(--border-strong);
+    .level-tick:hover {
+      color: #e2f5ea;
+      background: rgba(255, 255, 255, 0.06);
     }
-
-    .level-btn.active {
-      border-color: var(--accent-border);
-      background: var(--accent-bg);
+    .level-tick.active {
+      color: var(--lvl-color);
+      background: rgba(255, 255, 255, 0.08);
+      font-weight: 800;
+      transform: translateY(-1px);
     }
-
-    .level-btn.active strong { color: #a7f3d0; }
 
     .side-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 3px;
     }
 
     .side-btn {
+      position: relative;
       appearance: none;
-      border: 1px solid var(--border);
-      background: var(--glass-2);
-      color: var(--text-muted);
-      border-radius: 9px;
-      padding: 7px 8px;
-      font-size: 0.76rem;
-      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid rgba(154, 198, 176, 0.22);
+      background: linear-gradient(180deg, rgba(32, 62, 50, 0.68) 0%, rgba(16, 36, 28, 0.92) 100%);
+      color: #b4cec0;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.15s ease;
+      transform: translateY(0);
+      box-shadow:
+        0 4px 0 rgba(4, 12, 9, 0.85),
+        0 6px 12px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.11s ease, box-shadow 0.11s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
-    .side-btn:hover { background: var(--glass-hover); color: var(--text-main); }
+    .side-btn:hover:not(.active) {
+      transform: translateY(-1px);
+      color: #f1f5f9;
+      border-color: rgba(167, 243, 208, 0.38);
+      background: linear-gradient(180deg, rgba(40, 76, 61, 0.78) 0%, rgba(20, 44, 34, 0.95) 100%);
+      box-shadow:
+        0 5px 0 rgba(4, 12, 9, 0.88),
+        0 8px 14px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .side-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 3px 7px rgba(0, 0, 0, 0.65),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .side-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.28);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+      flex-shrink: 0;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
 
     .side-btn.active {
-      border-color: var(--gold-border);
-      background: var(--gold-bg);
-      color: #f3dfb6;
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 3px 8px rgba(0, 0, 0, 0.72),
+        inset 0 1px 2px rgba(0, 0, 0, 0.55),
+        0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    #btnPlayWhite.active {
+      border-color: rgba(245, 208, 128, 0.72);
+      background: linear-gradient(180deg, rgba(168, 130, 52, 0.26) 0%, rgba(217, 179, 98, 0.16) 100%);
+      color: #fef3c7;
+    }
+    #btnPlayWhite.active .side-led {
+      background: #fcd34d;
+      box-shadow: 0 0 8px rgba(252, 211, 77, 0.85);
+    }
+
+    #btnPlayBlack.active {
+      border-color: rgba(52, 211, 153, 0.68);
+      background: linear-gradient(180deg, rgba(6, 78, 59, 0.42) 0%, rgba(16, 185, 129, 0.18) 100%);
+      color: #d1fae5;
+    }
+    #btnPlayBlack.active .side-led {
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
     }
 
     .controls-grid {
@@ -1539,22 +1734,10 @@
       padding: 8px 8px;
       color: #cbd5e1;
     }
-    .level-btn { padding: 8px 6px; }
-    .level-btn strong {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: #f1f5f9;
-      margin-bottom: 2px;
-    }
-    .level-btn span {
-      font-size: 0.73rem;
-      color: #9db8aa;
-      opacity: 1;
-    }
     .side-btn {
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 9px 10px;
     }
     .ctrl-btn {
       font-size: 0.82rem;
@@ -1710,57 +1893,88 @@
       min-width: 0;
     }
 
+    /* Slim 3D Cylindrical Eval Bar (Lichess-inspired) */
     .eval-bar-wrap {
       display: none;
       flex-direction: column;
-      width: 30px;
+      width: 16px;
       flex-shrink: 0;
-      border-radius: 8px;
+      border-radius: 999px;
       overflow: hidden;
-      background: #111614;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #2f3331;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       position: relative;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      box-shadow: inset 2px 0 4px rgba(0, 0, 0, 0.45), inset -2px 0 4px rgba(0, 0, 0, 0.55), 0 6px 18px rgba(0, 0, 0, 0.45);
       user-select: none;
     }
+    /* 3D cylindrical specular highlight + subtle 8-rank graduation ticks */
+    .eval-bar-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          transparent 0%,
+          transparent calc(12.5% - 1px),
+          rgba(0, 0, 0, 0.18) calc(12.5% - 1px),
+          rgba(0, 0, 0, 0.18) 12.5%
+        ),
+        linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.28) 0%,
+          rgba(255, 255, 255, 0.26) 30%,
+          rgba(255, 255, 255, 0.05) 66%,
+          rgba(0, 0, 0, 0.34) 100%
+        );
+      pointer-events: none;
+      z-index: 3;
+    }
+    /* Crisp warm amber 50% equilibrium marker */
     .eval-bar-wrap::after {
       content: "";
       position: absolute;
       left: 0;
       right: 0;
-      top: 50%;
-      height: 1.5px;
-      background: rgba(16, 185, 129, 0.65);
+      top: calc(50% - 2px);
+      height: 4px;
+      background: linear-gradient(90deg, #b45309 0%, #e08e67 35%, #c26a45 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
       pointer-events: none;
-      z-index: 3;
+      z-index: 4;
     }
     .eval-bar-wrap.visible { display: flex; }
     .eval-bar-black {
-      background: linear-gradient(180deg, #121715 0%, #222b26 100%);
-      transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      background: #404442;
+      transition: height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
       width: 100%;
     }
     .eval-bar-white {
-      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      background: #d8dce0;
       flex: 1;
       width: 100%;
     }
     .eval-bar-wrap.flipped { flex-direction: column-reverse; }
     .eval-bar-score {
-      position: absolute;
-      left: 0;
-      right: 0;
-      text-align: center;
-      font-size: 0.66rem;
-      font-weight: 800;
-      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-      padding: 4px 1px;
-      line-height: 1;
-      pointer-events: none;
-      z-index: 4;
+      display: none;
     }
-    .eval-bar-score.top { top: 3px; color: #f8fafc; text-shadow: 0 1px 2px rgba(0,0,0,0.85); }
-    .eval-bar-score.bottom { bottom: 3px; color: #0f172a; text-shadow: 0 1px 1px rgba(255,255,255,0.6); }
+
+    /* Interactive Sandbox Banner in Review */
+    .review-sandbox-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #dbeafe;
+      font-size: 0.74rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .review-sandbox-bar.show { display: flex; }
 
     /* Horizontal White/Black Advantage Bar inside Review Panel */
     .review-adv-box {
@@ -2852,32 +3066,43 @@
 
           <!-- Panel Mode VS Mbah Jarwo -->
           <div id="aiPanel">
-            <div class="panel-title">
-              <span>Level Mbah Jarwo</span>
-              <span id="engineStatus" style="color:#6ee7b7;text-transform:none;letter-spacing:0;">Siap</span>
+            <div class="jarwo-heading">
+              <span class="jarwo-heading-title">
+                <span class="jarwo-heading-icon" aria-hidden="true">♞</span>
+                <span>Kekuatan Mbah Jarwo</span>
+              </span>
+              <span id="engineStatus" class="engine-pill">Siap</span>
             </div>
 
-            <div class="level-group" role="group" aria-label="Pilih Level">
-              <button class="level-btn" data-level="santai" type="button">
-                <strong>Santai</strong>
-                <span>Mudah</span>
-              </button>
-              <button class="level-btn active" data-level="ronda" type="button">
-                <strong>Ronda</strong>
-                <span>Sedang</span>
-              </button>
-              <button class="level-btn" data-level="serius" type="button">
-                <strong>Serius</strong>
-                <span>Susah</span>
-              </button>
+            <div id="levelMeterCard" class="level-meter-card">
+              <div class="level-meter-top">
+                <div class="level-meter-left">
+                  <span id="aiLevelBadge" class="level-badge">Lv. 4</span>
+                  <span id="aiLevelName" class="level-name">Sedang</span>
+                </div>
+                <span id="aiLevelDesc" class="level-desc">Ronda malam santai</span>
+              </div>
+              <div class="level-slider-wrap">
+                <input id="aiLevelSlider" class="level-slider" type="range" min="1" max="8" step="1" value="4" aria-label="Pilih Level Mbah Jarwo 1 sampai 8" />
+              </div>
+              <div class="level-ticks" role="group" aria-label="Pintasan Level 1 sampai 8">
+                <button class="level-tick" data-lvl="1" type="button">1</button>
+                <button class="level-tick" data-lvl="2" type="button">2</button>
+                <button class="level-tick" data-lvl="3" type="button">3</button>
+                <button class="level-tick active" data-lvl="4" type="button">4</button>
+                <button class="level-tick" data-lvl="5" type="button">5</button>
+                <button class="level-tick" data-lvl="6" type="button">6</button>
+                <button class="level-tick" data-lvl="7" type="button">7</button>
+                <button class="level-tick" data-lvl="8" type="button">8</button>
+              </div>
             </div>
 
             <div class="panel-title" style="margin-top:2px;">
               <span>Main Sebagai</span>
             </div>
-            <div class="side-row">
-              <button id="btnPlayWhite" class="side-btn active" type="button">♔ Putih</button>
-              <button id="btnPlayBlack" class="side-btn" type="button">♚ Hitam</button>
+            <div class="side-row" role="group" aria-label="Pilih Warna Bidak">
+              <button id="btnPlayWhite" class="side-btn active" type="button" aria-pressed="true"><span class="side-led" aria-hidden="true"></span><span>♔ Putih</span></button>
+              <button id="btnPlayBlack" class="side-btn" type="button" aria-pressed="false"><span class="side-led" aria-hidden="true"></span><span>♚ Hitam</span></button>
             </div>
 
             <div class="panel-title" style="margin-top:2px;">
@@ -3085,6 +3310,10 @@
                 <span id="reviewAdvDelta" class="review-adv-delta">Δ 0.00</span>
                 <span id="reviewAdvPctB">Hitam 50%</span>
               </div>
+            </div>
+            <div id="reviewSandboxBar" class="review-sandbox-bar" role="status">
+              <span id="reviewSandboxTxt">🧪 Mode Coba Varian aktif</span>
+              <button id="btnResetSandbox" class="ctrl-btn" type="button" style="padding:3px 8px;font-size:0.7rem;border-color:rgba(96,165,250,0.5);color:#dbeafe;">↩ Kembali</button>
             </div>
             <div id="reviewMoveCoach" class="review-move-coach">
               Pilih langkah di Catatan Langkah atau klik tombol ◀ / ▶ untuk melihat analisis tiap langkah.
@@ -4128,15 +4357,28 @@
         return best;
       }
 
-      function pickAIMove(game, level) {
+      const AI_LEVEL_PROFILES = {
+        1: { num: 1, name: 'Sangat Mudah', short: 'Sangat Mudah', desc: 'Baru pegang bidak', tier: 'santai', color: '#34d399', glow: 'rgba(52,211,153,0.36)', bookProb: 0.25, depth: 1, quiesce: false, pool: 6, topProb: 0.35, cpBand: 160, delay: 290 },
+        2: { num: 2, name: 'Mudah', short: 'Mudah', desc: 'Santai sambil ngopi', tier: 'santai', color: '#2dd4bf', glow: 'rgba(45,212,191,0.36)', bookProb: 0.48, depth: 1, quiesce: false, pool: 4, topProb: 0.58, cpBand: 110, delay: 330 },
+        3: { num: 3, name: 'Cukup', short: 'Cukup', desc: 'Pemanasan sore', tier: 'ronda', color: '#38bdf8', glow: 'rgba(56,189,248,0.36)', bookProb: 0.68, depth: 2, quiesce: true, pool: 4, topProb: 0.62, cpBand: 75, delay: 370 },
+        4: { num: 4, name: 'Sedang', short: 'Sedang', desc: 'Ronda malam santai', tier: 'ronda', color: '#fbbf24', glow: 'rgba(251,191,36,0.36)', bookProb: 0.85, depth: 2, quiesce: true, pool: 3, topProb: 0.72, cpBand: 38, delay: 410 },
+        5: { num: 5, name: 'Lumayan', short: 'Lumayan', desc: 'Mulai baca taktik', tier: 'ronda', color: '#fb923c', glow: 'rgba(251,146,60,0.38)', bookProb: 0.92, depth: 2, quiesce: true, pool: 2, topProb: 0.82, cpBand: 18, delay: 440 },
+        6: { num: 6, name: 'Sulit', short: 'Sulit', desc: 'Jagoan pos kamling', tier: 'serius', color: '#f87171', glow: 'rgba(248,113,113,0.40)', bookProb: 0.96, depth: 3, quiesce: true, pool: 2, topProb: 0.88, cpBand: 22, delay: 470 },
+        7: { num: 7, name: 'Sangat Sulit', short: 'Sangat Sulit', desc: 'Master warung kopi', tier: 'serius', color: '#f43f5e', glow: 'rgba(244,63,94,0.44)', bookProb: 1.0, depth: 3, quiesce: true, pool: 2, topProb: 0.94, cpBand: 8, delay: 500 },
+        8: { num: 8, name: 'Mode Dukun 🔮', short: 'Mode Dukun', desc: 'Sakti mandraguna', tier: 'serius', color: '#c084fc', glow: 'rgba(192,132,252,0.52)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 1.0, cpBand: 0, delay: 520 }
+      };
+
+      function pickAIMove(game, level, levelNum) {
         const legal = game.generateLegalMoves(false);
         if (legal.length === 0) return null;
+
+        const num = Math.max(1, Math.min(8, Number(levelNum) || (level === 'santai' ? 2 : (level === 'serius' ? 7 : 4))));
+        const prof = AI_LEVEL_PROFILES[num] || AI_LEVEL_PROFILES[4];
 
         // 1. Check Opening Book "Gaya Jarwo"
         const uciSeq = game.history.map(h => h.uci).join(' ');
         const bookEntry = OPENING_BOOK[uciSeq];
-        const bookProb = level === 'santai' ? 0.45 : (level === 'ronda' ? 0.85 : 1.0);
-        if (bookEntry && Math.random() < bookProb) {
+        if (bookEntry && Math.random() < prof.bookProb) {
           const candidates = bookEntry.moves
             .map(uci => legal.find(m => moveToUci(m) === uci))
             .filter(Boolean);
@@ -4146,16 +4388,15 @@
           }
         }
 
-        // 2. Search by Pos Kamling level
-        const depth = level === 'santai' ? 1 : (level === 'ronda' ? 2 : 3);
-        const useQuiesce = level !== 'santai';
+        // 2. Search scaled by Level 1..8
+        const depth = prof.depth;
+        const useQuiesce = prof.quiesce;
         legal.sort((a, b) => scoreMoveOrder(b) - scoreMoveOrder(a));
 
         const scored = [];
         for (let i = 0; i < legal.length; i++) {
           const m = legal[i];
           const snap = game.makeMoveInternal(m);
-          // Avoid immediate threefold repetition if winning
           const repPenalty = (game.posCounts[game.positionKey()] || 0) >= 2 ? -25 : 0;
           const sc = -negamax(game, depth - 1, -40000, 40000, useQuiesce) + repPenalty;
           game.unmakeMoveInternal(snap);
@@ -4164,23 +4405,23 @@
 
         scored.sort((a, b) => b.score - a.score);
 
-        // Controlled human-like variety for Santai & Ronda
-        if (level === 'santai') {
-          const poolSize = Math.min(4, scored.length);
-          const idx = Math.random() < 0.55 ? 0 : Math.floor(Math.random() * poolSize);
+        // Mode Dukun (Lv 8): zero randomness, pure optimal line
+        if (num >= 8) {
+          return { move: scored[0].move, score: scored[0].score };
+        }
+        // Beginner tiers (Lv 1-2): occasional human-like inaccuracy
+        if (num <= 2) {
+          const poolSize = Math.min(prof.pool, scored.length);
+          const idx = Math.random() < prof.topProb ? 0 : Math.floor(Math.random() * poolSize);
           return { move: scored[idx].move, score: scored[idx].score };
         }
-        if (level === 'ronda') {
-          const bestScore = scored[0].score;
-          const nearBest = scored.filter(x => x.score >= bestScore - 35);
-          const pick = nearBest[Math.floor(Math.random() * Math.min(3, nearBest.length))];
-          return { move: pick.move, score: pick.score };
-        }
-
-        // Serius: always best (random tie-break only within 8 cp)
+        // Intermediate to Master tiers (Lv 3-7): banded near-best selection
         const bestScore = scored[0].score;
-        const ties = scored.filter(x => x.score >= bestScore - 8);
-        const pick = ties[Math.floor(Math.random() * ties.length)];
+        const nearBest = scored.filter(x => x.score >= bestScore - prof.cpBand);
+        const cap = Math.min(prof.pool, nearBest.length);
+        const pick = (Math.random() < prof.topProb || cap <= 1)
+          ? nearBest[0]
+          : nearBest[Math.floor(Math.random() * cap)];
         return { move: pick.move, score: pick.score };
       }
 
@@ -4271,6 +4512,7 @@
       const game = new ChessGame();
       let playerColor = 'w';
       let flipped = false;
+      let aiLevelNum = 4;
       let level = 'ronda';
       let selectedSq = null;
       let legalForSelected = [];
@@ -4289,8 +4531,8 @@
       const aiRoomStatusPillEl = document.getElementById('aiRoomStatusPill');
 
       function updateAiRoomHeader() {
-        const lvlNames = { santai: 'Santai', ronda: 'Ronda', serius: 'Serius' };
-        if (aiRoomTitleEl) aiRoomTitleEl.textContent = 'VS Mbah Jarwo • ' + (lvlNames[level] || 'Ronda');
+        const prof = AI_LEVEL_PROFILES[aiLevelNum] || AI_LEVEL_PROFILES[4];
+        if (aiRoomTitleEl) aiRoomTitleEl.textContent = 'VS Mbah Jarwo • Lv.' + prof.num + ' ' + prof.short;
         if (aiRoomMetaEl) {
           const sideLabel = playerColor === 'w' ? 'Putih' : 'Hitam';
           const tcLabel = aiTcConfig.key === 'none' ? 'Bebas (∞)' : ((TC_CATEGORIES[aiTcConfig.key]?.label || 'Kostum') + ' ' + aiTcConfig.short);
@@ -4798,7 +5040,8 @@
         const lastSnap = dispGame.history[dispGame.history.length - 1];
         const lastMove = lastSnap ? lastSnap.move : null;
         const checkedKing = dispGame.inCheck(dispGame.turn) ? dispGame.findKing(dispGame.turn) : null;
-        const canInteract = gameStage === 'playing' && !matchEnded && !disp.isViewingHistory && !(reviewState && reviewState.active);
+        const isReviewInteractive = Boolean(reviewState && reviewState.active && !reviewState.running);
+        const canInteract = isReviewInteractive || (gameStage === 'playing' && !matchEnded && !disp.isViewingHistory);
 
         const revItem = disp.reviewItem;
         const bestHint = (revItem && revItem.bestUci && revItem.bestUci !== revItem.uci && ['good', 'inaccuracy', 'mistake', 'blunder'].includes(revItem.cls))
@@ -4830,7 +5073,7 @@
             }
 
             let cls = 'square ' + (isLight ? 'light' : 'dark');
-            if (canInteract && piece && pieceColor(piece) === playerColor) cls += ' own-piece';
+            if (canInteract && piece && (isReviewInteractive ? pieceColor(piece) === dispGame.turn : pieceColor(piece) === playerColor)) cls += ' own-piece';
             if (isLast) cls += ' last-move';
             if (pmFromHit) cls += ' premove-from';
             if (pmToSteps.length > 0) cls += ' premove-to';
@@ -5052,7 +5295,8 @@
         engineStatusEl.textContent = 'Mikir...';
         btnUndo.disabled = true;
 
-        const delay = level === 'santai' ? 320 : (level === 'ronda' ? 420 : 480);
+        const profNow = AI_LEVEL_PROFILES[aiLevelNum] || AI_LEVEL_PROFILES[4];
+        const delay = profNow.delay || 410;
         clearTimeout(aiTimer);
         aiTimer = setTimeout(() => {
           if (matchEnded) {
@@ -5060,7 +5304,7 @@
             jarwoDotEl.classList.remove('thinking');
             return;
           }
-          const res = pickAIMove(game, level);
+          const res = pickAIMove(game, level, aiLevelNum);
           aiThinking = false;
           jarwoDotEl.classList.remove('thinking');
           engineStatusEl.textContent = 'Siap';
@@ -5150,6 +5394,8 @@
         openingBadgeEl.style.display = 'none';
         btnPlayWhite.classList.toggle('active', playerColor === 'w');
         btnPlayBlack.classList.toggle('active', playerColor === 'b');
+        btnPlayWhite.setAttribute('aria-pressed', String(playerColor === 'w'));
+        btnPlayBlack.setAttribute('aria-pressed', String(playerColor === 'b'));
         setSidebarView('playing');
         renderBoard();
 
@@ -5205,6 +5451,27 @@
 
       boardEl.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
+        // Mode Coba Varian (Sandbox) saat Review aktif
+        if (reviewState && reviewState.active && !reviewState.running) {
+          const sqEl = e.target.closest('.square');
+          if (!sqEl) return;
+          const r = Number(sqEl.dataset.r);
+          const c = Number(sqEl.dataset.c);
+          const disp = getDisplayBoardState();
+          const dg = disp.gameObj;
+          if (dg.getGameStatus().over) return;
+          const piece = dg.board[r][c];
+          if (!piece || pieceColor(piece) !== dg.turn) return;
+          SoundFX.init();
+          dragState = {
+            fr: r, fc: c, piece: piece,
+            isPremove: false, isReviewSandbox: true,
+            startX: e.clientX, startY: e.clientY,
+            active: false, ghostEl: null, pointerId: e.pointerId,
+            sqSize: sqEl.getBoundingClientRect().width
+          };
+          return;
+        }
         if (gameStage === 'setup') {
           if (gameMode === 'ai' && !(reviewState && reviewState.active)) nudgeStartButton();
           return;
@@ -5251,7 +5518,11 @@
         if (!dragState.active) {
           if (Math.hypot(dx, dy) < 6) return;
           dragState.active = true;
-          if (dragState.isPremove) {
+          if (dragState.isReviewSandbox) {
+            selectedSq = { r: dragState.fr, c: dragState.fc };
+            const dg = getDisplayBoardState().gameObj;
+            legalForSelected = dg.generateLegalMoves(false).filter(m => m.fr === dragState.fr && m.fc === dragState.fc);
+          } else if (dragState.isPremove) {
             premoveSelectedSq = { r: dragState.fr, c: dragState.fc };
             premoveTargets = generatePremoveTargets(getPremoveProjectedBoard(), dragState.fr, dragState.fc, playerColor);
           } else {
@@ -5293,6 +5564,7 @@
         if (!dragState || e.pointerId !== dragState.pointerId) return;
         const wasActive = dragState.active;
         const wasPremove = Boolean(dragState.isPremove);
+        const wasReviewSandbox = Boolean(dragState.isReviewSandbox);
         const fr = dragState.fr, fc = dragState.fc;
         const dropSq = wasActive ? getSquareFromPoint(e.clientX, e.clientY) : null;
         clearDragVisuals();
@@ -5301,6 +5573,20 @@
         if (!wasActive) return;
         suppressNextClick = true;
         setTimeout(() => { suppressNextClick = false; }, 120);
+
+        if (wasReviewSandbox) {
+          if (dropSq) {
+            const matching = legalForSelected.filter(m => m.tr === dropSq.r && m.tc === dropSq.c);
+            if (matching.length > 0) {
+              skipNextMoveAnim = true;
+              const chosen = matching.find(m => m.promo && m.promo.toLowerCase() === 'q') || matching[0];
+              executeReviewSandboxMove(chosen);
+              return;
+            }
+          }
+          renderBoard();
+          return;
+        }
 
         if (matchEnded || (clockState.baseMs > 0 && (playerColor === 'w' ? clockState.wMs : clockState.bMs) <= 0)) {
           renderBoard();
@@ -5336,6 +5622,42 @@
 
       boardEl.addEventListener('click', (e) => {
         if (suppressNextClick) return;
+        // Klik-jalan Mode Coba Varian (Sandbox) saat Review aktif
+        if (reviewState && reviewState.active && !reviewState.running) {
+          const sqEl = e.target.closest('.square');
+          if (!sqEl) return;
+          const disp = getDisplayBoardState();
+          const dg = disp.gameObj;
+          if (dg.getGameStatus().over) return;
+          SoundFX.init();
+          const r = Number(sqEl.dataset.r);
+          const c = Number(sqEl.dataset.c);
+
+          if (selectedSq) {
+            const matching = legalForSelected.filter(m => m.tr === r && m.tc === c);
+            if (matching.length > 0) {
+              const chosen = matching.find(m => m.promo && m.promo.toLowerCase() === 'q') || matching[0];
+              executeReviewSandboxMove(chosen);
+              return;
+            }
+          }
+          const clickedPiece = dg.board[r][c];
+          if (clickedPiece && pieceColor(clickedPiece) === dg.turn) {
+            if (selectedSq && selectedSq.r === r && selectedSq.c === c) {
+              selectedSq = null;
+              legalForSelected = [];
+            } else {
+              selectedSq = { r, c };
+              legalForSelected = dg.generateLegalMoves(false).filter(m => m.fr === r && m.fc === c);
+            }
+            renderBoard();
+          } else {
+            selectedSq = null;
+            legalForSelected = [];
+            renderBoard();
+          }
+          return;
+        }
         if (gameStage === 'setup') return;
         if (matchEnded || pendingPromo) return;
         if (isHistoryLocked()) return;
@@ -5421,20 +5743,51 @@
         if (chosen) executePlayerMove(chosen);
       });
 
-      document.querySelectorAll('.level-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          level = btn.dataset.level;
-          document.querySelectorAll('.level-btn').forEach(b => b.classList.toggle('active', b === btn));
-          const names = { santai: 'Santai Ngopi (Mudah)', ronda: 'Ronda Malam (Sedang)', serius: 'Mbah Jarwo Serius (Susah)' };
-          showToast('Level: ' + names[level]);
-        });
+      const aiLevelSliderEl = document.getElementById('aiLevelSlider');
+      const levelMeterCardEl = document.getElementById('levelMeterCard');
+      const aiLevelBadgeEl = document.getElementById('aiLevelBadge');
+      const aiLevelNameEl = document.getElementById('aiLevelName');
+      const aiLevelDescEl = document.getElementById('aiLevelDesc');
+      const levelTickBtns = document.querySelectorAll('.level-tick');
+
+      function applyAiLevel(lvlNum, announce) {
+        const num = Math.max(1, Math.min(8, Number(lvlNum) || 4));
+        const prof = AI_LEVEL_PROFILES[num] || AI_LEVEL_PROFILES[4];
+        aiLevelNum = num;
+        level = prof.tier;
+        if (aiLevelSliderEl && Number(aiLevelSliderEl.value) !== num) aiLevelSliderEl.value = String(num);
+        if (aiLevelBadgeEl) aiLevelBadgeEl.textContent = 'Lv. ' + num;
+        if (aiLevelNameEl) aiLevelNameEl.textContent = prof.name;
+        if (aiLevelDescEl) aiLevelDescEl.textContent = prof.desc;
+        if (levelMeterCardEl) {
+          const pct = ((num - 1) / 7) * 100;
+          levelMeterCardEl.style.setProperty('--lvl-color', prof.color);
+          levelMeterCardEl.style.setProperty('--lvl-glow', prof.glow);
+          levelMeterCardEl.style.setProperty('--lvl-pct', pct.toFixed(2) + '%');
+          levelMeterCardEl.classList.toggle('dukun-mode', num === 8);
+        }
+        levelTickBtns.forEach(t => t.classList.toggle('active', Number(t.dataset.lvl) === num));
+        if (announce) {
+          showToast('Mbah Jarwo Lv.' + num + ': ' + prof.name + ' (' + prof.desc + ')');
+        }
+      }
+
+      if (aiLevelSliderEl) {
+        aiLevelSliderEl.addEventListener('input', () => applyAiLevel(aiLevelSliderEl.value, false));
+        aiLevelSliderEl.addEventListener('change', () => applyAiLevel(aiLevelSliderEl.value, true));
+      }
+      levelTickBtns.forEach(btn => {
+        btn.addEventListener('click', () => applyAiLevel(btn.dataset.lvl, true));
       });
+      applyAiLevel(aiLevelNum, false);
 
       btnPlayWhite.addEventListener('click', () => {
         playerColor = 'w';
         flipped = false;
         btnPlayWhite.classList.add('active');
         btnPlayBlack.classList.remove('active');
+        btnPlayWhite.setAttribute('aria-pressed', 'true');
+        btnPlayBlack.setAttribute('aria-pressed', 'false');
         renderBoard();
       });
       btnPlayBlack.addEventListener('click', () => {
@@ -5442,6 +5795,8 @@
         flipped = true;
         btnPlayWhite.classList.remove('active');
         btnPlayBlack.classList.add('active');
+        btnPlayWhite.setAttribute('aria-pressed', 'false');
+        btnPlayBlack.setAttribute('aria-pressed', 'true');
         renderBoard();
       });
       if (btnStartAiMatch) {
@@ -6986,7 +7341,102 @@
         return reviewState.active || (viewPly !== null && viewPly < src.history.length);
       }
 
+      const reviewSandbox = {
+        active: false,
+        game: null,
+        basePly: 0,
+        evalCp: 0,
+        prevCp: null,
+        bestUci: '',
+        bestSan: '',
+        lastSan: '',
+        lastColor: 'w'
+      };
+      const reviewSandboxBarEl = document.getElementById('reviewSandboxBar');
+      const reviewSandboxTxtEl = document.getElementById('reviewSandboxTxt');
+      const btnResetSandbox = document.getElementById('btnResetSandbox');
+
+      function clearReviewSandbox(silent) {
+        reviewSandbox.active = false;
+        reviewSandbox.game = null;
+        reviewSandbox.bestUci = '';
+        reviewSandbox.bestSan = '';
+        reviewSandbox.lastSan = '';
+        reviewSandbox.prevCp = null;
+        selectedSq = null;
+        legalForSelected = [];
+        if (reviewSandboxBarEl) reviewSandboxBarEl.classList.remove('show');
+        if (!silent) renderBoard();
+      }
+
+      function executeReviewSandboxMove(move) {
+        if (!reviewState.active || reviewState.running) return;
+        const disp = getDisplayBoardState();
+        if (!reviewSandbox.active) {
+          const src = getActiveHistorySource();
+          const ucis = src.history.map(h => h.uci);
+          reviewSandbox.game = buildGameFromUcis(ucis, disp.ply);
+          reviewSandbox.basePly = disp.ply;
+          reviewSandbox.active = true;
+          reviewSandbox.prevCp = disp.reviewItem ? disp.reviewItem.evalAfter : evaluateBoard(reviewSandbox.game);
+        } else {
+          reviewSandbox.prevCp = reviewSandbox.evalCp;
+        }
+
+        const sg = reviewSandbox.game;
+        const legal = sg.generateLegalMoves(false);
+        const exact = legal.find(m =>
+          m.fr === move.fr && m.fc === move.fc && m.tr === move.tr && m.tc === move.tc &&
+          (!move.promo || (m.promo && m.promo.toLowerCase() === move.promo.toLowerCase()))
+        );
+        if (!exact) return;
+
+        reviewSandbox.lastColor = sg.turn;
+        const snap = sg.commitMove(exact);
+        reviewSandbox.lastSan = snap.san;
+        selectedSq = null;
+        legalForSelected = [];
+
+        if (snap.gaveCheck) SoundFX.play('check');
+        else if (exact.captured) SoundFX.play('capture');
+        else if (exact.castle) SoundFX.play('castle');
+        else SoundFX.play('move');
+
+        // Evaluasi instan posisi coba varian + cari saran balasan terbaik
+        const st = sg.getGameStatus();
+        if (st.over) {
+          reviewSandbox.evalCp = st.type === 'checkmate' ? (st.winner === 'w' ? 9999 : -9999) : 0;
+          reviewSandbox.bestUci = '';
+          reviewSandbox.bestSan = '';
+        } else {
+          const loc = localAnalyzePosition(sg, 2);
+          reviewSandbox.evalCp = loc.cp;
+          reviewSandbox.bestUci = loc.bestUci || '';
+          reviewSandbox.bestSan = '';
+          if (reviewSandbox.bestUci) {
+            const nextLegal = sg.generateLegalMoves(false);
+            const bm = nextLegal.find(m => (sqToAlg(m.fr, m.fc) + sqToAlg(m.tr, m.tc) + (m.promo ? m.promo.toLowerCase() : '')) === reviewSandbox.bestUci);
+            if (bm) reviewSandbox.bestSan = sg.formatSAN(bm, nextLegal);
+          }
+        }
+        renderBoard();
+      }
+
+      if (btnResetSandbox) {
+        btnResetSandbox.addEventListener('click', () => clearReviewSandbox(false));
+      }
+
       function getDisplayBoardState() {
+        if (reviewState.active && reviewSandbox.active && reviewSandbox.game) {
+          return {
+            gameObj: reviewSandbox.game,
+            ply: reviewSandbox.basePly,
+            total: getActiveHistorySource().history.length,
+            isViewingHistory: false,
+            reviewItem: null,
+            isSandbox: true
+          };
+        }
         const src = getActiveHistorySource();
         const total = src.history.length;
         const ply = getDisplayPly(total);
@@ -6999,7 +7449,7 @@
         const reviewItem = (reviewState.active && ply > 0 && reviewState.results[ply - 1])
           ? reviewState.results[ply - 1]
           : null;
-        return { gameObj, ply, total, isViewingHistory, reviewItem };
+        return { gameObj, ply, total, isViewingHistory, reviewItem, isSandbox: false };
       }
 
       function updateReplayButtons(total, activePly) {
@@ -7028,6 +7478,7 @@
       }
 
       function stepToPly(targetPly) {
+        if (reviewSandbox.active) clearReviewSandbox(true);
         const src = getActiveHistorySource();
         const total = src.history.length;
         const prevPly = getDisplayPly(total);
@@ -7120,6 +7571,33 @@
         }
         if (evalBarWrapEl) evalBarWrapEl.classList.add('visible');
         const disp = getDisplayBoardState();
+        if (disp.isSandbox) {
+          if (reviewSandboxBarEl) reviewSandboxBarEl.classList.add('show');
+          if (reviewSandboxTxtEl) {
+            reviewSandboxTxtEl.textContent = '🧪 Coba Varian (dari langkah ' + reviewSandbox.basePly + ')';
+          }
+          updateEvalBar(reviewSandbox.evalCp, reviewSandbox.prevCp);
+          if (reviewMoveCoachEl) {
+            const sideTxt = reviewSandbox.lastColor === 'w' ? 'Putih' : 'Hitam';
+            const evalTxt = Math.abs(reviewSandbox.evalCp) >= 9000
+              ? (reviewSandbox.evalCp > 0 ? 'Skakmat Putih' : 'Skakmat Hitam')
+              : ((reviewSandbox.evalCp >= 0 ? '+' : '') + (reviewSandbox.evalCp / 100).toFixed(2));
+            const replyHtml = reviewSandbox.bestSan
+              ? `<div class="coach-best">Balasan terkuat engine: <strong>${escapeHtml(reviewSandbox.bestSan)}</strong> (panah biru di papan)</div>`
+              : '';
+            reviewMoveCoachEl.innerHTML = `
+              <div class="coach-head">
+                <span class="coach-icon" style="background:#3b82f6;">🧪</span>
+                <span>Coba Varian • ${sideTxt}: <strong>${escapeHtml(reviewSandbox.lastSan)}</strong></span>
+                <span style="margin-left:auto;font-family:monospace;color:#93c5fd;">${evalTxt}</span>
+              </div>
+              <div>Gerakkan bidak lagi untuk lanjut uji varian, atau klik <strong>↩ Kembali</strong> ke langkah asli.</div>
+              ${replyHtml}
+            `;
+          }
+          return;
+        }
+        if (reviewSandboxBarEl) reviewSandboxBarEl.classList.remove('show');
         const item = disp.reviewItem;
         if (!item) {
           updateEvalBar(20, null);
@@ -7137,7 +7615,7 @@
         let bestHtml = '';
         if (item.bestSan) {
           if (item.bestUci !== item.uci) {
-            bestHtml = `<div class="coach-best">Saran terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong> (panah hijau di papan)</div>`;
+            bestHtml = `<div class="coach-best">Saran terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong> (panah biru di papan — klik/geser bidak untuk coba varian)</div>`;
           } else {
             bestHtml = `<div class="coach-best" style="color:#86efac;">✓ Sesuai saran terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong></div>`;
           }
@@ -7421,6 +7899,7 @@
       }
 
       function exitReviewMode(silent) {
+        clearReviewSandbox(true);
         reviewState.cancelToken++;
         reviewState.active = false;
         reviewState.running = false;
@@ -7756,67 +8235,62 @@
         return { x: vc * 100 + 50, y: vr * 100 + 50 };
       }
 
+      function buildUnifiedArrowPolygon(fr, fc, tr, tc, fillRgba) {
+        const p1 = sqCenterXY(fr, fc);
+        const p2 = sqCenterXY(tr, tc);
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 12) return '';
+        const ux = dx / len, uy = dy / len;
+        const px = -uy, py = ux;
+        // Proporsi ramping & elegan ala Lichess (1 poligon utuh tanpa sambungan tumpang tindih)
+        const shaftHalf = 7.5;
+        const headHalf = 22;
+        const headLen = 32;
+        const sx = p1.x + ux * 18;
+        const sy = p1.y + uy * 18;
+        const tipX = p2.x - ux * 10;
+        const tipY = p2.y - uy * 10;
+        const neckX = tipX - ux * headLen;
+        const neckY = tipY - uy * headLen;
+        const pts = [
+          `${(sx + px * shaftHalf).toFixed(1)},${(sy + py * shaftHalf).toFixed(1)}`,
+          `${(neckX + px * shaftHalf).toFixed(1)},${(neckY + py * shaftHalf).toFixed(1)}`,
+          `${(neckX + px * headHalf).toFixed(1)},${(neckY + py * headHalf).toFixed(1)}`,
+          `${tipX.toFixed(1)},${tipY.toFixed(1)}`,
+          `${(neckX - px * headHalf).toFixed(1)},${(neckY - py * headHalf).toFixed(1)}`,
+          `${(neckX - px * shaftHalf).toFixed(1)},${(neckY - py * shaftHalf).toFixed(1)}`,
+          `${(sx - px * shaftHalf).toFixed(1)},${(sy - py * shaftHalf).toFixed(1)}`
+        ].join(' ');
+        return `<polygon points="${pts}" fill="${fillRgba}" stroke="none" />`;
+      }
+
       function renderBoardArrows() {
         if (!boardArrowsSvg) return;
         let svg = '';
-        // Panah hijau otomatis saran langkah terbaik engine saat Mode Review
+        // Panah biru transparan elegan ala Lichess untuk saran terbaik engine (Review & Coba Varian)
         if (reviewState && reviewState.active) {
           const disp = getDisplayBoardState();
-          const revItem = disp && disp.reviewItem;
-          if (revItem && revItem.bestUci && revItem.bestUci !== revItem.uci) {
-            const bh = parseUciSquares(revItem.bestUci);
+          let targetBestUci = '';
+          if (disp && disp.isSandbox) {
+            targetBestUci = reviewSandbox.bestUci || '';
+          } else if (disp && disp.reviewItem && disp.reviewItem.bestUci && disp.reviewItem.bestUci !== disp.reviewItem.uci) {
+            targetBestUci = disp.reviewItem.bestUci;
+          }
+          if (targetBestUci) {
+            const bh = parseUciSquares(targetBestUci);
             if (bh) {
-              const p1 = sqCenterXY(bh.fr, bh.fc);
-              const p2 = sqCenterXY(bh.tr, bh.tc);
-              const dx = p2.x - p1.x;
-              const dy = p2.y - p1.y;
-              const len = Math.hypot(dx, dy);
-              if (len >= 10) {
-                const ux = dx / len, uy = dy / len;
-                const headLen = 38;
-                const headW = 26;
-                const sx = p1.x + ux * 16;
-                const sy = p1.y + uy * 16;
-                const ex = p2.x - ux * headLen;
-                const ey = p2.y - uy * headLen;
-                const px = -uy, py = ux;
-                const tipX = p2.x - ux * 5;
-                const tipY = p2.y - uy * 5;
-                const b1x = ex + px * headW, b1y = ey + py * headW;
-                const b2x = ex - px * headW, b2y = ey - py * headW;
-                // Outline gelap halus agar panah hijau tajam di petak terang maupun gelap
-                svg += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="rgba(6, 78, 59, 0.72)" stroke-width="22" stroke-linecap="round" />`;
-                svg += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="rgba(34, 197, 94, 0.92)" stroke-width="15" stroke-linecap="round" />`;
-                svg += `<polygon points="${tipX},${tipY} ${b1x},${b1y} ${b2x},${b2y}" fill="rgba(34, 197, 94, 0.96)" stroke="rgba(6, 78, 59, 0.75)" stroke-width="3" stroke-linejoin="round" />`;
-              }
+              svg += buildUnifiedArrowPolygon(bh.fr, bh.fc, bh.tr, bh.tc, 'rgba(96, 145, 224, 0.58)');
             }
           }
         }
         for (const cir of userCircles) {
           const pt = sqCenterXY(cir.r, cir.c);
-          svg += `<circle cx="${pt.x}" cy="${pt.y}" r="42" fill="none" stroke="rgba(251, 191, 36, 0.85)" stroke-width="8" />`;
+          svg += `<circle cx="${pt.x}" cy="${pt.y}" r="41" fill="none" stroke="rgba(245, 158, 11, 0.65)" stroke-width="6.5" />`;
         }
         for (const ar of userArrows) {
-          const p1 = sqCenterXY(ar.fr, ar.fc);
-          const p2 = sqCenterXY(ar.tr, ar.tc);
-          const dx = p2.x - p1.x;
-          const dy = p2.y - p1.y;
-          const len = Math.hypot(dx, dy);
-          if (len < 10) continue;
-          const ux = dx / len, uy = dy / len;
-          const headLen = 34;
-          const headW = 24;
-          const sx = p1.x + ux * 16;
-          const sy = p1.y + uy * 16;
-          const ex = p2.x - ux * headLen;
-          const ey = p2.y - uy * headLen;
-          const px = -uy, py = ux;
-          const tipX = p2.x - ux * 6;
-          const tipY = p2.y - uy * 6;
-          const b1x = ex + px * headW, b1y = ey + py * headW;
-          const b2x = ex - px * headW, b2y = ey - py * headW;
-          svg += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="rgba(52, 211, 153, 0.78)" stroke-width="16" stroke-linecap="round" />`;
-          svg += `<polygon points="${tipX},${tipY} ${b1x},${b1y} ${b2x},${b2y}" fill="rgba(52, 211, 153, 0.86)" />`;
+          svg += buildUnifiedArrowPolygon(ar.fr, ar.fc, ar.tr, ar.tc, 'rgba(34, 197, 94, 0.56)');
         }
         boardArrowsSvg.innerHTML = svg;
       }
