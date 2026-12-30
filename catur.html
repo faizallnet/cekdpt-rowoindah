@@ -350,7 +350,7 @@
       border: 3px solid #1b4d34;
       box-shadow: var(--shadow);
       background: #143625;
-      touch-action: manipulation;
+      touch-action: none;
       user-select: none;
     }
 
@@ -458,6 +458,46 @@
 
     .square.selected .piece-svg {
       transform: scale(1.07);
+    }
+
+    .square.own-piece {
+      cursor: grab;
+    }
+
+    .square.dragging-src .piece-svg {
+      opacity: 0.22;
+    }
+
+    .square.drag-over::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 0 3px #fbbf24;
+      background: rgba(251, 191, 36, 0.24);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      z-index: 999;
+      transform: translate(-50%, -50%) scale(1.12);
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+      will-change: left, top;
+    }
+
+    .drag-ghost svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    body.is-dragging-piece {
+      cursor: grabbing !important;
+      user-select: none !important;
     }
 
     /* Status Banner Overlay (Game Over) */
@@ -2371,6 +2411,7 @@
             const isTarget = targetMoves.length > 0;
 
             let cls = 'square ' + (isLight ? 'light' : 'dark');
+            if (piece && pieceColor(piece) === playerColor) cls += ' own-piece';
             if (isLast) cls += ' last-move';
             if (isSel) cls += ' selected';
             if (isChk) cls += ' in-check';
@@ -2555,7 +2596,125 @@
       // ============================================================
       // 7. EVENT LISTENERS
       // ============================================================
+      // Drag-and-Drop (Klik Tahan Geser — Mouse PC & Sentuh HP)
+      let dragState = null;
+      let suppressNextClick = false;
+
+      function getSquareFromPoint(clientX, clientY) {
+        const rect = boardEl.getBoundingClientRect();
+        if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+          return null;
+        }
+        const vc = Math.min(7, Math.max(0, Math.floor(((clientX - rect.left) / rect.width) * 8)));
+        const vr = Math.min(7, Math.max(0, Math.floor(((clientY - rect.top) / rect.height) * 8)));
+        return { r: flipped ? 7 - vr : vr, c: flipped ? 7 - vc : vc };
+      }
+
+      function clearDragVisuals() {
+        if (dragState && dragState.ghostEl) {
+          dragState.ghostEl.remove();
+        }
+        document.body.classList.remove('is-dragging-piece');
+        boardEl.querySelectorAll('.dragging-src, .drag-over').forEach(el => {
+          el.classList.remove('dragging-src', 'drag-over');
+        });
+      }
+
+      boardEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (aiThinking || pendingPromo) return;
+        const status = game.getGameStatus();
+        if (status.over || game.turn !== playerColor) return;
+
+        const sqEl = e.target.closest('.square');
+        if (!sqEl) return;
+        const r = Number(sqEl.dataset.r);
+        const c = Number(sqEl.dataset.c);
+        const piece = game.board[r][c];
+        if (!piece || pieceColor(piece) !== playerColor) return;
+
+        SoundFX.init();
+        dragState = {
+          fr: r,
+          fc: c,
+          piece: piece,
+          startX: e.clientX,
+          startY: e.clientY,
+          active: false,
+          ghostEl: null,
+          pointerId: e.pointerId,
+          sqSize: sqEl.getBoundingClientRect().width
+        };
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const dx = e.clientX - dragState.startX;
+        const dy = e.clientY - dragState.startY;
+
+        if (!dragState.active) {
+          if (Math.hypot(dx, dy) < 6) return;
+          dragState.active = true;
+          selectedSq = { r: dragState.fr, c: dragState.fc };
+          legalForSelected = game.generateLegalMoves(false).filter(m => m.fr === dragState.fr && m.fc === dragState.fc);
+          renderBoard();
+
+          const srcEl = boardEl.querySelector(`.square[data-r="${dragState.fr}"][data-c="${dragState.fc}"]`);
+          if (srcEl) srcEl.classList.add('dragging-src');
+
+          const ghost = document.createElement('div');
+          ghost.className = 'drag-ghost';
+          ghost.style.width = dragState.sqSize + 'px';
+          ghost.style.height = dragState.sqSize + 'px';
+          ghost.innerHTML = getPieceSVG(dragState.piece);
+          document.body.appendChild(ghost);
+          dragState.ghostEl = ghost;
+          document.body.classList.add('is-dragging-piece');
+        }
+
+        if (dragState.ghostEl) {
+          dragState.ghostEl.style.left = e.clientX + 'px';
+          dragState.ghostEl.style.top = e.clientY + 'px';
+        }
+
+        boardEl.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+        const hoverSq = getSquareFromPoint(e.clientX, e.clientY);
+        if (hoverSq && legalForSelected.some(m => m.tr === hoverSq.r && m.tc === hoverSq.c)) {
+          const hoverEl = boardEl.querySelector(`.square[data-r="${hoverSq.r}"][data-c="${hoverSq.c}"]`);
+          if (hoverEl) hoverEl.classList.add('drag-over');
+        }
+      });
+
+      function finishDrag(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const wasActive = dragState.active;
+        const dropSq = wasActive ? getSquareFromPoint(e.clientX, e.clientY) : null;
+        clearDragVisuals();
+        dragState = null;
+
+        if (!wasActive) return;
+        suppressNextClick = true;
+        setTimeout(() => { suppressNextClick = false; }, 120);
+
+        if (dropSq) {
+          const matching = legalForSelected.filter(m => m.tr === dropSq.r && m.tc === dropSq.c);
+          if (matching.length > 0) {
+            if (matching.length > 1 && matching[0].promo) {
+              openPromoModal(matching);
+            } else {
+              executePlayerMove(matching[0]);
+            }
+            return;
+          }
+        }
+        renderBoard();
+      }
+
+      window.addEventListener('pointerup', finishDrag);
+      window.addEventListener('pointercancel', finishDrag);
+
       boardEl.addEventListener('click', (e) => {
+        if (suppressNextClick) return;
         if (aiThinking || pendingPromo) return;
         const sqEl = e.target.closest('.square');
         if (!sqEl) return;
