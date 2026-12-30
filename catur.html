@@ -4776,8 +4776,7 @@
             if (isSel) cls += ' selected';
             if (isPmSel) cls += ' premove-selected';
             if (isChk) cls += ' in-check';
-            if (bestHint && bestHint.fr === r && bestHint.fc === c) cls += ' best-hint-from';
-            if (bestHint && bestHint.tr === r && bestHint.tc === c) cls += ' best-hint-to';
+            // Saran langkah terbaik engine ditampilkan lewat panah hijau SVG agar tidak ada kotak nyasar di papan
 
             let inner = '';
             if (vc === 0) inner += `<span class="coord-rank">${8 - r}</span>`;
@@ -6017,6 +6016,11 @@
             let msg;
             try { msg = JSON.parse(ev.data); } catch (e) { return; }
             if (!msg || typeof msg.type !== 'string' || !msg.type.startsWith('chess_')) return;
+
+            if (msg.type === 'chess_ping') {
+              pvpSend({ type: 'chess_pong', ts: msg.ts });
+              return;
+            }
 
             if (msg.type === 'chess_lobby') {
               pvp.rooms = msg.rooms || [];
