@@ -5671,6 +5671,9 @@
           track('buka_jarwo');
         } else if (t.closest('#btnInstallApp, #btnInstallAppMobile')) {
           track('klik_install');
+        } else if (t.closest('.game-play-btn, #sec-game a')) {
+          track('main_game');
+          flushEvents();
         }
       }, true);
 
