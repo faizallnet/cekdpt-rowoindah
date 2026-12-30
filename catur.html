@@ -2428,45 +2428,150 @@
     .side-panel[data-view="review"] #leaderboardCard {
       display: none !important;
     }
-    /* Top Review Commentary Card (replaces Mbah Jarwo banter bar in Review Mode) */
+    /* Top Review Coach Card (Mbah Jarwo jadi Coach di Mode Review — rapi, tanpa scrollbar) */
     .review-top-card {
       display: none;
-      flex-direction: column;
-      justify-content: center;
-      gap: 5px;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
       height: 86px;
       min-height: 86px;
       max-height: 86px;
-      padding: 9px 14px;
+      padding: 9px 13px;
       background: var(--glass);
-      border: 1px solid rgba(110, 231, 183, 0.24);
+      border: 1px solid rgba(110, 231, 183, 0.28);
       border-radius: var(--radius);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       box-shadow: var(--shadow-glass);
-      overflow-y: auto;
+      overflow: hidden;
+    }
+    .review-coach-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid rgba(245, 198, 108, 0.65);
+      background: rgba(229, 192, 123, 0.14);
+      flex-shrink: 0;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(245, 198, 108, 0.22);
+    }
+    .review-coach-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .review-coach-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -2px;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #052e1f;
+      border: 1.5px solid #0b1c15;
+      line-height: 1.1;
+    }
+    .review-coach-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
     .review-top-card .review-move-coach {
       padding: 0;
       margin: 0;
       border: none;
       background: transparent;
-      font-size: 0.80rem;
-      line-height: 1.4;
+      font-size: 0.78rem;
+      line-height: 1.35;
       color: #e2e8f0;
     }
     .review-top-card .coach-head {
-      margin-bottom: 2px;
-      font-size: 0.83rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+      font-size: 0.82rem;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    .review-top-card .coach-title-txt {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .review-top-card .coach-eval-pill {
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #a7f3d0;
+      flex-shrink: 0;
+    }
+    .review-top-card .coach-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .review-top-card .coach-sub-txt {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .review-top-card .coach-best {
       margin-top: 2px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .review-top-card .review-sandbox-bar {
-      margin: 0;
-      padding: 4px 9px;
-      font-size: 0.74rem;
+    .review-top-card .coach-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .review-top-card .coach-mini-btn {
+      appearance: none;
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      background: rgba(59, 130, 246, 0.18);
+      color: #dbeafe;
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .review-top-card .coach-mini-btn:hover {
+      background: rgba(59, 130, 246, 0.32);
+      border-color: rgba(147, 197, 253, 0.75);
+    }
+    .review-top-card .coach-mini-btn.neutral {
+      border-color: rgba(148, 163, 184, 0.42);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+    }
+    .review-top-card .coach-mini-btn.neutral:hover {
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .main-grid[data-view="review"] #jarwoCard {
@@ -3100,17 +3205,16 @@
           </div>
         </div>
 
-        <!-- Komentar Analisis Langkah (menggantikan kartu Mbah Jarwo saat Mode Review) -->
+        <!-- Coach Mbah Jarwo (tampil saat Mode Review, avatar Mbah Jarwo tetap hadir sebagai pelatih) -->
         <div id="reviewTopCard" class="review-top-card" aria-live="polite">
-          <div id="reviewSandboxBar" class="review-sandbox-bar" role="status">
-            <span id="reviewSandboxTxt">🧪 Mode Coba Varian aktif</span>
-            <span style="display:inline-flex;align-items:center;gap:5px;">
-              <button id="btnUndoSandbox" class="ctrl-btn" type="button" style="padding:2px 8px;font-size:0.7rem;border-color:rgba(148,163,184,0.45);color:#e2e8f0;">↩ Mundur</button>
-              <button id="btnResetSandbox" class="ctrl-btn" type="button" style="padding:2px 8px;font-size:0.7rem;border-color:rgba(96,165,250,0.5);color:#dbeafe;">⟲ Keluar Varian</button>
-            </span>
+          <div id="reviewCoachAvatarWrap" class="review-coach-avatar" title="Coach Mbah Jarwo • Ketuk untuk ganti pose">
+            <img id="reviewCoachAvatarImg" src="" alt="Coach Mbah Jarwo" />
+            <span class="review-coach-badge">COACH</span>
           </div>
-          <div id="reviewMoveCoach" class="review-move-coach">
-            Pilih langkah di Catatan Langkah atau klik tombol ◀ / ▶ untuk melihat analisis tiap langkah.
+          <div class="review-coach-body">
+            <div id="reviewMoveCoach" class="review-move-coach">
+              Pilih langkah di Catatan Langkah atau klik tombol ◀ / ▶ untuk melihat ulasan Coach Mbah Jarwo.
+            </div>
           </div>
         </div>
 
@@ -6079,19 +6183,24 @@
       ];
       const jarwoAvatarImgEl = document.getElementById('jarwoAvatarImg');
       const jarwoAvatarWrapEl = document.getElementById('jarwoAvatarWrap');
+      const reviewCoachAvatarImgEl = document.getElementById('reviewCoachAvatarImg');
+      const reviewCoachAvatarWrapEl = document.getElementById('reviewCoachAvatarWrap');
       let jarwoPoseIdx = Math.floor(Math.random() * AVATAR_JARWO_LIST.length);
 
       function applyJarwoAvatar() {
-        if (jarwoAvatarImgEl && AVATAR_JARWO_LIST[jarwoPoseIdx]) {
-          jarwoAvatarImgEl.src = AVATAR_JARWO_LIST[jarwoPoseIdx];
+        const srcUrl = AVATAR_JARWO_LIST[jarwoPoseIdx];
+        if (!srcUrl) return;
+        if (jarwoAvatarImgEl) jarwoAvatarImgEl.src = srcUrl;
+        if (reviewCoachAvatarImgEl) reviewCoachAvatarImgEl.src = srcUrl;
+      }
+      [jarwoAvatarWrapEl, reviewCoachAvatarWrapEl].forEach(el => {
+        if (el) {
+          el.addEventListener('click', () => {
+            jarwoPoseIdx = (jarwoPoseIdx + 1) % AVATAR_JARWO_LIST.length;
+            applyJarwoAvatar();
+          });
         }
-      }
-      if (jarwoAvatarWrapEl) {
-        jarwoAvatarWrapEl.addEventListener('click', () => {
-          jarwoPoseIdx = (jarwoPoseIdx + 1) % AVATAR_JARWO_LIST.length;
-          applyJarwoAvatar();
-        });
-      }
+      });
       applyJarwoAvatar();
 
       // Kirim log anonim Main Game ke LOG_AKTIVITAS (jika online)
@@ -7464,10 +7573,20 @@
       const reviewMoveCoachEl = document.getElementById('reviewMoveCoach');
       if (reviewMoveCoachEl) {
         reviewMoveCoachEl.addEventListener('click', (e) => {
-          const btn = e.target.closest('.btn-try-best-var');
-          if (!btn) return;
-          const uci = btn.dataset.bestUci;
-          if (uci) tryEngineSuggestedMove(uci);
+          const tryBtn = e.target.closest('.btn-try-best-var');
+          if (tryBtn) {
+            const uci = tryBtn.dataset.bestUci;
+            if (uci) tryEngineSuggestedMove(uci);
+            return;
+          }
+          if (e.target.closest('.btn-sb-undo')) {
+            undoReviewSandboxMove();
+            return;
+          }
+          if (e.target.closest('.btn-sb-exit')) {
+            clearReviewSandbox(false);
+            return;
+          }
         });
       }
       const classSummaryListEl = document.getElementById('classSummaryList');
@@ -7528,10 +7647,6 @@
         lastSan: '',
         lastColor: 'w'
       };
-      const reviewSandboxBarEl = document.getElementById('reviewSandboxBar');
-      const reviewSandboxTxtEl = document.getElementById('reviewSandboxTxt');
-      const btnUndoSandbox = document.getElementById('btnUndoSandbox');
-      const btnResetSandbox = document.getElementById('btnResetSandbox');
 
       function localAnalyzePosition(gameObj, depth = 2) {
         const legal = gameObj.generateLegalMoves(false);
@@ -7563,27 +7678,61 @@
         return { cp: clampedCp, bestUci: bestMove ? moveToUci(bestMove) : '' };
       }
 
+      let sandboxEvalGen = 0;
+
       function refreshSandboxEval(sg) {
+        const myGen = ++sandboxEvalGen;
         const st = sg.getGameStatus();
         if (st.over) {
+          reviewSandbox.evaluating = false;
           reviewSandbox.evalCp = st.type === 'checkmate' ? (st.winner === 'w' ? 9999 : -9999) : 0;
           reviewSandbox.bestUci = '';
           reviewSandbox.bestSan = '';
           return;
         }
-        const loc = localAnalyzePosition(sg, 2);
-        reviewSandbox.evalCp = loc.cp;
-        reviewSandbox.bestUci = loc.bestUci || '';
+
+        // Jalankan Stockfish (mesin yang sama persis dengan Analisis Review) agar eval bar 100% konsisten!
+        reviewSandbox.evaluating = true;
+        reviewSandbox.bestUci = '';
         reviewSandbox.bestSan = '';
-        if (reviewSandbox.bestUci) {
-          const nextLegal = sg.generateLegalMoves(false);
-          const bm = nextLegal.find(m => moveToUci(m) === reviewSandbox.bestUci);
-          if (bm) reviewSandbox.bestSan = sg.formatSAN(bm, nextLegal);
-        }
+        const fen = sg.toFEN();
+        const turnNow = sg.turn;
+
+        (async () => {
+          let sfRes = null;
+          if (typeof initStockfishWorker === 'function' && typeof evalFenWithStockfish === 'function') {
+            const ok = await initStockfishWorker();
+            if (ok && myGen === sandboxEvalGen && reviewSandbox.active) {
+              sfRes = await evalFenWithStockfish(fen, turnNow);
+            }
+          }
+          if (myGen !== sandboxEvalGen || !reviewSandbox.active || !reviewSandbox.game) return;
+          reviewSandbox.evaluating = false;
+
+          if (sfRes && typeof sfRes.cpWhite === 'number') {
+            reviewSandbox.evalCp = sfRes.cpWhite;
+            reviewSandbox.bestUci = sfRes.bestUci || '';
+          } else {
+            // Fallback ke engine lokal hanya jika Stockfish benar-benar offline
+            const loc = localAnalyzePosition(reviewSandbox.game, 2);
+            reviewSandbox.evalCp = loc.cp;
+            reviewSandbox.bestUci = loc.bestUci || '';
+          }
+          reviewSandbox.bestSan = '';
+          if (reviewSandbox.bestUci && reviewSandbox.bestUci !== '(none)') {
+            const nextLegal = reviewSandbox.game.generateLegalMoves(false);
+            const bm = nextLegal.find(m => moveToUci(m) === reviewSandbox.bestUci);
+            if (bm) reviewSandbox.bestSan = reviewSandbox.game.formatSAN(bm, nextLegal);
+          }
+          if (typeof renderBoardArrows === 'function') renderBoardArrows();
+          updateReviewStepUI();
+        })();
       }
 
       function clearReviewSandbox(silent) {
+        sandboxEvalGen++;
         reviewSandbox.active = false;
+        reviewSandbox.evaluating = false;
         reviewSandbox.game = null;
         reviewSandbox.bestUci = '';
         reviewSandbox.bestSan = '';
@@ -7591,7 +7740,6 @@
         reviewSandbox.prevCp = null;
         selectedSq = null;
         legalForSelected = [];
-        if (reviewSandboxBarEl) reviewSandboxBarEl.classList.remove('show');
         if (!silent) renderBoard();
       }
 
@@ -7676,12 +7824,6 @@
         renderBoard();
       }
 
-      if (btnUndoSandbox) {
-        btnUndoSandbox.addEventListener('click', () => undoReviewSandboxMove());
-      }
-      if (btnResetSandbox) {
-        btnResetSandbox.addEventListener('click', () => clearReviewSandbox(false));
-      }
 
       function getDisplayBoardState() {
         if (reviewState.active && reviewSandbox.active && reviewSandbox.game) {
@@ -7829,37 +7971,46 @@
         if (evalBarWrapEl) evalBarWrapEl.classList.add('visible');
         const disp = getDisplayBoardState();
         if (disp.isSandbox) {
-          if (reviewSandboxBarEl) reviewSandboxBarEl.classList.add('show');
-          if (reviewSandboxTxtEl) {
-            reviewSandboxTxtEl.textContent = '🧪 Coba Varian (dari langkah ' + reviewSandbox.basePly + ')';
+          if (!reviewSandbox.evaluating) {
+            updateEvalBar(reviewSandbox.evalCp, reviewSandbox.prevCp);
           }
-          updateEvalBar(reviewSandbox.evalCp, reviewSandbox.prevCp);
           if (reviewMoveCoachEl) {
             const sideTxt = reviewSandbox.lastColor === 'w' ? 'Putih' : 'Hitam';
-            const evalTxt = Math.abs(reviewSandbox.evalCp) >= 9000
-              ? (reviewSandbox.evalCp > 0 ? 'Skakmat Putih' : 'Skakmat Hitam')
-              : ((reviewSandbox.evalCp >= 0 ? '+' : '') + (reviewSandbox.evalCp / 100).toFixed(2));
-            const replyHtml = reviewSandbox.bestSan
-              ? `<div class="coach-best">Balasan terkuat engine: <strong>${escapeHtml(reviewSandbox.bestSan)}</strong> (panah biru di papan)</div>`
-              : '';
+            const evalTxt = reviewSandbox.evaluating
+              ? '⚡ ...'
+              : (Math.abs(reviewSandbox.evalCp) >= 9000
+                  ? (reviewSandbox.evalCp > 0 ? 'Skakmat Putih' : 'Skakmat Hitam')
+                  : ((reviewSandbox.evalCp >= 0 ? '+' : '') + (reviewSandbox.evalCp / 100).toFixed(2)));
+            const subLine = reviewSandbox.evaluating
+              ? 'Stockfish sedang menghitung balasan terkuat...'
+              : (reviewSandbox.bestSan
+                  ? `Balasan terkuat Stockfish: <strong>${escapeHtml(reviewSandbox.bestSan)}</strong> (panah biru di papan) • Geser bidak untuk lanjut`
+                  : 'Geser atau klik bidak untuk lanjut uji varian.');
             reviewMoveCoachEl.innerHTML = `
               <div class="coach-head">
                 <span class="coach-icon" style="background:#3b82f6;">🧪</span>
-                <span>Coba Varian • ${sideTxt}: <strong>${escapeHtml(reviewSandbox.lastSan)}</strong></span>
-                <span style="margin-left:auto;font-family:monospace;color:#93c5fd;">${evalTxt}</span>
+                <span class="coach-title-txt">Varian L.${reviewSandbox.basePly} • ${sideTxt}: <strong>${escapeHtml(reviewSandbox.lastSan)}</strong></span>
+                <span class="coach-actions">
+                  <span class="coach-eval-pill" style="background:rgba(59,130,246,0.18);color:#93c5fd;">${evalTxt}</span>
+                  <button type="button" class="coach-mini-btn neutral btn-sb-undo" title="Mundur 1 langkah varian (←)">↩ Mundur</button>
+                  <button type="button" class="coach-mini-btn btn-sb-exit" title="Keluar Mode Coba Varian (Esc)">⟲ Keluar</button>
+                </span>
               </div>
-              <div>Gerakkan bidak lagi untuk lanjut uji varian, atau klik <strong>↩ Kembali</strong> ke langkah asli.</div>
-              ${replyHtml}
+              <div class="coach-sub-row">
+                <span class="coach-sub-txt" style="color:#7dd3fc;">${subLine}</span>
+              </div>
             `;
           }
           return;
         }
-        if (reviewSandboxBarEl) reviewSandboxBarEl.classList.remove('show');
         const item = disp.reviewItem;
         if (!item) {
           updateEvalBar(20, null);
           if (reviewMoveCoachEl && !reviewState.running) {
-            reviewMoveCoachEl.innerHTML = 'Posisi awal pertandingan. Klik <strong>▶</strong> atau sentuh langkah di daftar untuk melihat ulasan tiap langkah.';
+            reviewMoveCoachEl.innerHTML = `
+              <div class="coach-head"><span class="coach-title-txt" style="color:#f5e6c4;">Coach Mbah Jarwo • Siap Mengulas</span></div>
+              <div class="coach-sub-txt">Klik <strong>▶</strong> atau sentuh langkah di Catatan Langkah untuk melihat analisis Stockfish.</div>
+            `;
           }
           return;
         }
@@ -7869,22 +8020,28 @@
           ? (item.evalAfter > 0 ? 'Skakmat Putih' : 'Skakmat Hitam')
           : ((item.evalAfter >= 0 ? '+' : '') + (item.evalAfter / 100).toFixed(2));
         const sideTxt = item.color === 'w' ? 'Putih' : 'Hitam';
-        let bestHtml = '';
+        let actionBtnHtml = '';
+        let subInfoHtml = mc.desc;
         if (item.bestSan) {
           if (item.bestUci !== item.uci) {
-            bestHtml = `<div class="coach-best" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span>Saran terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong> (panah biru di papan)</span><button type="button" class="ctrl-btn btn-try-best-var" data-best-uci="${escapeHtml(item.bestUci)}" style="padding:2px 8px;font-size:0.71rem;border-color:rgba(96,165,250,0.55);background:rgba(59,130,246,0.18);color:#dbeafe;">▶ Coba ${escapeHtml(item.bestSan)}</button></div>`;
+            subInfoHtml = `${mc.desc} <span style="color:#7dd3fc;">• Saran: <strong>${escapeHtml(item.bestSan)}</strong></span>`;
+            actionBtnHtml = `<button type="button" class="coach-mini-btn btn-try-best-var" data-best-uci="${escapeHtml(item.bestUci)}">▶ Coba ${escapeHtml(item.bestSan)}</button>`;
           } else {
-            bestHtml = `<div class="coach-best" style="color:#86efac;">✓ Sesuai saran terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong></div>`;
+            subInfoHtml = `${mc.desc} <span style="color:#86efac;">• ✓ Sesuai saran terbaik (${escapeHtml(item.bestSan)})</span>`;
           }
         }
         reviewMoveCoachEl.innerHTML = `
           <div class="coach-head">
             <span class="coach-icon" style="background:${mc.color};">${mc.iconSvg || mc.symbol}</span>
-            <span>${sideTxt}: <strong>${escapeHtml(item.san)}</strong> — ${mc.label}</span>
-            <span style="margin-left:auto;font-family:monospace;color:#a7f3d0;">${evalTxt}</span>
+            <span class="coach-title-txt">${sideTxt}: <strong>${escapeHtml(item.san)}</strong> — ${mc.label}</span>
+            <span class="coach-actions">
+              <span class="coach-eval-pill">${evalTxt}</span>
+              ${actionBtnHtml}
+            </span>
           </div>
-          <div>${mc.desc}</div>
-          ${bestHtml}
+          <div class="coach-sub-row">
+            <span class="coach-sub-txt">${subInfoHtml}</span>
+          </div>
         `;
       }
 
