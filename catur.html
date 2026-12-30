@@ -1879,6 +1879,62 @@
     }
     .sq-class-badge svg { width: 13px; height: 13px; display: block; }
 
+    /* Multi Pre-Move (maks. 3 langkah, ala Chess.com) */
+    .square.premove-from {
+      box-shadow: inset 0 0 0 100px rgba(239, 68, 68, 0.30);
+    }
+    .square.premove-to {
+      box-shadow: inset 0 0 0 100px rgba(249, 115, 22, 0.42);
+    }
+    .square.premove-selected {
+      box-shadow: inset 0 0 0 3px rgba(251, 146, 60, 0.95), inset 0 0 0 100px rgba(249, 115, 22, 0.24);
+    }
+    .premove-dot {
+      position: absolute;
+      width: 26%;
+      height: 26%;
+      border-radius: 50%;
+      background: rgba(249, 115, 22, 0.72);
+      border: 1.5px solid rgba(255, 237, 213, 0.85);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .premove-step-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ea580c, #dc2626);
+      color: #ffffff;
+      font-size: 0.64rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+      z-index: 6;
+      pointer-events: none;
+    }
+    .premove-notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: rgba(154, 52, 18, 0.34);
+      border: 1px solid rgba(251, 146, 60, 0.48);
+      color: #ffedd5;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .premove-notice.show { display: flex; }
+
     .square.best-hint-from::after,
     .square.best-hint-to::after {
       content: "";
@@ -2485,6 +2541,11 @@
             <div id="bottomCaptured" class="captured-row"></div>
             <div id="bottomClock" class="chess-clock" aria-label="Waktu Sampean">00:00</div>
           </div>
+        </div>
+
+        <div id="premoveNotice" class="premove-notice" role="status">
+          <span id="premoveNoticeText">⚡ Pre-move siap (1/3) • Klik kanan / Batal untuk hapus</span>
+          <button id="btnCancelPremove" class="ctrl-btn" type="button" style="padding:4px 10px;font-size:0.74rem;border-color:rgba(251,146,60,0.55);color:#ffedd5;">Batal</button>
         </div>
 
         <div id="replayNotice" class="replay-notice" role="status">
@@ -3805,6 +3866,194 @@
       let pendingPromo = null;
       let matchEnded = false;
       let scoreSubmittedThisMatch = false;
+
+      // ---- Multi Pre-Move Engine (Maks. 3 langkah, ala Chess.com) ----
+      const MAX_PREMOVES = 3;
+      let premoveQueue = [];        // Array<{ fr, fc, tr, tc, promo }>
+      let premoveSelectedSq = null; // { r, c }
+      let premoveTargets = [];      // Array<{ r, c }>
+      let premoveExecTimer = null;
+      const premoveNoticeEl = document.getElementById('premoveNotice');
+      const premoveNoticeTextEl = document.getElementById('premoveNoticeText');
+      const btnCancelPremove = document.getElementById('btnCancelPremove');
+
+      function canQueuePremoveNow() {
+        if (matchEnded || pendingPromo) return false;
+        if (isHistoryLocked()) return false;
+        if (gameMode === 'pvp' && pvp.state !== 'playing') return false;
+        if (clockState.baseMs > 0 && (playerColor === 'w' ? clockState.wMs : clockState.bMs) <= 0) return false;
+        const status = game.getGameStatus();
+        if (status.over) return false;
+        return game.turn !== playerColor;
+      }
+
+      function getPremoveProjectedBoard() {
+        const b = game.board.map(row => row.slice());
+        for (const pm of premoveQueue) {
+          const moving = b[pm.fr][pm.fc];
+          if (!moving || pieceColor(moving) !== playerColor) break;
+          b[pm.fr][pm.fc] = '';
+          let placed = moving;
+          if (pm.promo) placed = playerColor === 'w' ? pm.promo.toUpperCase() : pm.promo.toLowerCase();
+          b[pm.tr][pm.tc] = placed;
+          // Simulasikan rokade di papan virtual agar premove Benteng langkah ke-2/3 tetap sinkron
+          if (moving.toLowerCase() === 'k' && Math.abs(pm.tc - pm.fc) === 2 && pm.fr === pm.tr) {
+            if (pm.tc === 6 && b[pm.fr][7] && b[pm.fr][7].toLowerCase() === 'r') {
+              b[pm.fr][5] = b[pm.fr][7];
+              b[pm.fr][7] = '';
+            } else if (pm.tc === 2 && b[pm.fr][0] && b[pm.fr][0].toLowerCase() === 'r') {
+              b[pm.fr][3] = b[pm.fr][0];
+              b[pm.fr][0] = '';
+            }
+          }
+        }
+        return b;
+      }
+
+      function generatePremoveTargets(board, r, c, color) {
+        const piece = board[r][c];
+        if (!piece || pieceColor(piece) !== color) return [];
+        const low = piece.toLowerCase();
+        const targets = [];
+        const inB = (rr, cc) => rr >= 0 && rr < 8 && cc >= 0 && cc < 8;
+        const isOwn = (rr, cc) => board[rr][cc] && pieceColor(board[rr][cc]) === color;
+
+        if (low === 'p') {
+          const dir = color === 'w' ? -1 : 1;
+          const startRow = color === 'w' ? 6 : 1;
+          if (inB(r + dir, c) && !isOwn(r + dir, c)) targets.push({ r: r + dir, c });
+          if (r === startRow && inB(r + 2 * dir, c) && !isOwn(r + dir, c) && !isOwn(r + 2 * dir, c)) {
+            targets.push({ r: r + 2 * dir, c });
+          }
+          // Pre-move tangkap diagonal selalu dibuka (validasi legal tetap ketat saat giliran tiba)
+          if (inB(r + dir, c - 1) && !isOwn(r + dir, c - 1)) targets.push({ r: r + dir, c: c - 1 });
+          if (inB(r + dir, c + 1) && !isOwn(r + dir, c + 1)) targets.push({ r: r + dir, c: c + 1 });
+        } else if (low === 'n') {
+          const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+          for (const [dr, dc] of jumps) {
+            const nr = r + dr, nc = c + dc;
+            if (inB(nr, nc) && !isOwn(nr, nc)) targets.push({ r: nr, c: nc });
+          }
+        } else if (low === 'b' || low === 'r' || low === 'q') {
+          const dirs = [];
+          if (low === 'b' || low === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+          if (low === 'r' || low === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+          for (const [dr, dc] of dirs) {
+            let nr = r + dr, nc = c + dc;
+            while (inB(nr, nc)) {
+              if (isOwn(nr, nc)) break;
+              targets.push({ r: nr, c: nc });
+              nr += dr;
+              nc += dc;
+            }
+          }
+        } else if (low === 'k') {
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = r + dr, nc = c + dc;
+              if (inB(nr, nc) && !isOwn(nr, nc)) targets.push({ r: nr, c: nc });
+            }
+          }
+          // Pre-move rokade jika hak rokade masih aktif
+          const homeRow = color === 'w' ? 7 : 0;
+          if (r === homeRow && c === 4) {
+            const ks = color === 'w' ? game.castling.wK : game.castling.bK;
+            const qs = color === 'w' ? game.castling.wQ : game.castling.bQ;
+            if (ks && !isOwn(homeRow, 5) && !isOwn(homeRow, 6)) targets.push({ r: homeRow, c: 6 });
+            if (qs && !isOwn(homeRow, 3) && !isOwn(homeRow, 2) && !isOwn(homeRow, 1)) targets.push({ r: homeRow, c: 2 });
+          }
+        }
+        return targets;
+      }
+
+      function updatePremoveNoticeUI() {
+        if (!premoveNoticeEl) return;
+        const show = premoveQueue.length > 0 && !matchEnded && !(reviewState && reviewState.active);
+        premoveNoticeEl.classList.toggle('show', show);
+        if (show && premoveNoticeTextEl) {
+          const seq = premoveQueue.map((pm, i) => `${i + 1}. ${sqToAlg(pm.fr, pm.fc)}→${sqToAlg(pm.tr, pm.tc)}`).join(' · ');
+          premoveNoticeTextEl.textContent = `⚡ Pre-move (${premoveQueue.length}/${MAX_PREMOVES}): ${seq}`;
+        }
+      }
+
+      function clearPremoves(silent) {
+        clearTimeout(premoveExecTimer);
+        premoveExecTimer = null;
+        const hadAny = premoveQueue.length > 0 || premoveSelectedSq !== null;
+        premoveQueue = [];
+        premoveSelectedSq = null;
+        premoveTargets = [];
+        updatePremoveNoticeUI();
+        if (hadAny && !silent) renderBoard();
+      }
+
+      function queuePremove(fr, fc, tr, tc) {
+        if (!canQueuePremoveNow()) return false;
+        if (premoveQueue.length >= MAX_PREMOVES) {
+          showToast('Maksimal 3 langkah pre-move! Klik kanan atau Batal untuk menghapus.');
+          premoveSelectedSq = null;
+          premoveTargets = [];
+          renderBoard();
+          return false;
+        }
+        const vBoard = getPremoveProjectedBoard();
+        const piece = vBoard[fr][fc];
+        if (!piece || pieceColor(piece) !== playerColor) return false;
+        const isPromo = piece.toLowerCase() === 'p' && (tr === 0 || tr === 7);
+        premoveQueue.push({
+          fr, fc, tr, tc,
+          promo: isPromo ? (playerColor === 'w' ? 'Q' : 'q') : null
+        });
+        premoveSelectedSq = null;
+        premoveTargets = [];
+        updatePremoveNoticeUI();
+        renderBoard();
+        return true;
+      }
+
+      function tryExecuteNextPremove() {
+        clearTimeout(premoveExecTimer);
+        premoveExecTimer = null;
+        if (premoveQueue.length === 0) return;
+        if (matchEnded || pendingPromo || isHistoryLocked()) {
+          clearPremoves(true);
+          return;
+        }
+        if (gameMode === 'pvp' && pvp.state !== 'playing') {
+          clearPremoves(true);
+          return;
+        }
+        if (game.turn !== playerColor) return;
+        if (clockState.baseMs > 0 && (playerColor === 'w' ? clockState.wMs : clockState.bMs) <= 0) {
+          clearPremoves(true);
+          return;
+        }
+
+        const nextPm = premoveQueue.shift();
+        premoveSelectedSq = null;
+        premoveTargets = [];
+        updatePremoveNoticeUI();
+
+        const legal = game.generateLegalMoves(false);
+        const matched = legal.find(m =>
+          m.fr === nextPm.fr &&
+          m.fc === nextPm.fc &&
+          m.tr === nextPm.tr &&
+          m.tc === nextPm.tc &&
+          (!nextPm.promo || (m.promo && m.promo.toLowerCase() === nextPm.promo.toLowerCase()))
+        );
+
+        if (!matched) {
+          // Langkah pre-move tidak lagi legal (terhalang / kena skak / bidak dimakan) -> batalkan sisa antrean
+          clearPremoves(true);
+          renderBoard();
+          showToast('Pre-move dibatalkan (posisi berubah / tidak legal).');
+          return;
+        }
+
+        executePlayerMove(matched);
+      }
       let score = { win: 0, draw: 0, loss: 0 };
       let resetScoreArmed = false;
 
@@ -4037,15 +4286,29 @@
             const isLight = (r + c) % 2 === 0;
             const piece = dispGame.board[r][c];
             const isSel = canInteract && selectedSq && selectedSq.r === r && selectedSq.c === c;
+            const isPmSel = canInteract && premoveSelectedSq && premoveSelectedSq.r === r && premoveSelectedSq.c === c;
             const isLast = lastMove && ((lastMove.fr === r && lastMove.fc === c) || (lastMove.tr === r && lastMove.tc === c));
             const isChk = checkedKing && checkedKing.r === r && checkedKing.c === c;
             const targetMoves = canInteract ? legalForSelected.filter(m => m.tr === r && m.tc === c) : [];
             const isTarget = targetMoves.length > 0;
+            const isPmTarget = canInteract && premoveTargets.some(t => t.r === r && t.c === c);
+
+            let pmFromHit = false;
+            let pmToSteps = [];
+            if (canInteract && premoveQueue.length > 0) {
+              premoveQueue.forEach((pm, idx) => {
+                if (pm.fr === r && pm.fc === c) pmFromHit = true;
+                if (pm.tr === r && pm.tc === c) pmToSteps.push(idx + 1);
+              });
+            }
 
             let cls = 'square ' + (isLight ? 'light' : 'dark');
             if (canInteract && piece && pieceColor(piece) === playerColor) cls += ' own-piece';
             if (isLast) cls += ' last-move';
+            if (pmFromHit) cls += ' premove-from';
+            if (pmToSteps.length > 0) cls += ' premove-to';
             if (isSel) cls += ' selected';
+            if (isPmSel) cls += ' premove-selected';
             if (isChk) cls += ' in-check';
             if (bestHint && bestHint.fr === r && bestHint.fc === c) cls += ' best-hint-from';
             if (bestHint && bestHint.tr === r && bestHint.tc === c) cls += ' best-hint-to';
@@ -4057,6 +4320,11 @@
             if (isTarget) {
               const isCap = targetMoves[0].captured || targetMoves[0].enPassant;
               inner += isCap ? '<span class="capture-ring"></span>' : '<span class="move-dot"></span>';
+            } else if (isPmTarget) {
+              inner += '<span class="premove-dot"></span>';
+            }
+            if (pmToSteps.length > 0) {
+              inner += `<span class="premove-step-badge" title="Urutan Pre-move">${pmToSteps.join(',')}</span>`;
             }
             if (revItem && lastMove && lastMove.tr === r && lastMove.tc === c && MOVE_CLASSES[revItem.cls]) {
               const mc = MOVE_CLASSES[revItem.cls];
@@ -4070,6 +4338,7 @@
         btnUndo.disabled = matchEnded || (gameMode === 'pvp') || aiThinking || game.history.length === 0 || (reviewState && reviewState.active);
         renderStrips();
         renderMoves();
+        updatePremoveNoticeUI();
         updateReviewStepUI();
       }
 
@@ -4087,6 +4356,7 @@
         if (promoModalEl) promoModalEl.classList.remove('open');
         selectedSq = null;
         legalForSelected = [];
+        clearPremoves(true);
 
         resultBannerEl.classList.add('show');
         engineStatusEl.textContent = 'Selesai';
@@ -4252,6 +4522,10 @@
             return;
           }
 
+          if (dragState && dragState.isPremove) {
+            clearDragVisuals();
+            dragState = null;
+          }
           const aiMovedColor = game.turn;
           const snap = game.commitMove(res.move);
           onMoveCommittedClock(aiMovedColor);
@@ -4266,6 +4540,12 @@
           const postStatus = game.getGameStatus();
           if (postStatus.over) {
             handleGameOver(postStatus);
+            return;
+          }
+
+          if (premoveQueue.length > 0 && !matchEnded && game.turn === playerColor) {
+            clearTimeout(premoveExecTimer);
+            premoveExecTimer = setTimeout(() => tryExecuteNextPremove(), 45);
             return;
           }
 
@@ -4304,6 +4584,7 @@
         if (typeof dragState !== 'undefined') dragState = null;
         pendingPromo = null;
         if (promoModalEl) promoModalEl.classList.remove('open');
+        clearPremoves(true);
         if (newColor) playerColor = newColor;
         flipped = playerColor === 'b';
         exitReviewMode(true);
@@ -4356,20 +4637,40 @@
         });
       }
 
+      boardEl.addEventListener('contextmenu', (e) => {
+        if (premoveQueue.length > 0 || premoveSelectedSq) {
+          e.preventDefault();
+          clearPremoves(false);
+          showToast('Pre-move dibatalkan.');
+        }
+      });
+
+      if (btnCancelPremove) {
+        btnCancelPremove.addEventListener('click', () => {
+          clearPremoves(false);
+          showToast('Pre-move dibatalkan.');
+        });
+      }
+
       boardEl.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
-        if (matchEnded || aiThinking || pendingPromo) return;
+        if (matchEnded || pendingPromo) return;
         if (isHistoryLocked()) return;
         if (gameMode === 'pvp' && pvp.state !== 'playing') return;
         if (clockState.baseMs > 0 && (playerColor === 'w' ? clockState.wMs : clockState.bMs) <= 0) return;
         const status = game.getGameStatus();
-        if (status.over || game.turn !== playerColor) return;
+        if (status.over) return;
 
         const sqEl = e.target.closest('.square');
         if (!sqEl) return;
         const r = Number(sqEl.dataset.r);
         const c = Number(sqEl.dataset.c);
-        const piece = game.board[r][c];
+
+        const isPremoveMode = (game.turn !== playerColor);
+        if (!isPremoveMode && aiThinking) return;
+
+        const srcBoard = isPremoveMode ? getPremoveProjectedBoard() : game.board;
+        const piece = srcBoard[r][c];
         if (!piece || pieceColor(piece) !== playerColor) return;
 
         SoundFX.init();
@@ -4377,6 +4678,7 @@
           fr: r,
           fc: c,
           piece: piece,
+          isPremove: isPremoveMode,
           startX: e.clientX,
           startY: e.clientY,
           active: false,
@@ -4394,8 +4696,13 @@
         if (!dragState.active) {
           if (Math.hypot(dx, dy) < 6) return;
           dragState.active = true;
-          selectedSq = { r: dragState.fr, c: dragState.fc };
-          legalForSelected = game.generateLegalMoves(false).filter(m => m.fr === dragState.fr && m.fc === dragState.fc);
+          if (dragState.isPremove) {
+            premoveSelectedSq = { r: dragState.fr, c: dragState.fc };
+            premoveTargets = generatePremoveTargets(getPremoveProjectedBoard(), dragState.fr, dragState.fc, playerColor);
+          } else {
+            selectedSq = { r: dragState.fr, c: dragState.fc };
+            legalForSelected = game.generateLegalMoves(false).filter(m => m.fr === dragState.fr && m.fc === dragState.fc);
+          }
           renderBoard();
 
           const srcEl = boardEl.querySelector(`.square[data-r="${dragState.fr}"][data-c="${dragState.fc}"]`);
@@ -4418,7 +4725,10 @@
 
         boardEl.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
         const hoverSq = getSquareFromPoint(e.clientX, e.clientY);
-        if (hoverSq && legalForSelected.some(m => m.tr === hoverSq.r && m.tc === hoverSq.c)) {
+        const validHover = dragState.isPremove
+          ? (hoverSq && premoveTargets.some(t => t.r === hoverSq.r && t.c === hoverSq.c))
+          : (hoverSq && legalForSelected.some(m => m.tr === hoverSq.r && m.tc === hoverSq.c));
+        if (validHover) {
           const hoverEl = boardEl.querySelector(`.square[data-r="${hoverSq.r}"][data-c="${hoverSq.c}"]`);
           if (hoverEl) hoverEl.classList.add('drag-over');
         }
@@ -4427,6 +4737,8 @@
       function finishDrag(e) {
         if (!dragState || e.pointerId !== dragState.pointerId) return;
         const wasActive = dragState.active;
+        const wasPremove = Boolean(dragState.isPremove);
+        const fr = dragState.fr, fc = dragState.fc;
         const dropSq = wasActive ? getSquareFromPoint(e.clientX, e.clientY) : null;
         clearDragVisuals();
         dragState = null;
@@ -4436,6 +4748,16 @@
         setTimeout(() => { suppressNextClick = false; }, 120);
 
         if (matchEnded || (clockState.baseMs > 0 && (playerColor === 'w' ? clockState.wMs : clockState.bMs) <= 0)) {
+          renderBoard();
+          return;
+        }
+        if (wasPremove) {
+          if (dropSq && canQueuePremoveNow() && premoveTargets.some(t => t.r === dropSq.r && t.c === dropSq.c)) {
+            queuePremove(fr, fc, dropSq.r, dropSq.c);
+            return;
+          }
+          premoveSelectedSq = null;
+          premoveTargets = [];
           renderBoard();
           return;
         }
@@ -4458,18 +4780,48 @@
 
       boardEl.addEventListener('click', (e) => {
         if (suppressNextClick) return;
-        if (matchEnded || aiThinking || pendingPromo) return;
+        if (matchEnded || pendingPromo) return;
         if (isHistoryLocked()) return;
         if (gameMode === 'pvp' && pvp.state !== 'playing') return;
         if (clockState.baseMs > 0 && (playerColor === 'w' ? clockState.wMs : clockState.bMs) <= 0) return;
         const sqEl = e.target.closest('.square');
         if (!sqEl) return;
         const status = game.getGameStatus();
-        if (status.over || game.turn !== playerColor) return;
+        if (status.over) return;
 
         SoundFX.init();
         const r = Number(sqEl.dataset.r);
         const c = Number(sqEl.dataset.c);
+
+        // Mode Antre Pre-Move saat giliran lawan (maks. 3 langkah)
+        if (game.turn !== playerColor) {
+          if (premoveSelectedSq) {
+            if (premoveTargets.some(t => t.r === r && t.c === c)) {
+              queuePremove(premoveSelectedSq.r, premoveSelectedSq.c, r, c);
+              return;
+            }
+          }
+          const vBoard = getPremoveProjectedBoard();
+          const vPiece = vBoard[r][c];
+          if (vPiece && pieceColor(vPiece) === playerColor) {
+            if (premoveSelectedSq && premoveSelectedSq.r === r && premoveSelectedSq.c === c) {
+              premoveSelectedSq = null;
+              premoveTargets = [];
+            } else {
+              premoveSelectedSq = { r, c };
+              premoveTargets = generatePremoveTargets(vBoard, r, c, playerColor);
+            }
+            renderBoard();
+          } else {
+            // Klik petak kosong/lawan di luar target -> batalkan seleksi & hapus antrean pre-move
+            if (premoveQueue.length > 0 || premoveSelectedSq) {
+              clearPremoves(false);
+            }
+          }
+          return;
+        }
+
+        if (aiThinking) return;
 
         // If a legal destination is clicked
         if (selectedSq) {
@@ -4544,6 +4896,7 @@
 
       btnUndo.addEventListener('click', () => {
         if (matchEnded || gameMode === 'pvp' || aiThinking || game.history.length === 0) return;
+        clearPremoves(true);
         resultBannerEl.classList.remove('show');
         // Undo back to player's turn (usually 2 plies, or 1 if player moved last)
         if (game.turn === playerColor && game.history.length >= 2) {
@@ -5043,6 +5396,10 @@
         });
         if (!match) return;
 
+        if (dragState && dragState.isPremove) {
+          clearDragVisuals();
+          dragState = null;
+        }
         const movedColor = game.turn;
         const snap = game.commitMove(match);
         onMoveCommittedClock(movedColor, serverClocks);
@@ -5059,6 +5416,12 @@
         const status = game.getGameStatus();
         if (status.over) {
           handleGameOver(status);
+          return;
+        }
+
+        if (premoveQueue.length > 0 && !matchEnded && game.turn === playerColor) {
+          clearTimeout(premoveExecTimer);
+          premoveExecTimer = setTimeout(() => tryExecuteNextPremove(), 45);
           return;
         }
 
@@ -5130,6 +5493,7 @@
               gameLoggedThisMatch = false;
               matchEnded = false;
               scoreSubmittedThisMatch = false;
+              clearPremoves(true);
               exitReviewMode(true);
               viewPly = null;
               if (typeof clearDragVisuals === 'function') clearDragVisuals();
@@ -5248,6 +5612,7 @@
       }
 
       function setGameMode(mode) {
+        if (typeof clearPremoves === 'function') clearPremoves(true);
         if (mode === gameMode) return;
         if (gameMode === 'pvp' && pvp.roomCode) {
           pvpSend({ type: 'chess_leave' });
@@ -6494,6 +6859,11 @@
 
       window.addEventListener('keydown', (e) => {
         if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.key === 'Escape' && (premoveQueue.length > 0 || premoveSelectedSq)) {
+          clearPremoves(false);
+          showToast('Pre-move dibatalkan.');
+          return;
+        }
         const src = getActiveHistorySource();
         if (!src || src.history.length === 0) return;
         if (e.key === 'ArrowLeft') {
