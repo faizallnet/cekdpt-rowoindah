@@ -8148,12 +8148,16 @@
           return;
         }
         const item = disp.reviewItem;
+        const nextItem = (reviewState.results && disp.ply < reviewState.results.length) ? reviewState.results[disp.ply] : null;
         if (!item) {
           updateEvalBar(20, null);
           if (reviewMoveCoachEl && !reviewState.running) {
+            const openHint = (nextItem && nextItem.bestSan)
+              ? `Saran pembukaan Stockfish: <strong style="color:#7dd3fc;">${escapeHtml(nextItem.bestSan)}</strong> (panah biru di papan) • Klik <strong>›</strong> untuk lihat langkah asli.`
+              : 'Klik <strong>›</strong> atau sentuh langkah di Catatan Langkah untuk melihat analisis Stockfish.';
             reviewMoveCoachEl.innerHTML = `
-              <div class="coach-head"><span class="coach-title-txt" style="color:#f5e6c4;">Coach Mbah Jarwo • Siap Mengulas</span></div>
-              <div class="coach-sub-txt">Klik <strong>▶</strong> atau sentuh langkah di Catatan Langkah untuk melihat analisis Stockfish.</div>
+              <div class="coach-head"><span class="coach-title-txt" style="color:#f5e6c4;">Coach Mbah Jarwo • Posisi Awal</span></div>
+              <div class="coach-sub-txt">${openHint}</div>
             `;
           }
           return;
@@ -8168,11 +8172,14 @@
         let subInfoHtml = mc.desc;
         if (item.bestSan) {
           if (item.bestUci !== item.uci) {
-            subInfoHtml = `${mc.desc} <span style="color:#7dd3fc;">• Saran: <strong>${escapeHtml(item.bestSan)}</strong></span>`;
+            subInfoHtml = `${mc.desc} <span style="color:#7dd3fc;">• Tadi terbaik: <strong>${escapeHtml(item.bestSan)}</strong></span>`;
             actionBtnHtml = `<button type="button" class="coach-mini-btn btn-try-best-var" data-best-uci="${escapeHtml(item.bestUci)}">▶ Coba ${escapeHtml(item.bestSan)}</button>`;
           } else {
-            subInfoHtml = `${mc.desc} <span style="color:#86efac;">• ✓ Sesuai saran terbaik (${escapeHtml(item.bestSan)})</span>`;
+            subInfoHtml = `${mc.desc} <span style="color:#86efac;">• ✓ Sesuai saran terbaik</span>`;
           }
+        }
+        if (nextItem && nextItem.bestSan) {
+          subInfoHtml += ` <span style="color:#93c5fd;">• Panah berikutnya: <strong>${escapeHtml(nextItem.bestSan)}</strong></span>`;
         }
         reviewMoveCoachEl.innerHTML = `
           <div class="coach-head">
@@ -8494,6 +8501,7 @@
             cpLoss,
             bestUci: evalBefore.bestUci,
             bestSan,
+            nextBestUci: evalAfter.bestUci || '',
             cls
           });
 
@@ -8946,8 +8954,13 @@
           let targetBestUci = '';
           if (disp && disp.isSandbox) {
             targetBestUci = reviewSandbox.bestUci || '';
-          } else if (disp && disp.reviewItem && disp.reviewItem.bestUci && disp.reviewItem.bestUci !== disp.reviewItem.uci) {
-            targetBestUci = disp.reviewItem.bestUci;
+          } else if (disp && !reviewState.running && reviewState.results.length > 0) {
+            const nextItem = reviewState.results[disp.ply];
+            if (nextItem && nextItem.bestUci) {
+              targetBestUci = nextItem.bestUci;
+            } else if (disp.reviewItem && disp.reviewItem.nextBestUci && !disp.gameObj.getGameStatus().over) {
+              targetBestUci = disp.reviewItem.nextBestUci;
+            }
           }
           if (targetBestUci) {
             const bh = parseUciSquares(targetBestUci);
