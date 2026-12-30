@@ -2090,6 +2090,175 @@
       background: rgba(14, 165, 233, 0.28);
       color: #fff;
     }
+
+    /* Pro Auth Modal Card (Clean Single-Focus Login / Register) */
+    .auth-card-pro {
+      position: relative;
+      max-width: 390px;
+      padding: 24px 22px 20px;
+      border-radius: 18px;
+      background: linear-gradient(165deg, rgba(11, 34, 24, 0.96), rgba(7, 22, 16, 0.98));
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .auth-close-x {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #9db8aa;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .auth-close-x:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+    }
+    .auth-head-pro {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .auth-emblem {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 11px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 45%, rgba(22, 101, 52, 0.55), rgba(6, 19, 14, 0.92));
+      border: 1px solid rgba(229, 192, 123, 0.42);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+    .auth-emblem svg {
+      width: 28px;
+      height: 28px;
+      filter: drop-shadow(0 0 3px rgba(253, 224, 71, 0.85));
+    }
+    .auth-head-pro h2 {
+      margin: 0 0 5px;
+      font-size: 1.14rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+    .auth-head-pro p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #9db8aa;
+      line-height: 1.45;
+    }
+    .auth-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .auth-input-icon {
+      position: absolute;
+      left: 12px;
+      color: #7fa391;
+      display: inline-flex;
+      pointer-events: none;
+    }
+    .auth-input-icon svg { width: 16px; height: 16px; }
+    .auth-card-pro .auth-field { margin-bottom: 13px; }
+    .auth-card-pro .auth-field label {
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .auth-card-pro .auth-input {
+      width: 100%;
+      padding: 10px 38px 10px 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(4, 14, 10, 0.75);
+      color: #f8fafc;
+      font-size: 0.88rem;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .auth-card-pro .auth-input:focus {
+      border-color: #34d399;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+      outline: none;
+    }
+    .auth-pin-toggle {
+      position: absolute;
+      right: 9px;
+      border: none;
+      background: transparent;
+      color: #7fa391;
+      padding: 4px;
+      cursor: pointer;
+      display: inline-flex;
+    }
+    .auth-pin-toggle:hover { color: #e2e8f0; }
+    .auth-pin-toggle svg { width: 16px; height: 16px; }
+    .auth-submit-pro {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .auth-submit-pro:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    .auth-submit-pro:active:not(:disabled) { transform: scale(0.99); }
+    .auth-submit-pro:disabled { opacity: 0.6; cursor: not-allowed; }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0 14px;
+      font-size: 0.72rem;
+      color: #6e8f7e;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .auth-switch-foot {
+      text-align: center;
+      font-size: 0.81rem;
+      color: #a7c2b5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .auth-switch-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #a7f3d0;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .auth-switch-btn:hover {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #ecfdf5;
+    }
   </style>
 </head>
 <body>
@@ -2506,30 +2675,58 @@
     </div>
   </div>
 
-  <!-- Online Auth Modal -->
+  <!-- Online Auth Modal (Pro Card) -->
   <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-    <div class="modal-card">
-      <h2 id="authTitle">Akun Peringkat Pos Kamling</h2>
-      <p style="margin-bottom:10px;">Buat username unik + PIN angka (tanpa email) agar skor caturmu tercatat di klasemen online Rowoindah.</p>
-      <div class="auth-tabs">
-        <button id="tabRegister" class="auth-tab active" type="button">Daftar Baru</button>
-        <button id="tabLogin" class="auth-tab" type="button">Masuk Akun</button>
+    <div class="modal-card auth-card-pro">
+      <button id="btnCancelAuth" class="auth-close-x" type="button" aria-label="Tutup panel masuk">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="auth-head-pro">
+        <div class="auth-emblem" aria-hidden="true">
+          <svg viewBox="0 0 45 45">
+            <g fill="#0b1f16" stroke="#fef08a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/>
+              <path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/>
+              <circle cx="9.5" cy="25.5" r=".7" fill="#fef08a" stroke="none"/>
+              <ellipse cx="15" cy="15.5" rx=".7" ry="1.5" transform="rotate(30 15 15.5)" fill="#fef08a" stroke="none"/>
+            </g>
+          </svg>
+        </div>
+        <h2 id="authTitle">Masuk Arena Catur</h2>
+        <p id="authSubtitle">Masuk dengan username &amp; PIN untuk simpan peringkat Top 10 dan riwayat tanding.</p>
       </div>
+
       <form id="authForm">
         <div class="auth-field">
-          <label for="authUsername">Username Unik (3-18 huruf/angka/_)</label>
-          <input id="authUsername" class="auth-input" type="text" maxlength="18" autocomplete="username" placeholder="misal: cak_budi99" required />
+          <label for="authUsername">Username</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <input id="authUsername" class="auth-input" type="text" maxlength="18" autocomplete="username" placeholder="misal: cak_budi99" required />
+          </div>
         </div>
         <div class="auth-field">
-          <label for="authPin">PIN Rahasia (4-6 digit angka)</label>
-          <input id="authPin" class="auth-input" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="misal: 1234" required />
+          <label for="authPin">PIN (4–6 digit angka)</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input id="authPin" class="auth-input" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••" required />
+            <button id="btnTogglePin" class="auth-pin-toggle" type="button" title="Tampilkan/sembunyikan PIN" aria-label="Tampilkan atau sembunyikan PIN">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
         <div id="authErr" class="auth-err"></div>
-        <div style="display:flex;gap:8px;">
-          <button id="btnCancelAuth" class="ctrl-btn" type="button" style="flex:1;">Batal</button>
-          <button id="btnSubmitAuth" class="ctrl-btn primary" type="submit" style="flex:2;">Daftar &amp; Masuk</button>
-        </div>
+        <button id="btnSubmitAuth" class="auth-submit-pro" type="submit">Masuk Sekarang</button>
       </form>
+
+      <div class="auth-divider"><span>atau</span></div>
+      <div class="auth-switch-foot">
+        <span id="authSwitchHint">Belum punya akun peringkat Pos Kamling?</span>
+        <button id="btnSwitchAuthMode" class="auth-switch-btn" type="button">Buat Akun Baru (Gratis, Tanpa Email)</button>
+      </div>
     </div>
   </div>
 
@@ -4263,14 +4460,17 @@
       // ============================================================
       const AUTH_KEY = 'rowoindah_catur_auth_v1';
       let onlineUser = null; // { username, displayName, pin, win, draw, loss, points, rank }
-      let authMode = 'register';
+      let authMode = 'login';
 
       const btnAuthTop = document.getElementById('btnAuthTop');
       const authTopLabel = document.getElementById('authTopLabel');
       const authModalEl = document.getElementById('authModal');
       const authFormEl = document.getElementById('authForm');
-      const tabRegisterEl = document.getElementById('tabRegister');
-      const tabLoginEl = document.getElementById('tabLogin');
+      const authTitleEl = document.getElementById('authTitle');
+      const authSubtitleEl = document.getElementById('authSubtitle');
+      const authSwitchHintEl = document.getElementById('authSwitchHint');
+      const btnSwitchAuthMode = document.getElementById('btnSwitchAuthMode');
+      const btnTogglePin = document.getElementById('btnTogglePin');
       const authUsernameEl = document.getElementById('authUsername');
       const authPinEl = document.getElementById('authPin');
       const authErrEl = document.getElementById('authErr');
@@ -4403,9 +4603,24 @@
 
       function setAuthMode(m) {
         authMode = m;
-        tabRegisterEl.classList.toggle('active', m === 'register');
-        tabLoginEl.classList.toggle('active', m === 'login');
-        btnSubmitAuth.textContent = m === 'register' ? 'Daftar & Masuk' : 'Masuk Akun';
+        const isReg = m === 'register';
+        if (authTitleEl) authTitleEl.textContent = isReg ? 'Buat Akun Arena Catur' : 'Masuk Arena Catur';
+        if (authSubtitleEl) {
+          authSubtitleEl.textContent = isReg
+            ? 'Tanpa email — cukup pilih username unik (3–18 karakter) dan PIN 4–6 digit angka.'
+            : 'Masuk dengan username & PIN untuk simpan peringkat Top 10 dan riwayat tanding.';
+        }
+        btnSubmitAuth.textContent = isReg ? 'Daftar & Masuk' : 'Masuk Sekarang';
+        if (authSwitchHintEl) {
+          authSwitchHintEl.textContent = isReg
+            ? 'Sudah punya akun Pos Kamling?'
+            : 'Belum punya akun peringkat Pos Kamling?';
+        }
+        if (btnSwitchAuthMode) {
+          btnSwitchAuthMode.textContent = isReg
+            ? 'Masuk ke Akun yang Sudah Ada'
+            : 'Buat Akun Baru (Gratis, Tanpa Email)';
+        }
         authErrEl.textContent = '';
       }
 
@@ -4417,16 +4632,26 @@
           fetchLeaderboard();
           return;
         }
-        setAuthMode('register');
+        setAuthMode('login');
         authUsernameEl.value = '';
         authPinEl.value = '';
+        authPinEl.type = 'password';
         authModalEl.classList.add('open');
         setTimeout(() => authUsernameEl.focus(), 60);
       }
       if (btnAuthTop) btnAuthTop.addEventListener('click', handleAuthBtnClick);
 
-      tabRegisterEl.addEventListener('click', () => setAuthMode('register'));
-      tabLoginEl.addEventListener('click', () => setAuthMode('login'));
+      if (btnSwitchAuthMode) {
+        btnSwitchAuthMode.addEventListener('click', () => {
+          setAuthMode(authMode === 'login' ? 'register' : 'login');
+          authUsernameEl.focus();
+        });
+      }
+      if (btnTogglePin) {
+        btnTogglePin.addEventListener('click', () => {
+          authPinEl.type = authPinEl.type === 'password' ? 'text' : 'password';
+        });
+      }
       btnCancelAuth.addEventListener('click', () => authModalEl.classList.remove('open'));
       authModalEl.addEventListener('click', (e) => {
         if (e.target === authModalEl) authModalEl.classList.remove('open');
@@ -4462,7 +4687,7 @@
           .then(r => r.ok ? r.json() : null)
           .then(data => {
             btnSubmitAuth.disabled = false;
-            btnSubmitAuth.textContent = authMode === 'register' ? 'Daftar & Masuk' : 'Masuk Akun';
+            btnSubmitAuth.textContent = authMode === 'register' ? 'Daftar & Masuk' : 'Masuk Sekarang';
             if (!data || !data.ok) {
               authErrEl.textContent = (data && data.error) ? data.error : 'Gagal terhubung ke server.';
               return;
@@ -4488,7 +4713,7 @@
           })
           .catch(() => {
             btnSubmitAuth.disabled = false;
-            btnSubmitAuth.textContent = authMode === 'register' ? 'Daftar & Masuk' : 'Masuk Akun';
+            btnSubmitAuth.textContent = authMode === 'register' ? 'Daftar & Masuk' : 'Masuk Sekarang';
             authErrEl.textContent = 'Tidak bisa konek ke server. Pastikan HP sedang online.';
           });
       });
