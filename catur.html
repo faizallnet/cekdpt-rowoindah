@@ -3100,7 +3100,10 @@
         <div id="reviewTopCard" class="review-top-card" aria-live="polite">
           <div id="reviewSandboxBar" class="review-sandbox-bar" role="status">
             <span id="reviewSandboxTxt">🧪 Mode Coba Varian aktif</span>
-            <button id="btnResetSandbox" class="ctrl-btn" type="button" style="padding:3px 8px;font-size:0.7rem;border-color:rgba(96,165,250,0.5);color:#dbeafe;">↩ Kembali</button>
+            <span style="display:inline-flex;align-items:center;gap:5px;">
+              <button id="btnUndoSandbox" class="ctrl-btn" type="button" style="padding:2px 8px;font-size:0.7rem;border-color:rgba(148,163,184,0.45);color:#e2e8f0;">↩ Mundur</button>
+              <button id="btnResetSandbox" class="ctrl-btn" type="button" style="padding:2px 8px;font-size:0.7rem;border-color:rgba(96,165,250,0.5);color:#dbeafe;">⟲ Keluar Varian</button>
+            </span>
           </div>
           <div id="reviewMoveCoach" class="review-move-coach">
             Pilih langkah di Catatan Langkah atau klik tombol ◀ / ▶ untuk melihat analisis tiap langkah.
@@ -5093,7 +5096,7 @@
       }
 
       let skipNextMoveAnim = false;
-      let lastAnimatedSnap = null;
+      let lastAnimatedKey = null;
 
       function animateMoveOnBoard(move) {
         if (!move || !boardEl) return;
@@ -5211,15 +5214,20 @@
           }
         }
         boardEl.innerHTML = html;
-        if (lastSnap && lastSnap !== lastAnimatedSnap) {
-          lastAnimatedSnap = lastSnap;
+        const animKey = lastSnap
+          ? (disp.isSandbox
+              ? ('sb:' + reviewSandbox.basePly + ':' + dispGame.history.length + ':' + lastSnap.uci)
+              : ('gm:' + disp.ply + ':' + lastSnap.uci))
+          : null;
+        if (animKey && animKey !== lastAnimatedKey) {
+          lastAnimatedKey = animKey;
           if (skipNextMoveAnim) {
             skipNextMoveAnim = false;
           } else if (lastMove) {
             animateMoveOnBoard(lastMove);
           }
-        } else if (!lastSnap) {
-          lastAnimatedSnap = null;
+        } else if (!animKey) {
+          lastAnimatedKey = null;
           skipNextMoveAnim = false;
         }
         btnUndo.disabled = matchEnded || (gameMode === 'pvp') || aiThinking || game.history.length === 0 || (reviewState && reviewState.active);
@@ -5569,6 +5577,7 @@
           if (dg.getGameStatus().over) return;
           const piece = dg.board[r][c];
           if (!piece || pieceColor(piece) !== dg.turn) return;
+          e.preventDefault();
           SoundFX.init();
           dragState = {
             fr: r, fc: c, piece: piece,
@@ -5601,6 +5610,7 @@
         const srcBoard = isPremoveMode ? getPremoveProjectedBoard() : game.board;
         const piece = srcBoard[r][c];
         if (!piece || pieceColor(piece) !== playerColor) return;
+        e.preventDefault();
 
         SoundFX.init();
         dragState = {
@@ -7401,6 +7411,14 @@
       const accWhiteValEl = document.getElementById('accWhiteVal');
       const accBlackValEl = document.getElementById('accBlackVal');
       const reviewMoveCoachEl = document.getElementById('reviewMoveCoach');
+      if (reviewMoveCoachEl) {
+        reviewMoveCoachEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-try-best-var');
+          if (!btn) return;
+          const uci = btn.dataset.bestUci;
+          if (uci) tryEngineSuggestedMove(uci);
+        });
+      }
       const classSummaryListEl = document.getElementById('classSummaryList');
       const matchHistoryListEl = document.getElementById('matchHistoryList');
       const btnRefreshHistory = document.getElementById('btnRefreshHistory');
@@ -7461,7 +7479,57 @@
       };
       const reviewSandboxBarEl = document.getElementById('reviewSandboxBar');
       const reviewSandboxTxtEl = document.getElementById('reviewSandboxTxt');
+      const btnUndoSandbox = document.getElementById('btnUndoSandbox');
       const btnResetSandbox = document.getElementById('btnResetSandbox');
+
+      function localAnalyzePosition(gameObj, depth = 2) {
+        const legal = gameObj.generateLegalMoves(false);
+        if (legal.length === 0) {
+          if (gameObj.inCheck(gameObj.turn)) {
+            return { cp: gameObj.turn === 'w' ? -9999 : 9999, bestUci: '' };
+          }
+          return { cp: 0, bestUci: '' };
+        }
+        legal.sort((a, b) => scoreMoveOrder(b) - scoreMoveOrder(a));
+        let bestScore = -Infinity;
+        let bestMove = legal[0];
+        let alpha = -40000;
+        const beta = 40000;
+        const d = Math.max(1, Number(depth) || 2);
+        for (let i = 0; i < legal.length; i++) {
+          const m = legal[i];
+          const snap = gameObj.makeMoveInternal(m);
+          const sc = -negamax(gameObj, d - 1, -beta, -alpha, true);
+          gameObj.unmakeMoveInternal(snap);
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestMove = m;
+          }
+          if (sc > alpha) alpha = sc;
+        }
+        const whiteCp = gameObj.turn === 'w' ? bestScore : -bestScore;
+        const clampedCp = Math.abs(whiteCp) >= 20000 ? (whiteCp > 0 ? 9999 : -9999) : Math.round(whiteCp);
+        return { cp: clampedCp, bestUci: bestMove ? moveToUci(bestMove) : '' };
+      }
+
+      function refreshSandboxEval(sg) {
+        const st = sg.getGameStatus();
+        if (st.over) {
+          reviewSandbox.evalCp = st.type === 'checkmate' ? (st.winner === 'w' ? 9999 : -9999) : 0;
+          reviewSandbox.bestUci = '';
+          reviewSandbox.bestSan = '';
+          return;
+        }
+        const loc = localAnalyzePosition(sg, 2);
+        reviewSandbox.evalCp = loc.cp;
+        reviewSandbox.bestUci = loc.bestUci || '';
+        reviewSandbox.bestSan = '';
+        if (reviewSandbox.bestUci) {
+          const nextLegal = sg.generateLegalMoves(false);
+          const bm = nextLegal.find(m => moveToUci(m) === reviewSandbox.bestUci);
+          if (bm) reviewSandbox.bestSan = sg.formatSAN(bm, nextLegal);
+        }
+      }
 
       function clearReviewSandbox(silent) {
         reviewSandbox.active = false;
@@ -7474,6 +7542,49 @@
         legalForSelected = [];
         if (reviewSandboxBarEl) reviewSandboxBarEl.classList.remove('show');
         if (!silent) renderBoard();
+      }
+
+      function undoReviewSandboxMove() {
+        if (!reviewSandbox.active || !reviewSandbox.game) return;
+        const sg = reviewSandbox.game;
+        if (sg.history.length <= reviewSandbox.basePly) {
+          clearReviewSandbox(false);
+          return;
+        }
+        sg.undoLastMove();
+        selectedSq = null;
+        legalForSelected = [];
+        if (sg.history.length <= reviewSandbox.basePly) {
+          clearReviewSandbox(false);
+          return;
+        }
+        const lastH = sg.history[sg.history.length - 1];
+        reviewSandbox.lastSan = lastH ? lastH.san : '';
+        reviewSandbox.lastColor = sg.turn === 'w' ? 'b' : 'w';
+        reviewSandbox.prevCp = reviewSandbox.evalCp;
+        refreshSandboxEval(sg);
+        SoundFX.play('move');
+        renderBoard();
+      }
+
+      function tryEngineSuggestedMove(uciStr) {
+        if (!reviewState.active || reviewState.running || !uciStr) return;
+        const disp = getDisplayBoardState();
+        const src = getActiveHistorySource();
+        const ucis = src.history.map(h => h.uci);
+        // Saran engine pada langkah ke-ply berlaku untuk posisi tepat SEBELUM langkah tersebut (ply - 1)
+        const startPly = disp.isSandbox ? reviewSandbox.game.history.length : Math.max(0, disp.ply - 1);
+        if (!disp.isSandbox) {
+          reviewSandbox.game = buildGameFromUcis(ucis, startPly);
+          reviewSandbox.basePly = startPly;
+          reviewSandbox.active = true;
+          reviewSandbox.prevCp = disp.reviewItem ? disp.reviewItem.evalBefore : evaluateBoard(reviewSandbox.game);
+        }
+        const sg = reviewSandbox.game;
+        const legal = sg.generateLegalMoves(false);
+        const match = legal.find(m => moveToUci(m) === uciStr);
+        if (!match) return;
+        executeReviewSandboxMove(match);
       }
 
       function executeReviewSandboxMove(move) {
@@ -7510,25 +7621,13 @@
         else SoundFX.play('move');
 
         // Evaluasi instan posisi coba varian + cari saran balasan terbaik
-        const st = sg.getGameStatus();
-        if (st.over) {
-          reviewSandbox.evalCp = st.type === 'checkmate' ? (st.winner === 'w' ? 9999 : -9999) : 0;
-          reviewSandbox.bestUci = '';
-          reviewSandbox.bestSan = '';
-        } else {
-          const loc = localAnalyzePosition(sg, 2);
-          reviewSandbox.evalCp = loc.cp;
-          reviewSandbox.bestUci = loc.bestUci || '';
-          reviewSandbox.bestSan = '';
-          if (reviewSandbox.bestUci) {
-            const nextLegal = sg.generateLegalMoves(false);
-            const bm = nextLegal.find(m => (sqToAlg(m.fr, m.fc) + sqToAlg(m.tr, m.tc) + (m.promo ? m.promo.toLowerCase() : '')) === reviewSandbox.bestUci);
-            if (bm) reviewSandbox.bestSan = sg.formatSAN(bm, nextLegal);
-          }
-        }
+        refreshSandboxEval(sg);
         renderBoard();
       }
 
+      if (btnUndoSandbox) {
+        btnUndoSandbox.addEventListener('click', () => undoReviewSandboxMove());
+      }
       if (btnResetSandbox) {
         btnResetSandbox.addEventListener('click', () => clearReviewSandbox(false));
       }
@@ -7722,7 +7821,7 @@
         let bestHtml = '';
         if (item.bestSan) {
           if (item.bestUci !== item.uci) {
-            bestHtml = `<div class="coach-best">Saran terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong> (panah biru di papan — klik/geser bidak untuk coba varian)</div>`;
+            bestHtml = `<div class="coach-best" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span>Saran terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong> (panah biru di papan)</span><button type="button" class="ctrl-btn btn-try-best-var" data-best-uci="${escapeHtml(item.bestUci)}" style="padding:2px 8px;font-size:0.71rem;border-color:rgba(96,165,250,0.55);background:rgba(59,130,246,0.18);color:#dbeafe;">▶ Coba ${escapeHtml(item.bestSan)}</button></div>`;
           } else {
             bestHtml = `<div class="coach-best" style="color:#86efac;">✓ Sesuai saran terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong></div>`;
           }
