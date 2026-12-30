@@ -61,18 +61,22 @@
 
     /* Symmetric 3-Column Frosted Glass Header */
     .topbar {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      position: relative;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      padding: 9px 14px;
+      height: 54px;
+      padding: 0 14px;
       background: var(--glass);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       backdrop-filter: blur(18px) saturate(140%);
       -webkit-backdrop-filter: blur(18px) saturate(140%);
       box-shadow: var(--shadow-glass);
-      margin-bottom: 14px;
+      margin: 18px 0 28px;
+      overflow: visible;
+      z-index: 10;
     }
 
     .brand {
@@ -144,40 +148,62 @@
       text-overflow: ellipsis;
     }
 
-    /* Centered Subtle Glass Arena Banner */
+    /* True Floating / Overlapping Center Glass Plaque (Arena Catur) */
     .arena-banner {
-      position: relative;
-      display: inline-flex;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 6px 18px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: rgba(232, 243, 238, 0.9);
-      font-size: 0.72rem;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      text-align: center;
+      min-height: 78px;
+      padding: 14px 32px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(19, 54, 39, 0.94) 0%, rgba(8, 24, 18, 0.97) 100%);
+      border: 1px solid rgba(229, 192, 123, 0.42);
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
       white-space: nowrap;
-      box-shadow: 0 0 28px rgba(52, 211, 153, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.62),
+        0 0 28px rgba(52, 211, 153, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      z-index: 5;
+      pointer-events: none;
     }
 
     .arena-banner::before {
       content: "";
       position: absolute;
-      inset: -4px 12%;
-      background: radial-gradient(ellipse at 50% 50%, rgba(167, 243, 208, 0.22) 0%, rgba(229, 192, 123, 0.09) 45%, transparent 75%);
-      filter: blur(8px);
-      z-index: 0;
+      inset: -6px 8%;
+      background: radial-gradient(ellipse at 50% 50%, rgba(52, 211, 153, 0.22) 0%, rgba(229, 192, 123, 0.12) 48%, transparent 76%);
+      filter: blur(12px);
+      z-index: -1;
       pointer-events: none;
     }
 
-    .arena-banner span {
-      position: relative;
-      z-index: 1;
+    .arena-line-1 {
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #f3dfb6;
+      line-height: 1.25;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.72), 0 0 14px rgba(229, 192, 123, 0.28);
+    }
+
+    .arena-line-2 {
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #e8f3ee;
+      line-height: 1.25;
+      margin-top: 2px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
     }
 
     .topbar-actions {
@@ -1059,7 +1085,7 @@
         grid-template-columns: 1fr;
         gap: 12px;
       }
-      .topbar { padding: 8px 10px; margin-bottom: 10px; }
+      .topbar { height: auto; padding: 8px 10px; margin: 0 0 10px; }
       .brand-icon { width: 38px; height: 38px; } .brand-knight-fg { width: 27px; height: 27px; }
       .brand-text h1 { font-size: 0.9rem; }
       .brand-text p { font-size: 0.69rem; }
@@ -1114,8 +1140,9 @@
         </div>
       </div>
 
-      <div class="arena-banner" aria-label="Arena Catur Desa Rowoindah">
-        <span>Arena Catur Desa Rowoindah</span>
+      <div class="arena-banner" aria-label="Arena Catur Desa Rowoindah Jember">
+        <span class="arena-line-1">Arena Catur</span>
+        <span class="arena-line-2">Desa Rowoindah Jember</span>
       </div>
 
       <div class="topbar-actions">
