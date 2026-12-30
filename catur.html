@@ -759,12 +759,20 @@
       z-index: 3;
       pointer-events: none;
       filter: drop-shadow(0 2px 2.5px rgba(0, 0, 0, 0.28));
-      transition: transform 0.12s ease;
+      transition: transform 0.13s ease, opacity 0.13s ease, filter 0.13s ease;
     }
 
-    .square.selected .piece-svg { transform: scale(1.06); }
+    .square.selected .piece-svg,
+    .square.premove-selected .piece-svg {
+      transform: scale(1.11) translateY(-2px);
+      opacity: 0.84;
+      filter: drop-shadow(0 7px 10px rgba(0, 0, 0, 0.46));
+    }
     .square.own-piece { cursor: grab; }
-    .square.dragging-src .piece-svg { opacity: 0.2; }
+    .square.dragging-src .piece-svg {
+      opacity: 0.22;
+      transform: scale(0.96);
+    }
 
     .square.drag-over::before {
       content: "";
@@ -782,8 +790,9 @@
       top: 0;
       pointer-events: none;
       z-index: 999;
-      transform: translate(-50%, -50%) scale(1.1);
-      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.48));
+      opacity: 0.86;
+      transform: translate(-50%, -50%) scale(1.13);
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
       will-change: left, top;
     }
 
@@ -5984,6 +5993,8 @@
         });
       }
 
+      boardEl.addEventListener('dragstart', (e) => e.preventDefault());
+
       boardEl.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         // Mode Coba Varian (Sandbox) saat Review aktif
@@ -6052,7 +6063,7 @@
         const dy = e.clientY - dragState.startY;
 
         if (!dragState.active) {
-          if (Math.hypot(dx, dy) < 6) return;
+          if (Math.hypot(dx, dy) < 4) return;
           dragState.active = true;
           if (dragState.isReviewSandbox) {
             selectedSq = { r: dragState.fr, c: dragState.fc };
@@ -8156,7 +8167,8 @@
         if (btnMobStepLast) btnMobStepLast.disabled = atEnd;
         if (mobReviewPlyLabel) {
           if (typeof reviewSandbox !== 'undefined' && reviewSandbox.active) {
-            mobReviewPlyLabel.textContent = `Varian (+${reviewSandbox.moves.length})`;
+            const sbDepth = Math.max(0, (reviewSandbox.game ? reviewSandbox.game.history.length : 0) - (reviewSandbox.basePly || 0));
+            mobReviewPlyLabel.textContent = `Varian (+${sbDepth})`;
           } else {
             mobReviewPlyLabel.textContent = `Langkah ${activePly} / ${total}`;
           }
