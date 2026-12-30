@@ -1713,24 +1713,35 @@
     .eval-bar-wrap {
       display: none;
       flex-direction: column;
-      width: 24px;
+      width: 30px;
       flex-shrink: 0;
       border-radius: 8px;
       overflow: hidden;
-      background: #1a2420;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #111614;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       position: relative;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
       user-select: none;
+    }
+    .eval-bar-wrap::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1.5px;
+      background: rgba(16, 185, 129, 0.65);
+      pointer-events: none;
+      z-index: 3;
     }
     .eval-bar-wrap.visible { display: flex; }
     .eval-bar-black {
-      background: linear-gradient(180deg, #1b221e 0%, #26312b 100%);
+      background: linear-gradient(180deg, #121715 0%, #222b26 100%);
       transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       width: 100%;
     }
     .eval-bar-white {
-      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
       flex: 1;
       width: 100%;
     }
@@ -1740,15 +1751,113 @@
       left: 0;
       right: 0;
       text-align: center;
-      font-size: 0.58rem;
-      font-weight: 700;
+      font-size: 0.66rem;
+      font-weight: 800;
       font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-      padding: 3px 1px;
+      padding: 4px 1px;
       line-height: 1;
       pointer-events: none;
+      z-index: 4;
     }
-    .eval-bar-score.top { top: 2px; color: #e2e8f0; }
-    .eval-bar-score.bottom { bottom: 2px; color: #0f172a; }
+    .eval-bar-score.top { top: 3px; color: #f8fafc; text-shadow: 0 1px 2px rgba(0,0,0,0.85); }
+    .eval-bar-score.bottom { bottom: 3px; color: #0f172a; text-shadow: 0 1px 1px rgba(255,255,255,0.6); }
+
+    /* Horizontal White/Black Advantage Bar inside Review Panel */
+    .review-adv-box {
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: rgba(5, 18, 13, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 10px;
+    }
+    .review-adv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .review-adv-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .review-adv-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      flex-shrink: 0;
+    }
+    .review-adv-dot.white { background: #f8fafc; border-color: #94a3b8; }
+    .review-adv-dot.black { background: #141a17; border-color: #64748b; }
+    .review-adv-dot.even { background: #34d399; border-color: #a7f3d0; }
+    .review-adv-pts-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .review-adv-pts {
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+    .review-adv-pts.white { background: #f8fafc; color: #0f172a; }
+    .review-adv-pts.black { background: #18201c; color: #f8fafc; border: 1px solid rgba(255,255,255,0.22); }
+    .review-adv-pts.even { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .review-adv-bar {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #141a17;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+    .review-adv-white {
+      height: 100%;
+      background: linear-gradient(90deg, #f8fafc 0%, #e2e8f0 100%);
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .review-adv-black {
+      flex: 1;
+      height: 100%;
+      background: linear-gradient(90deg, #27322c 0%, #111614 100%);
+    }
+    .review-adv-mid {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      margin-left: -1px;
+      background: rgba(16, 185, 129, 0.85);
+      pointer-events: none;
+    }
+    .review-adv-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .review-adv-delta {
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .review-adv-delta.pos { color: #34d399; }
+    .review-adv-delta.neg { color: #f87171; }
 
     /* Destination square classification badge (Chess.com style) */
     .sq-class-badge {
@@ -2592,6 +2701,24 @@
                 <div id="accBlackVal" class="acc-val">-</div>
               </div>
             </div>
+            <div id="reviewAdvBox" class="review-adv-box">
+              <div class="review-adv-head">
+                <span id="reviewAdvStatus" class="review-adv-status"><span class="review-adv-dot even"></span>Posisi Seimbang</span>
+                <span class="review-adv-pts-wrap">
+                  <span id="reviewAdvPts" class="review-adv-pts even">0.00</span>
+                </span>
+              </div>
+              <div class="review-adv-bar" aria-label="Indikator Keunggulan Putih vs Hitam">
+                <div id="reviewAdvWhiteFill" class="review-adv-white" style="width:50%;"></div>
+                <div class="review-adv-black"></div>
+                <div class="review-adv-mid"></div>
+              </div>
+              <div class="review-adv-meta">
+                <span id="reviewAdvPctW">Putih 50%</span>
+                <span id="reviewAdvDelta" class="review-adv-delta">Δ 0.00</span>
+                <span id="reviewAdvPctB">Hitam 50%</span>
+              </div>
+            </div>
             <div id="reviewMoveCoach" class="review-move-coach">
               Pilih langkah di Catatan Langkah atau klik tombol ◀ / ▶ untuk melihat analisis tiap langkah.
             </div>
@@ -3268,6 +3395,21 @@
           return snap;
         }
 
+        hasMatingMaterial(color) {
+          // FIDE/Chess.com: pihak yang menang waktu tetap seri jika hanya punya Raja, Raja+Kuda, atau Raja+Gajah saja
+          let minors = 0;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const p = this.board[r][c];
+              if (!p || pieceColor(p) !== color) continue;
+              const low = p.toLowerCase();
+              if (low === 'p' || low === 'r' || low === 'q') return true;
+              if (low === 'b' || low === 'n') minors++;
+            }
+          }
+          return minors >= 2;
+        }
+
         isInsufficientMaterial() {
           const pieces = [];
           for (let r = 0; r < 8; r++) {
@@ -3661,6 +3803,8 @@
       let aiThinking = false;
       let aiTimer = null;
       let pendingPromo = null;
+      let matchEnded = false;
+      let scoreSubmittedThisMatch = false;
       let score = { win: 0, draw: 0, loss: 0 };
       let resetScoreArmed = false;
 
@@ -3817,8 +3961,9 @@
         bottomNameEl.textContent = (isBotPlayer ? humanLabel : oppLabel) + (botColor === 'w' ? ' (Putih)' : ' (Hitam)');
 
         const status = game.getGameStatus();
-        topStripEl.classList.toggle('turn-active', !status.over && game.turn === topColor);
-        bottomStripEl.classList.toggle('turn-active', !status.over && game.turn === botColor);
+        const isOver = matchEnded || status.over;
+        topStripEl.classList.toggle('turn-active', !isOver && game.turn === topColor);
+        bottomStripEl.classList.toggle('turn-active', !isOver && game.turn === botColor);
 
         const cap = computeCaptured();
         renderCapturedRow(
@@ -3877,7 +4022,7 @@
         const lastSnap = dispGame.history[dispGame.history.length - 1];
         const lastMove = lastSnap ? lastSnap.move : null;
         const checkedKing = dispGame.inCheck(dispGame.turn) ? dispGame.findKing(dispGame.turn) : null;
-        const canInteract = !disp.isViewingHistory && !(reviewState && reviewState.active);
+        const canInteract = !matchEnded && !disp.isViewingHistory && !(reviewState && reviewState.active);
 
         const revItem = disp.reviewItem;
         const bestHint = (revItem && revItem.bestUci && ['inaccuracy', 'mistake', 'blunder'].includes(revItem.cls))
@@ -3922,14 +4067,27 @@
           }
         }
         boardEl.innerHTML = html;
-        btnUndo.disabled = (gameMode === 'pvp') || aiThinking || game.history.length === 0 || (reviewState && reviewState.active);
+        btnUndo.disabled = matchEnded || (gameMode === 'pvp') || aiThinking || game.history.length === 0 || (reviewState && reviewState.active);
         renderStrips();
         renderMoves();
         updateReviewStepUI();
       }
 
       function handleGameOver(status, customOpts) {
+        if (matchEnded) return;
+        matchEnded = true;
         const opts = customOpts || {};
+        // Batalkan drag aktif, promosi menggantung, dan timer AI agar papan 100% terkunci
+        clearTimeout(aiTimer);
+        aiThinking = false;
+        jarwoDotEl.classList.remove('thinking');
+        if (typeof clearDragVisuals === 'function') clearDragVisuals();
+        if (typeof dragState !== 'undefined') dragState = null;
+        pendingPromo = null;
+        if (promoModalEl) promoModalEl.classList.remove('open');
+        selectedSq = null;
+        legalForSelected = [];
+
         resultBannerEl.classList.add('show');
         engineStatusEl.textContent = 'Selesai';
         const isPvP = gameMode === 'pvp';
@@ -3983,7 +4141,8 @@
             stalemate: 'Pat (Stalemate) — tidak ada langkah legal.',
             '50move': 'Remis aturan 50 langkah.',
             repetition: 'Remis posisi berulang 3 kali.',
-            insufficient: 'Remis bidak tidak cukup untuk skakmat.'
+            insufficient: 'Remis bidak tidak cukup untuk skakmat.',
+            timeout_draw: 'Waktu habis, tapi bidak lawan tidak cukup untuk skakmat (Aturan FIDE: Seri).'
           };
           resultTitleEl.textContent = '🤝 Permainan Seri (Remis)';
           resultSubEl.textContent = reasonMap[status.type] || 'Hasil imbang.';
@@ -3998,8 +4157,12 @@
           updatePvpUI();
         }
         saveScore();
-        submitOnlineScore(resKey, isPvP ? 'pvp' : level);
-        saveFinishedMatchToHistory(resKey, status.type, oppName);
+        if (!scoreSubmittedThisMatch) {
+          scoreSubmittedThisMatch = true;
+          submitOnlineScore(resKey, isPvP ? 'pvp' : level);
+          saveFinishedMatchToHistory(resKey, status.type, oppName);
+        }
+        renderBoard();
       }
 
       function executePlayerMove(move) {
@@ -4064,7 +4227,7 @@
 
       function scheduleAIMove() {
         const status = game.getGameStatus();
-        if (status.over || game.turn === playerColor) return;
+        if (matchEnded || status.over || game.turn === playerColor) return;
 
         aiThinking = true;
         jarwoDotEl.classList.add('thinking');
@@ -4074,6 +4237,11 @@
         const delay = level === 'santai' ? 320 : (level === 'ronda' ? 420 : 480);
         clearTimeout(aiTimer);
         aiTimer = setTimeout(() => {
+          if (matchEnded) {
+            aiThinking = false;
+            jarwoDotEl.classList.remove('thinking');
+            return;
+          }
           const res = pickAIMove(game, level);
           aiThinking = false;
           jarwoDotEl.classList.remove('thinking');
@@ -4126,16 +4294,25 @@
 
       function startNewGame(newColor) {
         gameLoggedThisMatch = false;
+        matchEnded = false;
+        scoreSubmittedThisMatch = false;
         clearTimeout(aiTimer);
         aiThinking = false;
         jarwoDotEl.classList.remove('thinking');
         engineStatusEl.textContent = 'Siap';
+        if (typeof clearDragVisuals === 'function') clearDragVisuals();
+        if (typeof dragState !== 'undefined') dragState = null;
+        pendingPromo = null;
+        if (promoModalEl) promoModalEl.classList.remove('open');
         if (newColor) playerColor = newColor;
         flipped = playerColor === 'b';
         exitReviewMode(true);
         viewPly = null;
         game.reset();
         resetClockForTC(aiTcConfig.key, null, aiTcConfig.mins * 60000, aiTcConfig.inc * 1000, aiTcConfig.short);
+        if (gameMode === 'ai' && clockState.baseMs > 0) {
+          startClockTimer();
+        }
         selectedSq = null;
         legalForSelected = [];
         resultBannerEl.classList.remove('show');
@@ -4181,9 +4358,10 @@
 
       boardEl.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
-        if (aiThinking || pendingPromo) return;
+        if (matchEnded || aiThinking || pendingPromo) return;
         if (isHistoryLocked()) return;
         if (gameMode === 'pvp' && pvp.state !== 'playing') return;
+        if (clockState.baseMs > 0 && (playerColor === 'w' ? clockState.wMs : clockState.bMs) <= 0) return;
         const status = game.getGameStatus();
         if (status.over || game.turn !== playerColor) return;
 
@@ -4257,6 +4435,10 @@
         suppressNextClick = true;
         setTimeout(() => { suppressNextClick = false; }, 120);
 
+        if (matchEnded || (clockState.baseMs > 0 && (playerColor === 'w' ? clockState.wMs : clockState.bMs) <= 0)) {
+          renderBoard();
+          return;
+        }
         if (dropSq) {
           const matching = legalForSelected.filter(m => m.tr === dropSq.r && m.tc === dropSq.c);
           if (matching.length > 0) {
@@ -4276,9 +4458,10 @@
 
       boardEl.addEventListener('click', (e) => {
         if (suppressNextClick) return;
-        if (aiThinking || pendingPromo) return;
+        if (matchEnded || aiThinking || pendingPromo) return;
         if (isHistoryLocked()) return;
         if (gameMode === 'pvp' && pvp.state !== 'playing') return;
+        if (clockState.baseMs > 0 && (playerColor === 'w' ? clockState.wMs : clockState.bMs) <= 0) return;
         const sqEl = e.target.closest('.square');
         if (!sqEl) return;
         const status = game.getGameStatus();
@@ -4325,6 +4508,7 @@
         const chosen = pendingPromo[Number(btn.dataset.idx)];
         pendingPromo = null;
         promoModalEl.classList.remove('open');
+        if (matchEnded) return;
         if (chosen) executePlayerMove(chosen);
       });
 
@@ -4359,7 +4543,7 @@
       });
 
       btnUndo.addEventListener('click', () => {
-        if (aiThinking || game.history.length === 0) return;
+        if (matchEnded || gameMode === 'pvp' || aiThinking || game.history.length === 0) return;
         resultBannerEl.classList.remove('show');
         // Undo back to player's turn (usually 2 plies, or 1 if player moved last)
         if (game.turn === playerColor && game.history.length >= 2) {
@@ -4944,6 +5128,14 @@
 
             if (msg.type === 'chess_start') {
               gameLoggedThisMatch = false;
+              matchEnded = false;
+              scoreSubmittedThisMatch = false;
+              exitReviewMode(true);
+              viewPly = null;
+              if (typeof clearDragVisuals === 'function') clearDragVisuals();
+              if (typeof dragState !== 'undefined') dragState = null;
+              pendingPromo = null;
+              if (promoModalEl) promoModalEl.classList.remove('open');
               logMainGameAnonim();
               pvp.state = 'playing';
               pvp.roomCode = msg.code || pvp.roomCode;
@@ -4957,6 +5149,7 @@
               legalForSelected = [];
               game.reset();
               resetClockForTC(msg.tc || pvpTcConfig.key, msg.clocks, msg.baseMs, msg.incMs, msg.tcShort);
+              if (clockState.baseMs > 0) startClockTimer();
               resultBannerEl.classList.remove('show');
               openingBadgeEl.style.display = 'none';
               renderBoard();
@@ -4983,9 +5176,13 @@
             }
 
             if (msg.type === 'chess_timeout') {
-              if (gameMode === 'pvp' && pvp.state === 'playing') {
+              if (gameMode === 'pvp' && pvp.state === 'playing' && !matchEnded) {
                 if (msg.clocks) syncClocksFromServer(msg.clocks);
-                handleGameOver({ over: true, type: 'timeout', winner: msg.winnerColor });
+                if (!game.hasMatingMaterial(msg.winnerColor)) {
+                  handleGameOver({ over: true, type: 'timeout_draw', winner: null });
+                } else {
+                  handleGameOver({ over: true, type: 'timeout', winner: msg.winnerColor });
+                }
               }
               return;
             }
@@ -5338,7 +5535,7 @@
         bottomClockEl.textContent = formatClockMs(botMs);
 
         const status = game.getGameStatus();
-        const isLive = clockState.running && !status.over;
+        const isLive = clockState.running && !matchEnded && !status.over;
         const lowThreshold = clockState.baseMs <= 120000 ? 15000 : 30000;
 
         topClockEl.classList.toggle('clock-active', isLive && game.turn === topColor);
@@ -5354,7 +5551,7 @@
           return;
         }
         const status = game.getGameStatus();
-        if (status.over || (gameMode === 'pvp' && pvp.state !== 'playing')) {
+        if (matchEnded || status.over || (gameMode === 'pvp' && pvp.state !== 'playing')) {
           stopClockTimer();
           renderClocks();
           return;
@@ -5378,6 +5575,12 @@
             if (!clockState.timeoutSent) {
               clockState.timeoutSent = true;
               pvpSend({ type: 'chess_timeout' });
+              // Retry sekali jika server belum membalas dalam 1.5 detik
+              setTimeout(() => {
+                if (!matchEnded && gameMode === 'pvp' && pvp.state === 'playing') {
+                  pvpSend({ type: 'chess_timeout' });
+                }
+              }, 1500);
             }
           } else {
             stopClockTimer();
@@ -5385,7 +5588,11 @@
             aiThinking = false;
             jarwoDotEl.classList.remove('thinking');
             const winnerColor = game.turn === 'w' ? 'b' : 'w';
-            handleGameOver({ over: true, type: 'timeout', winner: winnerColor });
+            if (!game.hasMatingMaterial(winnerColor)) {
+              handleGameOver({ over: true, type: 'timeout_draw', winner: null });
+            } else {
+              handleGameOver({ over: true, type: 'timeout', winner: winnerColor });
+            }
           }
         }
       }
@@ -5690,6 +5897,12 @@
         return Math.max(0, Math.min(totalLen, viewPly));
       }
 
+      function isMatchInProgress() {
+        if (matchEnded) return false;
+        if (gameMode === 'pvp') return pvp.state === 'playing';
+        return game.history.length > 0 && !game.getGameStatus().over;
+      }
+
       function isHistoryLocked() {
         const src = getActiveHistorySource();
         return reviewState.active || (viewPly !== null && viewPly < src.history.length);
@@ -5717,7 +5930,15 @@
         btnStepPrev.disabled = total === 0 || activePly <= 0;
         btnStepNext.disabled = total === 0 || activePly >= total;
         btnStepLast.disabled = total === 0 || activePly >= total;
-        btnRunReview.disabled = total < 2 || reviewState.running;
+        const lockedLive = isMatchInProgress();
+        btnRunReview.disabled = lockedLive || total < 2 || reviewState.running;
+        const revSpan = btnRunReview.querySelector('span');
+        if (revSpan) {
+          revSpan.textContent = lockedLive ? '🔒 Review (Selesai Main)' : 'Review & Analisis Engine';
+        }
+        btnRunReview.title = lockedLive
+          ? 'Mode Review dikunci selama pertandingan berjalan (Anti-Curang)'
+          : 'Analisis seluruh langkah pertandingan dengan engine';
 
         const showNotice = !reviewState.active && viewPly !== null && viewPly < total;
         if (replayNoticeEl) {
@@ -5738,25 +5959,72 @@
         renderBoard();
       }
 
-      function updateEvalBar(cpWhite) {
+      const reviewAdvStatusEl = document.getElementById('reviewAdvStatus');
+      const reviewAdvPtsEl = document.getElementById('reviewAdvPts');
+      const reviewAdvWhiteFillEl = document.getElementById('reviewAdvWhiteFill');
+      const reviewAdvPctWEl = document.getElementById('reviewAdvPctW');
+      const reviewAdvPctBEl = document.getElementById('reviewAdvPctB');
+      const reviewAdvDeltaEl = document.getElementById('reviewAdvDelta');
+
+      function updateEvalBar(cpWhite, cpBefore) {
         if (!evalBarWrapEl) return;
         evalBarWrapEl.classList.toggle('flipped', flipped);
         const clamped = Math.max(-1000, Math.min(1000, cpWhite));
-        const whitePct = Math.round(50 + 50 * (2 / (1 + Math.exp(-0.0038 * clamped)) - 1));
-        const blackPct = Math.max(4, Math.min(96, 100 - whitePct));
+        let whitePct = Math.round(50 + 50 * (2 / (1 + Math.exp(-0.0038 * clamped)) - 1));
+        if (cpWhite >= 9000) whitePct = 98;
+        else if (cpWhite <= -9000) whitePct = 2;
+        whitePct = Math.max(2, Math.min(98, whitePct));
+        const blackPct = 100 - whitePct;
         evalBarBlackEl.style.height = blackPct + '%';
 
         let label = '0.0';
+        let exactPts = '0.00';
         if (Math.abs(cpWhite) >= 9000) {
           label = (cpWhite > 0 ? '+M' : '-M');
+          exactPts = (cpWhite > 0 ? '+M' : '-M');
         } else {
           const val = (cpWhite / 100).toFixed(1);
+          const val2 = (cpWhite / 100).toFixed(2);
           label = cpWhite > 0 ? ('+' + val) : val;
+          exactPts = cpWhite > 0 ? ('+' + val2) : val2;
         }
         const whiteAhead = cpWhite >= 0;
         const showOnTop = flipped ? whiteAhead : !whiteAhead;
         evalScoreTopEl.textContent = showOnTop ? label : '';
         evalScoreBotEl.textContent = showOnTop ? '' : label;
+
+        // Sinkronkan Horizontal White/Black Advantage Bar di Panel Review
+        if (reviewAdvWhiteFillEl) reviewAdvWhiteFillEl.style.width = whitePct + '%';
+        if (reviewAdvPctWEl) reviewAdvPctWEl.textContent = 'Putih ' + whitePct + '%';
+        if (reviewAdvPctBEl) reviewAdvPctBEl.textContent = 'Hitam ' + blackPct + '%';
+
+        let statusTxt = 'Posisi Seimbang';
+        let tone = 'even';
+        if (cpWhite >= 9000) { statusTxt = 'Putih Menang (Skakmat)'; tone = 'white'; }
+        else if (cpWhite <= -9000) { statusTxt = 'Hitam Menang (Skakmat)'; tone = 'black'; }
+        else if (cpWhite >= 300) { statusTxt = 'Putih Unggul Telak'; tone = 'white'; }
+        else if (cpWhite <= -300) { statusTxt = 'Hitam Unggul Telak'; tone = 'black'; }
+        else if (cpWhite >= 80) { statusTxt = 'Putih Unggul'; tone = 'white'; }
+        else if (cpWhite <= -80) { statusTxt = 'Hitam Unggul'; tone = 'black'; }
+
+        if (reviewAdvStatusEl) {
+          reviewAdvStatusEl.innerHTML = `<span class="review-adv-dot ${tone}"></span>${statusTxt}`;
+        }
+        if (reviewAdvPtsEl) {
+          reviewAdvPtsEl.textContent = exactPts;
+          reviewAdvPtsEl.className = 'review-adv-pts ' + tone;
+        }
+        if (reviewAdvDeltaEl) {
+          if (typeof cpBefore === 'number') {
+            const diff = (cpWhite - cpBefore) / 100;
+            const dStr = (diff > 0 ? '+' : '') + diff.toFixed(2);
+            reviewAdvDeltaEl.textContent = 'Δ ' + dStr;
+            reviewAdvDeltaEl.className = 'review-adv-delta' + (diff > 0.2 ? ' pos' : (diff < -0.2 ? ' neg' : ''));
+          } else {
+            reviewAdvDeltaEl.textContent = 'Posisi Awal';
+            reviewAdvDeltaEl.className = 'review-adv-delta';
+          }
+        }
       }
 
       function updateReviewStepUI() {
@@ -5768,13 +6036,13 @@
         const disp = getDisplayBoardState();
         const item = disp.reviewItem;
         if (!item) {
-          updateEvalBar(20);
+          updateEvalBar(20, null);
           if (reviewMoveCoachEl && !reviewState.running) {
             reviewMoveCoachEl.innerHTML = 'Posisi awal pertandingan. Klik <strong>▶</strong> atau sentuh langkah di daftar untuk melihat ulasan tiap langkah.';
           }
           return;
         }
-        updateEvalBar(item.evalAfter);
+        updateEvalBar(item.evalAfter, item.evalBefore);
         const mc = MOVE_CLASSES[item.cls] || MOVE_CLASSES.good;
         const evalTxt = Math.abs(item.evalAfter) >= 9000
           ? (item.evalAfter > 0 ? 'Skakmat Putih' : 'Skakmat Hitam')
@@ -5950,6 +6218,10 @@
       }
 
       async function startGameReview(customUciArr) {
+        if (isMatchInProgress()) {
+          showToast('🔒 Mode Review terkunci saat pertandingan berlangsung (Anti-Curang). Selesaikan dulu!');
+          return;
+        }
         const srcUcis = Array.isArray(customUciArr) ? customUciArr : game.history.map(h => h.uci);
         if (srcUcis.length < 2) {
           showToast('Mainkan minimal 2 langkah dulu untuk Review!');
@@ -6203,6 +6475,10 @@
         matchHistoryListEl.addEventListener('click', (e) => {
           const btn = e.target.closest('.history-rev-btn');
           if (!btn) return;
+          if (isMatchInProgress()) {
+            showToast('🔒 Tidak bisa membuka Review riwayat saat pertandingan aktif berjalan!');
+            return;
+          }
           const rec = savedMatches[Number(btn.dataset.hidx)];
           if (!rec || !rec.uci) return;
           const ucis = rec.uci.split(' ').filter(Boolean);
