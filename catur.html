@@ -2709,31 +2709,91 @@
     .side-panel[data-view="review"] #reviewCard {
       display: flex !important;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
+      padding: 11px 12px;
+    }
+    .side-panel[data-view="review"] #reviewCard .panel-title {
+      margin-bottom: 2px;
     }
     .side-panel[data-view="review"] #btnRunReview {
       display: none !important;
     }
-    /* Compact 2-column classification grid so Review + Notation align cleanly beside board */
-    .side-panel[data-view="review"] .class-summary-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      margin-bottom: 4px;
-    }
-    .side-panel[data-view="review"] .class-sum-row {
-      padding: 5px 8px;
-      font-size: 0.73rem;
-    }
     .side-panel[data-view="review"] .acc-grid {
-      margin-bottom: 7px;
+      gap: 6px;
+      margin-bottom: 6px;
     }
     .side-panel[data-view="review"] .acc-box {
-      padding: 8px 8px;
+      padding: 6px 8px;
+    }
+    .side-panel[data-view="review"] .acc-val {
+      font-size: 1.12rem;
     }
     .side-panel[data-view="review"] .review-adv-box {
-      margin-bottom: 7px;
-      padding: 8px 10px;
+      margin-bottom: 0;
+      padding: 7px 9px;
+    }
+    .review-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .review-actions-row .ctrl-btn {
+      flex: 1 1 0;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      justify-content: center;
+    }
+    .review-detail-btn {
+      border-color: rgba(52, 211, 153, 0.36);
+      background: rgba(16, 185, 129, 0.12);
+      color: #d1fae5;
+    }
+    .review-detail-btn:hover {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+    .review-detail-card {
+      max-width: 410px;
+    }
+    .review-detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .review-detail-head h2 {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+    .review-detail-cols {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      padding: 0 8px 5px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .review-detail-card .class-summary-list {
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .review-detail-card .class-sum-row {
+      grid-template-columns: 44px 1fr 44px;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .review-detail-card .class-sum-num {
+      text-align: center;
+      font-weight: 700;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      color: #f1f5f9;
     }
 
     /* History Replay Notice Bar under Board */
@@ -3634,9 +3694,11 @@
                 <span id="reviewAdvPctB">Hitam 50%</span>
               </div>
             </div>
-            <div id="classSummaryList" class="class-summary-list"></div>
           </div>
-          <button id="btnCloseReview" class="ctrl-btn" type="button" style="width:100%;">Tutup Mode Review</button>
+          <div class="review-actions-row">
+            <button id="btnOpenReviewDetail" class="ctrl-btn review-detail-btn" type="button" style="display:none;">📊 Rincian</button>
+            <button id="btnCloseReview" class="ctrl-btn" type="button">Tutup Review</button>
+          </div>
         </div>
 
         <div id="movesCard" class="panel-card">
@@ -3775,6 +3837,35 @@
         </div>
       </div>
       <button id="btnCloseInfo" class="ctrl-btn primary" type="button" style="width:100%;">Siap, Lanjut Main</button>
+    </div>
+  </div>
+
+  <!-- Review Detail Classification Modal -->
+  <div id="reviewDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reviewDetailTitle">
+    <div class="modal-card review-detail-card">
+      <div class="review-detail-head">
+        <h2 id="reviewDetailTitle">📊 Rincian Analisis Langkah</h2>
+        <button id="btnCloseReviewDetailX" class="auth-close-x" type="button" aria-label="Tutup rincian analisis" style="position:static;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="acc-grid" style="margin-bottom:10px;">
+        <div class="acc-box white-acc">
+          <div class="acc-label">Akurasi Putih</div>
+          <div id="modalAccWhite" class="acc-val">-</div>
+        </div>
+        <div class="acc-box black-acc">
+          <div class="acc-label">Akurasi Hitam</div>
+          <div id="modalAccBlack" class="acc-val">-</div>
+        </div>
+      </div>
+      <div class="review-detail-cols">
+        <span>Putih</span>
+        <span>Klasifikasi</span>
+        <span>Hitam</span>
+      </div>
+      <div id="classSummaryList" class="class-summary-list"></div>
+      <button id="btnCloseReviewDetail" class="ctrl-btn primary" type="button" style="width:100%;">Tutup</button>
     </div>
   </div>
 
@@ -7697,6 +7788,12 @@
       const btnRunReview = document.getElementById('btnRunReview');
       const btnBannerReview = document.getElementById('btnBannerReview');
       const btnCloseReview = document.getElementById('btnCloseReview');
+      const btnOpenReviewDetail = document.getElementById('btnOpenReviewDetail');
+      const reviewDetailModalEl = document.getElementById('reviewDetailModal');
+      const btnCloseReviewDetail = document.getElementById('btnCloseReviewDetail');
+      const btnCloseReviewDetailX = document.getElementById('btnCloseReviewDetailX');
+      const modalAccWhiteEl = document.getElementById('modalAccWhite');
+      const modalAccBlackEl = document.getElementById('modalAccBlack');
       const reviewCardEl = document.getElementById('reviewCard');
       const reviewEngineBadgeEl = document.getElementById('reviewEngineBadge');
       const reviewProgressWrapEl = document.getElementById('reviewProgressWrap');
@@ -8631,6 +8728,8 @@
         reviewCardEl.classList.add('open');
         reviewProgressWrapEl.style.display = 'block';
         reviewSummaryWrapEl.style.display = 'none';
+        if (btnOpenReviewDetail) btnOpenReviewDetail.style.display = 'none';
+        if (reviewDetailModalEl) reviewDetailModalEl.classList.remove('open');
         reviewProgressFillEl.style.width = '4%';
         reviewProgressTxtEl.textContent = 'Menyiapkan engine Stockfish...';
         reviewEngineBadgeEl.textContent = 'Memuat...';
@@ -8782,8 +8881,13 @@
 
         reviewProgressWrapEl.style.display = 'none';
         reviewSummaryWrapEl.style.display = 'block';
-        accWhiteValEl.textContent = reviewState.accWhite.toFixed(1) + '%';
-        accBlackValEl.textContent = reviewState.accBlack.toFixed(1) + '%';
+        if (btnOpenReviewDetail) btnOpenReviewDetail.style.display = '';
+        const accWStr = reviewState.accWhite.toFixed(1) + '%';
+        const accBStr = reviewState.accBlack.toFixed(1) + '%';
+        accWhiteValEl.textContent = accWStr;
+        accBlackValEl.textContent = accBStr;
+        if (modalAccWhiteEl) modalAccWhiteEl.textContent = accWStr;
+        if (modalAccBlackEl) modalAccBlackEl.textContent = accBStr;
         renderClassSummary();
         viewPly = total;
         renderBoard();
@@ -8799,6 +8903,8 @@
         reviewState.results = [];
         viewPly = null;
         if (reviewCardEl) reviewCardEl.classList.remove('open');
+        if (btnOpenReviewDetail) btnOpenReviewDetail.style.display = 'none';
+        if (reviewDetailModalEl) reviewDetailModalEl.classList.remove('open');
         if (evalBarWrapEl) evalBarWrapEl.classList.remove('visible');
         if (!silent) {
           setSidebarView(reviewReturnView === 'playing' && (gameStage === 'finished' || gameStage === 'playing') ? 'playing' : 'setup');
@@ -8963,6 +9069,20 @@
       if (btnRunReview) btnRunReview.addEventListener('click', () => startGameReview());
       if (btnBannerReview) btnBannerReview.addEventListener('click', () => startGameReview());
       if (btnCloseReview) btnCloseReview.addEventListener('click', () => exitReviewMode(false));
+      if (btnOpenReviewDetail && reviewDetailModalEl) {
+        btnOpenReviewDetail.addEventListener('click', () => reviewDetailModalEl.classList.add('open'));
+      }
+      if (btnCloseReviewDetail && reviewDetailModalEl) {
+        btnCloseReviewDetail.addEventListener('click', () => reviewDetailModalEl.classList.remove('open'));
+      }
+      if (btnCloseReviewDetailX && reviewDetailModalEl) {
+        btnCloseReviewDetailX.addEventListener('click', () => reviewDetailModalEl.classList.remove('open'));
+      }
+      if (reviewDetailModalEl) {
+        reviewDetailModalEl.addEventListener('click', (e) => {
+          if (e.target === reviewDetailModalEl) reviewDetailModalEl.classList.remove('open');
+        });
+      }
       if (btnRefreshHistory) btnRefreshHistory.addEventListener('click', () => {
         showToast('Memuat riwayat pertandingan...');
         loadMatchHistory();
