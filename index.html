@@ -4200,6 +4200,217 @@
       margin: 0;
     }
 
+
+    /* Hybrid Hamburger Drawer Menu */
+    .navbar { position: sticky; top: 0; }
+    .nav-drawer {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 16px;
+      width: min(290px, calc(100vw - 24px));
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: 16px;
+      box-shadow: var(--bayangan-lg);
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 120;
+    }
+    .nav-drawer.open { display: flex; }
+    .nav-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--garis-halus);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--teks-muted);
+    }
+    .nav-drawer-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--teks-2);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .nav-drawer-link:hover, .nav-drawer-link.active {
+      background: var(--sage);
+      color: var(--utama);
+    }
+    .nav-drawer-divider {
+      height: 1px;
+      background: var(--garis-halus);
+      margin: 5px 4px;
+    }
+    .nav-drawer .nav-install-link {
+      width: 100%;
+      justify-content: center;
+      padding: 9px 12px;
+      margin-top: 2px;
+      border-radius: 10px;
+    }
+
+    /* Pojok Game Pos Kamling (#sec-game) */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .game-card {
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--bayangan-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .game-card.featured {
+      border-color: var(--sage-border);
+      background: linear-gradient(135deg, var(--kartu) 0%, var(--sage) 100%);
+    }
+    .game-card.featured:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--bayangan);
+      border-color: var(--utama);
+    }
+    .game-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .game-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #16a34a, #0b4f2b);
+      color: #f0fdf4;
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+    }
+    .game-icon.soon {
+      background: var(--panel);
+      color: var(--teks-muted);
+      border: 1px dashed var(--garis);
+      box-shadow: none;
+    }
+    .game-meta h3 {
+      margin: 0 0 4px;
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--teks);
+    }
+    .game-meta p {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--teks-2);
+    }
+    .game-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .game-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--garis);
+      color: var(--teks-2);
+    }
+    .game-tag.highlight {
+      background: var(--emas-muda);
+      border-color: var(--emas-border);
+      color: var(--emas-teks);
+    }
+    .game-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .game-play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--utama);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .game-play-btn:hover {
+      background: var(--utama-hover);
+      transform: translateY(-1px);
+    }
+    .game-card.coming-soon {
+      opacity: 0.86;
+      border-style: dashed;
+    }
+    #btnNavMenu {
+      border-color: var(--sage-border);
+      color: var(--utama);
+    }
+    @media (max-width: 760px) {
+      .game-grid { grid-template-columns: 1fr; }
+      .nav-drawer { right: 10px; }
+    }
+    .hero { position: relative; }
+    .local-strip-hero { display: none; }
+    @media (max-width: 640px) {
+      .local-strip { display: none !important; }
+      .local-strip-hero {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        max-width: calc(100vw - 24px);
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(6, 28, 17, 0.58);
+        border: 1px solid rgba(134, 239, 172, 0.28);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #e6f9ef;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        z-index: 4;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      }
+      .hero .logo-desa-wrap { margin-top: 16px; }
+      .nav-inner { gap: 8px !important; }
+      .nav-right { gap: 6px !important; flex-shrink: 0; }
+      .brand { min-width: 0; flex: 1; }
+      .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
+
   </style>
 </head>
 <body>
@@ -4224,20 +4435,9 @@
       <nav class="nav-links" aria-label="Navigasi utama">
         <a class="nav-link active" href="#sec-nik">Cek NIK</a>
         <a class="nav-link" href="#sec-kamling">Pos Kamling</a>
-        <a class="nav-link" href="#sec-arsip">Rekap Data</a>
-        <a class="nav-link" href="#sec-berita">Kabar Jember</a>
+        <a class="nav-link" href="#sec-game">Game</a>
+        <a class="nav-link" href="#sec-berita">Kabar</a>
         <a class="nav-link" href="#sec-bansos" data-hub-tab="layanan">Layanan</a>
-        <a class="nav-link" href="#sec-bansos" data-hub-tab="darurat">Darurat</a>
-        <a class="nav-link" href="#sec-info">Tentang</a>
-        <a class="nav-link" href="#sec-faq">FAQ</a>
-        <button type="button" class="nav-install-link" id="btnInstallApp" aria-label="Unduh atau install aplikasi portal Rowoindah" title="Pasang aplikasi Desa Rowoindah di HP / PC">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span>Unduh / Install</span>
-        </button>
       </nav>
 
       <div class="nav-right">
@@ -4270,26 +4470,57 @@
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
         </button>
+        <button type="button" class="icon-btn" id="btnNavMenu" aria-label="Buka menu navigasi lengkap" aria-expanded="false" aria-controls="navDrawer" title="Menu Lengkap">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
       </div>
+    </div>
+
+    <!-- Hybrid Dropdown Menu (Garis 3) -->
+    <div class="nav-drawer" id="navDrawer" role="menu" aria-label="Menu navigasi lengkap">
+      <div class="nav-drawer-head">
+        <span>Menu Portal Rowoindah</span>
+        <span style="font-size:0.68rem;font-weight:600;">rowoindah.my.id</span>
+      </div>
+      <a class="nav-drawer-link" href="#sec-nik" role="menuitem"><span>🏠 Beranda / Cek NIK</span></a>
+      <a class="nav-drawer-link" href="#sec-kamling" role="menuitem"><span>💬 Pos Kamling</span></a>
+      <a class="nav-drawer-link" href="#sec-game" role="menuitem"><span>♞ Pojok Game</span></a>
+      <a class="nav-drawer-link" href="#sec-berita" role="menuitem"><span>📰 Kabar Jember</span></a>
+      <div class="nav-drawer-divider"></div>
+      <a class="nav-drawer-link" href="#sec-arsip" role="menuitem"><span>📊 Rekap Data Warga</span></a>
+      <a class="nav-drawer-link" href="#sec-bansos" data-hub-tab="layanan" role="menuitem"><span>🏛️ Layanan Publik</span></a>
+      <a class="nav-drawer-link" href="#sec-bansos" data-hub-tab="darurat" role="menuitem"><span>🚨 Kontak Darurat</span></a>
+      <a class="nav-drawer-link" href="#sec-info" role="menuitem"><span>ℹ️ Tentang Portal</span></a>
+      <a class="nav-drawer-link" href="#sec-faq" role="menuitem"><span>❓ FAQ</span></a>
+      <div class="nav-drawer-divider"></div>
+      <button type="button" class="nav-install-link" id="btnInstallApp" aria-label="Unduh atau install aplikasi portal Rowoindah" title="Pasang aplikasi Desa Rowoindah di HP / PC">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Unduh / Install Aplikasi</span>
+      </button>
     </div>
 
     <!-- Mobile Quick-Jump Strip -->
     <nav class="mobile-subnav" aria-label="Navigasi cepat mobile">
       <a class="mnav-pill active" href="#sec-nik">Cek NIK</a>
       <a class="mnav-pill" href="#sec-kamling">Pos Kamling</a>
-      <a class="mnav-pill" href="#sec-arsip">Rekap Data</a>
+      <a class="mnav-pill" href="#sec-game">Game</a>
       <a class="mnav-pill" href="#sec-berita">Kabar</a>
       <a class="mnav-pill" href="#sec-bansos" data-hub-tab="layanan">Layanan</a>
-      <a class="mnav-pill" href="#sec-bansos" data-hub-tab="darurat">Darurat</a>
-      <a class="mnav-pill" href="#sec-info">Tentang</a>
-      <a class="mnav-pill" href="#sec-faq">FAQ</a>
       <button type="button" class="mnav-install-pill" id="btnInstallAppMobile" aria-label="Unduh atau install aplikasi portal Rowoindah">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="7 10 12 15 17 10"></polyline>
           <line x1="12" y1="15" x2="12" y2="3"></line>
         </svg>
-        <span>Unduh / Install</span>
+        <span>Install</span>
       </button>
     </nav>
   </header>
@@ -4297,6 +4528,10 @@
   <main>
     <!-- HERO SECTION FULL-WIDTH -->
     <section class="hero" id="sec-nik">
+      <div class="local-strip-hero" id="localStripHero" title="Tanggal WIB &amp; perkiraan cuaca lokal Kec. Ajung / Rowoindah">
+        <span class="local-dot" aria-hidden="true"></span>
+        <span class="local-strip-text" id="localStripTextHero">Memuat info lokal...</span>
+      </div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <div class="hero-emblem-row">
@@ -4511,6 +4746,56 @@
             </div>
             <div class="kamling-status" id="kamlingStatus">Menyambung ke #rowoindah...</div>
           </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- POJOK GAME POS KAMLING -->
+    <section class="band" id="sec-game">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Hiburan Santai Warga</div>
+            <h2 class="sec-title">Pojok Game Pos Kamling</h2>
+            <p class="sec-desc">Main ringan langsung di browser HP atau PC sambil ngopi — gratis, tanpa install, dan hemat kuota.</p>
+          </div>
+        </div>
+
+        <div class="game-grid">
+          <article class="game-card featured">
+            <div class="game-card-top">
+              <div class="game-icon" aria-hidden="true">♞</div>
+              <div class="game-meta">
+                <h3>Catur Pos Kamling vs Mbah Jarwo</h3>
+                <p>Tantang Mbah Jarwo di papan catur lengkap dengan 3 level ronda, buku pembukaan klasik, dan celetukan khas Pos Kamling.</p>
+              </div>
+            </div>
+            <div class="game-tags">
+              <span class="game-tag highlight">3 Level Ronda</span>
+              <span class="game-tag">100% Offline</span>
+              <span class="game-tag">Skor Lokal</span>
+            </div>
+            <div class="game-cta-row">
+              <a class="game-play-btn" href="catur.html">
+                <span>♞ Main Catur Sekarang</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="game-card coming-soon" aria-label="Game berikutnya segera hadir">
+            <div class="game-card-top">
+              <div class="game-icon soon" aria-hidden="true">🎲</div>
+              <div class="game-meta">
+                <h3>Game Pos Kamling Berikutnya</h3>
+                <p>Slot hiburan baru buat warga Rowoindah (tebak kata, kuis lokal, atau permainan papan santai) sedang disiapkan.</p>
+              </div>
+            </div>
+            <div class="game-tags">
+              <span class="game-tag">Segera Hadir</span>
+              <span class="game-tag">Ringan di HP</span>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -5403,12 +5688,36 @@
 
     /* === ACTIVE NAV SCROLL SPY === */
     (function initNavSpy() {
-      const sections = ['sec-nik', 'sec-kamling', 'sec-arsip', 'sec-berita', 'sec-bansos', 'sec-info', 'sec-faq'];
+      const sections = ['sec-nik', 'sec-kamling', 'sec-game', 'sec-arsip', 'sec-berita', 'sec-bansos', 'sec-info', 'sec-faq'];
       const sectionEls = sections.map(function (id) { return document.getElementById(id); }).filter(Boolean);
       const navbarEl = document.querySelector('.navbar');
       const mobileSubnav = document.querySelector('.mobile-subnav');
       const desktopLinks = document.querySelectorAll('.nav-link');
       const mobileLinks = document.querySelectorAll('.mnav-pill');
+      const drawerEl = document.getElementById('navDrawer');
+      const drawerBtn = document.getElementById('btnNavMenu');
+      const drawerLinks = document.querySelectorAll('.nav-drawer-link');
+
+      function closeDrawer() {
+        if (!drawerEl || !drawerBtn) return;
+        drawerEl.classList.remove('open');
+        drawerBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (drawerBtn && drawerEl) {
+        drawerBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const isOpen = drawerEl.classList.toggle('open');
+          drawerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        document.addEventListener('click', function (ev) {
+          if (drawerEl.classList.contains('open') && !drawerEl.contains(ev.target) && !drawerBtn.contains(ev.target)) {
+            closeDrawer();
+          }
+        });
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') closeDrawer();
+        });
+      }
       let lockedTargetId = '';
       let unlockTimer = null;
       let rafPending = false;
@@ -5429,6 +5738,9 @@
           return true;
         }
         desktopLinks.forEach(function (a) {
+          a.classList.toggle('active', matchesLink(a));
+        });
+        drawerLinks.forEach(function (a) {
           a.classList.toggle('active', matchesLink(a));
         });
         mobileLinks.forEach(function (a) {
@@ -5478,6 +5790,10 @@
       }
       bindNavClick(desktopLinks);
       bindNavClick(mobileLinks);
+      bindNavClick(drawerLinks);
+      drawerLinks.forEach(function (a) { a.addEventListener('click', closeDrawer); });
+      const installDrawerBtn = document.getElementById('btnInstallApp');
+      if (installDrawerBtn) installDrawerBtn.addEventListener('click', closeDrawer);
 
       function updateActiveOnScroll() {
         rafPending = false;
@@ -5578,6 +5894,11 @@
 
     function muatInfoLokal() {
       const el = document.getElementById('localStripText');
+      const elHero = document.getElementById('localStripTextHero');
+      function setLocalText(txt) {
+        if (el) el.textContent = txt;
+        if (elHero) elHero.textContent = txt;
+      }
       let tgl = '';
       try {
         tgl = new Intl.DateTimeFormat('id-ID', {
@@ -5590,7 +5911,7 @@
       } catch (e) {
         tgl = 'Rowoindah, Jember';
       }
-      el.textContent = tgl + ' • Rowoindah';
+      setLocalText(tgl + ' • Rowoindah');
 
       const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
       const timer = controller ? setTimeout(function () { controller.abort(); }, 7000) : null;
@@ -5604,7 +5925,7 @@
           if (!json || !json.current || typeof json.current.temperature_2m !== 'number') return;
           const suhu = Math.round(json.current.temperature_2m);
           const kondisi = terjemahKodeCuaca(json.current.weather_code);
-          el.textContent = tgl + ' • ' + suhu + '°C' + (kondisi ? ' ' + kondisi : '');
+          setLocalText(tgl + ' • ' + suhu + '°C' + (kondisi ? ' ' + kondisi : ''));
         })
         .catch(function () {})
         .finally(function () {
