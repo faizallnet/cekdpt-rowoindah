@@ -4201,36 +4201,83 @@
     }
 
 
-    /* Hybrid Hamburger Drawer Menu */
+    /* Hybrid Slide-in Glassmorphism Drawer Menu (Garis 3) */
     .navbar { position: sticky; top: 0; }
+    .nav-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 15, 10, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+      z-index: 199;
+    }
+    .nav-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
     .nav-drawer {
-      position: absolute;
-      top: calc(100% + 6px);
-      right: 16px;
-      width: min(290px, calc(100vw - 24px));
-      background: var(--kartu);
-      border: 1px solid var(--garis);
-      border-radius: 16px;
-      box-shadow: var(--bayangan-lg);
-      padding: 10px;
-      display: none;
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100dvh;
+      width: min(310px, 84vw);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border-left: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: -14px 0 42px rgba(4, 20, 12, 0.26);
+      padding: 16px 14px 22px;
+      display: flex;
       flex-direction: column;
       gap: 4px;
-      z-index: 120;
+      overflow-y: auto;
+      transform: translateX(104%);
+      visibility: hidden;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s ease;
+      z-index: 200;
     }
-    .nav-drawer.open { display: flex; }
+    html[data-theme="dark"] .nav-drawer {
+      background: rgba(8, 28, 19, 0.76);
+      border-left: 1px solid rgba(134, 239, 172, 0.22);
+      box-shadow: -14px 0 44px rgba(0, 0, 0, 0.52);
+    }
+    .nav-drawer.open {
+      transform: translateX(0);
+      visibility: visible;
+    }
     .nav-drawer-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 8px 8px;
-      margin-bottom: 4px;
+      gap: 8px;
+      padding: 4px 6px 12px;
+      margin-bottom: 6px;
       border-bottom: 1px solid var(--garis-halus);
-      font-size: 0.74rem;
+      font-size: 0.92rem;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      color: var(--teks);
+      white-space: nowrap;
+    }
+    .nav-drawer-close {
+      appearance: none;
+      border: 1px solid var(--garis);
+      background: transparent;
       color: var(--teks-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .nav-drawer-close:hover {
+      background: var(--sage);
+      color: var(--utama);
     }
     .nav-drawer-link {
       display: flex;
@@ -4376,7 +4423,6 @@
     }
     @media (max-width: 760px) {
       .game-grid { grid-template-columns: 1fr; }
-      .nav-drawer { right: 10px; }
     }
     .hero { position: relative; }
     .local-strip-hero { display: none; }
@@ -4480,14 +4526,15 @@
       </div>
     </div>
 
-    <!-- Hybrid Dropdown Menu (Garis 3) -->
+    <!-- Hybrid Slide-in Glassmorphism Menu (Garis 3) -->
+    <div class="nav-drawer-backdrop" id="navDrawerBackdrop" aria-hidden="true"></div>
     <div class="nav-drawer" id="navDrawer" role="menu" aria-label="Menu navigasi lengkap">
       <div class="nav-drawer-head">
         <span>Menu Portal Rowoindah</span>
-        <span style="font-size:0.68rem;font-weight:600;">rowoindah.my.id</span>
+        <button type="button" class="nav-drawer-close" id="btnCloseNavDrawer" aria-label="Tutup menu">✕</button>
       </div>
       <a class="nav-drawer-link" href="#sec-nik" role="menuitem"><span>🏠 Beranda / Cek NIK</span></a>
-      <a class="nav-drawer-link" href="#sec-kamling" role="menuitem"><span>💬 Pos Kamling</span></a>
+      <a class="nav-drawer-link" href="#sec-kamling" role="menuitem"><span>💬 Obrolan Pos Kamling</span></a>
       <a class="nav-drawer-link" href="#sec-game" role="menuitem"><span>♞ Pojok Game</span></a>
       <a class="nav-drawer-link" href="#sec-berita" role="menuitem"><span>📰 Kabar Jember</span></a>
       <div class="nav-drawer-divider"></div>
@@ -5391,7 +5438,7 @@
   <!-- WIDGET BUBBLE CHAT AI ASISTEN JARWO -->
   <div class="chat-fab-wrap" id="chatFabWrap">
     <div class="chat-teaser" id="chatTeaser">
-      <button type="button" class="chat-teaser-btn" id="chatTeaserText">Bingung soal arsip 2019 atau arti status? Sini tanya Jarwo bro!</button>
+      <button type="button" class="chat-teaser-btn" id="chatTeaserText">Bingung? Sini tanya Jarwo bro!</button>
       <button type="button" class="chat-teaser-close" id="chatTeaserClose" aria-label="Tutup sapaan">&times;</button>
     </div>
     <button type="button" class="chat-fab" id="chatFab" aria-label="Buka Asisten Jarwo">
@@ -5698,20 +5745,26 @@
       const desktopLinks = document.querySelectorAll('.nav-link');
       const mobileLinks = document.querySelectorAll('.mnav-pill');
       const drawerEl = document.getElementById('navDrawer');
+      const drawerBackdrop = document.getElementById('navDrawerBackdrop');
+      const drawerCloseBtn = document.getElementById('btnCloseNavDrawer');
       const drawerBtn = document.getElementById('btnNavMenu');
       const drawerLinks = document.querySelectorAll('.nav-drawer-link');
 
       function closeDrawer() {
         if (!drawerEl || !drawerBtn) return;
         drawerEl.classList.remove('open');
+        if (drawerBackdrop) drawerBackdrop.classList.remove('open');
         drawerBtn.setAttribute('aria-expanded', 'false');
       }
       if (drawerBtn && drawerEl) {
         drawerBtn.addEventListener('click', function (ev) {
           ev.stopPropagation();
           const isOpen = drawerEl.classList.toggle('open');
+          if (drawerBackdrop) drawerBackdrop.classList.toggle('open', isOpen);
           drawerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
+        if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
+        if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', closeDrawer);
         document.addEventListener('click', function (ev) {
           if (drawerEl.classList.contains('open') && !drawerEl.contains(ev.target) && !drawerBtn.contains(ev.target)) {
             closeDrawer();
@@ -8188,7 +8241,7 @@
       let sedangKirim = false;
       const daftarSapaan = ['boss', 'bro', 'bang', 'boy', 'bwang'];
       const sapaanSesi = daftarSapaan[Math.floor(Math.random() * daftarSapaan.length)];
-      teaserText.textContent = 'Bingung soal arsip 2019 atau arti status? Sini tanya Jarwo ' + sapaanSesi + '!';
+      teaserText.textContent = (window.innerWidth <= 768 ? 'Bingung? Sini tanya Jarwo ' : 'Bingung soal arsip 2019 atau arti status? Sini tanya Jarwo ') + sapaanSesi + '!';
 
       function formatPesanChat(teks) {
         return String(teks || '')
