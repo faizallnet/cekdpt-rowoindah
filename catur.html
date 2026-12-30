@@ -179,11 +179,11 @@
     }
 
     .jarwo-avatar {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #fbbf24, #b45309);
-      border: 2px solid rgba(251, 191, 36, 0.55);
+      border: 2px solid rgba(251, 191, 36, 0.65);
       display: grid;
       place-items: center;
       font-weight: 800;
@@ -191,7 +191,21 @@
       color: #1c1003;
       flex-shrink: 0;
       position: relative;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+      transition: transform 0.14s ease;
+    }
+
+    .jarwo-avatar:active {
+      transform: scale(0.95);
+    }
+
+    .jarwo-avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
     }
 
     .jarwo-dot {
@@ -815,6 +829,141 @@
       transform: translateX(-50%) translateY(0);
     }
 
+
+    /* Online Account & Leaderboard */
+    .account-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .account-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .account-name {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #f0fdf4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .account-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .account-sub strong { color: #fbbf24; }
+
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .lb-row {
+      display: grid;
+      grid-template-columns: 28px 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(6, 19, 14, 0.55);
+      border: 1px solid transparent;
+      font-size: 0.78rem;
+    }
+    .lb-row.is-me {
+      background: rgba(22, 163, 74, 0.22);
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+    .lb-rank {
+      font-weight: 800;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .lb-name {
+      font-weight: 700;
+      color: #ecfdf5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lb-rec {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .lb-pts {
+      font-weight: 800;
+      color: #fbbf24;
+      white-space: nowrap;
+    }
+    .lb-empty {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 14px 8px;
+    }
+
+    /* Auth Modal Form */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .auth-tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      border-color: var(--emerald-bright);
+      background: rgba(22, 163, 74, 0.24);
+      color: #ecfdf5;
+    }
+    .auth-field {
+      margin-bottom: 10px;
+    }
+    .auth-field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #d1fae5;
+      margin-bottom: 4px;
+    }
+    .auth-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #06130e;
+      color: #f0fdf4;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .auth-input:focus {
+      border-color: var(--emerald-bright);
+    }
+    .auth-err {
+      font-size: 0.77rem;
+      color: #fca5a5;
+      margin: 0 0 10px;
+      min-height: 16px;
+    }
+
     /* Responsive Mobile */
     @media (max-width: 860px) {
       .app-shell {
@@ -903,8 +1052,8 @@
       <!-- Left: Jarwo + Board -->
       <section class="board-column">
         <div class="jarwo-card" aria-live="polite">
-          <div class="jarwo-avatar" aria-hidden="true">
-            MJ
+          <div id="jarwoAvatarWrap" class="jarwo-avatar" title="Ketuk foto untuk ganti pose Mbah Jarwo">
+            <img id="jarwoAvatarImg" class="jarwo-avatar-img" src="" alt="Avatar Mbah Jarwo" />
             <span id="jarwoDot" class="jarwo-dot"></span>
           </div>
           <div class="jarwo-body">
@@ -991,6 +1140,20 @@
 
         <div class="panel-card">
           <div class="panel-title">
+            <span>Akun Peringkat Online</span>
+            <span id="onlineBadge" style="text-transform:none;letter-spacing:0;color:#93b8a6;">Mode Tamu</span>
+          </div>
+          <div class="account-bar">
+            <div class="account-info">
+              <div id="accName" class="account-name">Tamu (Skor Lokal)</div>
+              <div id="accSub" class="account-sub">Daftar gratis biar masuk Top 10 Rowoindah</div>
+            </div>
+            <button id="btnAuthAction" class="ctrl-btn primary" type="button" style="padding:7px 12px;font-size:0.76rem;">Daftar / Masuk</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">
             <span>Rekor Pos Kamling</span>
             <button id="btnResetScore" class="mini-link-btn" type="button">Reset Skor</button>
           </div>
@@ -1019,6 +1182,16 @@
             <div class="moves-empty">Belum ada langkah. Sentuh bidak untuk mulai main.</div>
           </div>
         </div>
+
+        <div class="panel-card">
+          <div class="panel-title">
+            <span>🏆 Top 10 Pos Kamling</span>
+            <button id="btnRefreshLb" class="mini-link-btn" type="button" title="Segarkan peringkat">↻ Segarkan</button>
+          </div>
+          <div id="lbList" class="lb-list">
+            <div class="lb-empty">Memuat papan peringkat...</div>
+          </div>
+        </div>
       </aside>
     </main>
   </div>
@@ -1044,6 +1217,33 @@
         <li><strong>Kontrol HP Nyaman:</strong> Cukup ketuk bidak lalu ketuk kotak tujuan yang bertanda titik/lingkaran.</li>
       </ul>
       <button id="btnCloseInfo" class="ctrl-btn primary" type="button" style="width:100%;">Siap, Lanjut Main!</button>
+    </div>
+  </div>
+
+  <!-- Online Auth Modal -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card">
+      <h2 id="authTitle">Akun Peringkat Pos Kamling</h2>
+      <p style="margin-bottom:10px;">Bikin username unik + PIN angka (tanpa email) supaya poin caturmu masuk klasemen online Rowoindah.</p>
+      <div class="auth-tabs">
+        <button id="tabRegister" class="auth-tab active" type="button">Daftar Baru</button>
+        <button id="tabLogin" class="auth-tab" type="button">Masuk Akun</button>
+      </div>
+      <form id="authForm">
+        <div class="auth-field">
+          <label for="authUsername">Username Unik (3-18 huruf/angka/_)</label>
+          <input id="authUsername" class="auth-input" type="text" maxlength="18" autocomplete="username" placeholder="misal: cak_budi99" required />
+        </div>
+        <div class="auth-field">
+          <label for="authPin">PIN Rahasia (4-6 digit angka)</label>
+          <input id="authPin" class="auth-input" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="misal: 1234" required />
+        </div>
+        <div id="authErr" class="auth-err"></div>
+        <div style="display:flex;gap:8px;">
+          <button id="btnCancelAuth" class="ctrl-btn" type="button" style="flex:1;">Batal</button>
+          <button id="btnSubmitAuth" class="ctrl-btn primary" type="submit" style="flex:2;">Daftar &amp; Masuk</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2225,9 +2425,12 @@
           SoundFX.play('check');
         }
         saveScore();
+        const resKey = status.type === 'checkmate' ? (status.winner === playerColor ? 'win' : 'loss') : 'draw';
+        submitOnlineScore(resKey, level);
       }
 
       function executePlayerMove(move) {
+        logMainGameAnonim();
         const evalBefore = evaluateBoard(game);
         const snap = game.commitMove(move);
         selectedSq = null;
@@ -2325,6 +2528,7 @@
       }
 
       function startNewGame(newColor) {
+        gameLoggedThisMatch = false;
         clearTimeout(aiTimer);
         aiThinking = false;
         jarwoDotEl.classList.remove('thinking');
@@ -2474,9 +2678,293 @@
         if (e.target === infoModalEl) infoModalEl.classList.remove('open');
       });
 
+      // ============================================================
+      // 8. AVATAR MBAH JARWO (RANDOM DARI PORTAL) & LOG AKTIVITAS
+      // ============================================================
+      const AVATAR_JARWO_LIST = [
+        'data:image/jpeg;base64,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',
+        'data:image/jpeg;base64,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'
+      ];
+      const jarwoAvatarImgEl = document.getElementById('jarwoAvatarImg');
+      const jarwoAvatarWrapEl = document.getElementById('jarwoAvatarWrap');
+      let jarwoPoseIdx = Math.floor(Math.random() * AVATAR_JARWO_LIST.length);
+
+      function applyJarwoAvatar() {
+        if (jarwoAvatarImgEl && AVATAR_JARWO_LIST[jarwoPoseIdx]) {
+          jarwoAvatarImgEl.src = AVATAR_JARWO_LIST[jarwoPoseIdx];
+        }
+      }
+      if (jarwoAvatarWrapEl) {
+        jarwoAvatarWrapEl.addEventListener('click', () => {
+          jarwoPoseIdx = (jarwoPoseIdx + 1) % AVATAR_JARWO_LIST.length;
+          applyJarwoAvatar();
+        });
+      }
+      applyJarwoAvatar();
+
+      // Kirim log anonim Main Game ke LOG_AKTIVITAS (jika online)
+      const PORTAL_LOG_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxwAqo_mCQWi7DxMrC1MmlV9oXx9rqlvirG0Tj3gGYY1b1DZaV04rdSvDuE6mrX0ymm/exec';
+      let gameLoggedThisMatch = false;
+      function logMainGameAnonim() {
+        if (gameLoggedThisMatch) return;
+        gameLoggedThisMatch = true;
+        try {
+          const payload = JSON.stringify({ action: 'track_event', events: { main_game: 1 } });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(PORTAL_LOG_ENDPOINT, new Blob([payload], { type: 'text/plain;charset=utf-8' }));
+          } else if (typeof fetch === 'function') {
+            fetch(PORTAL_LOG_ENDPOINT, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: payload,
+              keepalive: true
+            }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      // ============================================================
+      // 9. AKUN UNIK ONLINE & PAPAN PERINGKAT TOP 10 (CATUR_RANKING)
+      // ============================================================
+      const AUTH_KEY = 'rowoindah_catur_auth_v1';
+      let onlineUser = null; // { username, displayName, pin, win, draw, loss, points, rank }
+      let authMode = 'register';
+
+      const accNameEl = document.getElementById('accName');
+      const accSubEl = document.getElementById('accSub');
+      const onlineBadgeEl = document.getElementById('onlineBadge');
+      const btnAuthAction = document.getElementById('btnAuthAction');
+      const authModalEl = document.getElementById('authModal');
+      const authFormEl = document.getElementById('authForm');
+      const tabRegisterEl = document.getElementById('tabRegister');
+      const tabLoginEl = document.getElementById('tabLogin');
+      const authUsernameEl = document.getElementById('authUsername');
+      const authPinEl = document.getElementById('authPin');
+      const authErrEl = document.getElementById('authErr');
+      const btnSubmitAuth = document.getElementById('btnSubmitAuth');
+      const btnCancelAuth = document.getElementById('btnCancelAuth');
+      const lbListEl = document.getElementById('lbList');
+      const btnRefreshLb = document.getElementById('btnRefreshLb');
+
+      function loadAuth() {
+        try {
+          const raw = localStorage.getItem(AUTH_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.username && parsed.pin) {
+              onlineUser = parsed;
+            }
+          }
+        } catch (e) {}
+        renderAccountUI();
+      }
+
+      function saveAuth() {
+        try {
+          if (onlineUser) localStorage.setItem(AUTH_KEY, JSON.stringify(onlineUser));
+          else localStorage.removeItem(AUTH_KEY);
+        } catch (e) {}
+        renderAccountUI();
+      }
+
+      function renderAccountUI() {
+        if (onlineUser) {
+          accNameEl.textContent = '@' + (onlineUser.displayName || onlineUser.username);
+          const rk = onlineUser.rank ? ('#' + onlineUser.rank + ' • ') : '';
+          accSubEl.innerHTML = rk + '<strong>' + (onlineUser.points || 0) + ' Poin</strong>';
+          onlineBadgeEl.textContent = 'Online';
+          onlineBadgeEl.style.color = '#4ade80';
+          btnAuthAction.textContent = 'Keluar';
+          btnAuthAction.classList.remove('primary');
+        } else {
+          accNameEl.textContent = 'Tamu (Skor Lokal)';
+          accSubEl.textContent = 'Daftar gratis biar masuk Top 10 Rowoindah';
+          onlineBadgeEl.textContent = 'Mode Tamu';
+          onlineBadgeEl.style.color = '#93b8a6';
+          btnAuthAction.textContent = 'Daftar / Masuk';
+          btnAuthAction.classList.add('primary');
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      }
+
+      function renderLeaderboard(list) {
+        if (!Array.isArray(list) || list.length === 0) {
+          lbListEl.innerHTML = '<div class="lb-empty">Belum ada pemain terdaftar. Jadilah juara #1!</div>';
+          return;
+        }
+        const myUname = onlineUser ? String(onlineUser.username).toLowerCase() : '';
+        lbListEl.innerHTML = list.map(item => {
+          const medal = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : '#' + item.rank));
+          const isMe = myUname && item.username === myUname;
+          return `<div class="lb-row${isMe ? ' is-me' : ''}">
+            <span class="lb-rank">${medal}</span>
+            <span class="lb-name">${escapeHtml(item.displayName || item.username)}</span>
+            <span class="lb-rec">${item.win}M/${item.draw}S/${item.loss}K</span>
+            <span class="lb-pts">${item.points} pt</span>
+          </div>`;
+        }).join('');
+      }
+
+      function fetchLeaderboard() {
+        const userParam = onlineUser ? ('&user=' + encodeURIComponent(onlineUser.username)) : '';
+        fetch(PORTAL_LOG_ENDPOINT + '?action=catur_leaderboard' + userParam)
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (!data || !data.ok) return;
+            renderLeaderboard(data.leaderboard || []);
+            if (data.me && onlineUser) {
+              onlineUser.rank = data.me.rank;
+              onlineUser.points = data.me.points;
+              onlineUser.win = data.me.win;
+              onlineUser.draw = data.me.draw;
+              onlineUser.loss = data.me.loss;
+              score = { win: data.me.win, draw: data.me.draw, loss: data.me.loss };
+              saveScore();
+              saveAuth();
+            }
+          })
+          .catch(() => {
+            if (lbListEl.textContent.indexOf('Memuat') !== -1) {
+              lbListEl.innerHTML = '<div class="lb-empty">Mode offline — peringkat tampil saat terhubung internet.</div>';
+            }
+          });
+      }
+
+      function submitOnlineScore(result, lvl) {
+        if (!onlineUser) return;
+        fetch(PORTAL_LOG_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'catur_score',
+            username: onlineUser.username,
+            pin: onlineUser.pin,
+            result: result,
+            level: lvl
+          })
+        })
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (!data || !data.ok) return;
+            if (data.user) {
+              onlineUser.rank = data.user.rank;
+              onlineUser.points = data.user.points;
+              onlineUser.win = data.user.win;
+              onlineUser.draw = data.user.draw;
+              onlineUser.loss = data.user.loss;
+              score = { win: data.user.win, draw: data.user.draw, loss: data.user.loss };
+              saveScore();
+              saveAuth();
+            }
+            if (data.leaderboard) renderLeaderboard(data.leaderboard);
+            if (data.delta > 0) showToast('+' + data.delta + ' Poin masuk Peringkat Pos Kamling!');
+          })
+          .catch(() => {});
+      }
+
+      function setAuthMode(m) {
+        authMode = m;
+        tabRegisterEl.classList.toggle('active', m === 'register');
+        tabLoginEl.classList.toggle('active', m === 'login');
+        btnSubmitAuth.textContent = m === 'register' ? 'Daftar & Masuk' : 'Masuk Akun';
+        authErrEl.textContent = '';
+      }
+
+      btnAuthAction.addEventListener('click', () => {
+        if (onlineUser) {
+          onlineUser = null;
+          saveAuth();
+          showToast('Keluar dari akun online');
+          fetchLeaderboard();
+          return;
+        }
+        setAuthMode('register');
+        authUsernameEl.value = '';
+        authPinEl.value = '';
+        authModalEl.classList.add('open');
+        setTimeout(() => authUsernameEl.focus(), 60);
+      });
+
+      tabRegisterEl.addEventListener('click', () => setAuthMode('register'));
+      tabLoginEl.addEventListener('click', () => setAuthMode('login'));
+      btnCancelAuth.addEventListener('click', () => authModalEl.classList.remove('open'));
+      authModalEl.addEventListener('click', (e) => {
+        if (e.target === authModalEl) authModalEl.classList.remove('open');
+      });
+
+      authFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const uname = authUsernameEl.value.trim();
+        const pin = authPinEl.value.trim();
+        if (!/^[a-zA-Z0-9_]{3,18}$/.test(uname)) {
+          authErrEl.textContent = 'Username harus 3-18 karakter (huruf, angka, atau _).';
+          return;
+        }
+        if (!/^\d{4,6}$/.test(pin)) {
+          authErrEl.textContent = 'PIN harus 4 sampai 6 digit angka.';
+          return;
+        }
+
+        authErrEl.textContent = '';
+        btnSubmitAuth.disabled = true;
+        btnSubmitAuth.textContent = 'Memproses...';
+
+        fetch(PORTAL_LOG_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'catur_auth',
+            mode: authMode,
+            username: uname,
+            pin: pin
+          })
+        })
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            btnSubmitAuth.disabled = false;
+            btnSubmitAuth.textContent = authMode === 'register' ? 'Daftar & Masuk' : 'Masuk Akun';
+            if (!data || !data.ok) {
+              authErrEl.textContent = (data && data.error) ? data.error : 'Gagal terhubung ke server.';
+              return;
+            }
+            const u = data.user;
+            onlineUser = {
+              username: u.username,
+              displayName: u.displayName,
+              pin: pin,
+              win: u.win,
+              draw: u.draw,
+              loss: u.loss,
+              points: u.points,
+              rank: u.rank
+            };
+            score = { win: u.win, draw: u.draw, loss: u.loss };
+            saveScore();
+            saveAuth();
+            if (data.leaderboard) renderLeaderboard(data.leaderboard);
+            authModalEl.classList.remove('open');
+            showToast(authMode === 'register' ? 'Akun @' + u.displayName + ' terdaftar!' : 'Selamat datang, @' + u.displayName + '!');
+          })
+          .catch(() => {
+            btnSubmitAuth.disabled = false;
+            btnSubmitAuth.textContent = authMode === 'register' ? 'Daftar & Masuk' : 'Masuk Akun';
+            authErrEl.textContent = 'Tidak bisa konek ke server. Pastikan HP sedang online.';
+          });
+      });
+
+      btnRefreshLb.addEventListener('click', () => {
+        showToast('Menyegarkan peringkat...');
+        fetchLeaderboard();
+      });
+
       // Boot
       loadStorage();
+      loadAuth();
       renderBoard();
+      fetchLeaderboard();
     })();
   </script>
 </body>
