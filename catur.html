@@ -444,6 +444,109 @@
       margin-left: 4px;
     }
 
+    .player-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .chess-clock {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+      background: rgba(4, 15, 10, 0.72);
+      border: 1px solid var(--border);
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .chess-clock.visible {
+      display: inline-flex;
+    }
+
+    .chess-clock.clock-active {
+      color: #ecfdf5;
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .chess-clock.clock-low {
+      color: #fecaca;
+      background: rgba(220, 38, 38, 0.24);
+      border-color: rgba(248, 113, 113, 0.65);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.28);
+      animation: clockPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes clockPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    .tc-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .tc-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--glass-2);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 6px 2px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.15;
+    }
+
+    .tc-btn strong {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      margin-bottom: 2px;
+    }
+
+    .tc-btn span {
+      display: block;
+      font-size: 0.6rem;
+      opacity: 0.8;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    }
+
+    .tc-btn:hover {
+      background: var(--glass-hover);
+      border-color: var(--border-strong);
+    }
+
+    .tc-btn.active {
+      border-color: var(--accent-border);
+      background: var(--accent-bg);
+    }
+
+    .tc-btn.active strong { color: #a7f3d0; }
+    .tc-btn.active span { color: #fef08a; opacity: 1; }
+
+    .tc-caption {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
     /* Board Frame */
     .board-frame {
       position: relative;
@@ -1464,7 +1567,10 @@
             <span id="topName">Mbah Jarwo (Hitam)</span>
             <span class="turn-pill">Giliran</span>
           </div>
-          <div id="topCaptured" class="captured-row"></div>
+          <div class="player-right">
+            <div id="topCaptured" class="captured-row"></div>
+            <div id="topClock" class="chess-clock" aria-label="Waktu Lawan">00:00</div>
+          </div>
         </div>
 
         <div class="board-frame">
@@ -1476,7 +1582,10 @@
             <span id="bottomName">Sampean (Putih)</span>
             <span class="turn-pill">Giliran</span>
           </div>
-          <div id="bottomCaptured" class="captured-row"></div>
+          <div class="player-right">
+            <div id="bottomCaptured" class="captured-row"></div>
+            <div id="bottomClock" class="chess-clock" aria-label="Waktu Sampean">00:00</div>
+          </div>
         </div>
 
         <div id="resultBanner" class="result-banner" role="status">
@@ -1529,6 +1638,18 @@
               <button id="btnPlayBlack" class="side-btn" type="button">♚ Hitam</button>
             </div>
 
+            <div class="panel-title" style="margin-top:2px;">
+              <span>Format Waktu</span>
+            </div>
+            <div class="tc-grid" data-tc-group="ai" role="group" aria-label="Pilih Format Waktu">
+              <button class="tc-btn active" data-tc="none" type="button"><strong>Bebas</strong><span>∞</span></button>
+              <button class="tc-btn" data-tc="bullet" type="button"><strong>Peluru</strong><span>2+0</span></button>
+              <button class="tc-btn" data-tc="blitz" type="button"><strong>Kilat</strong><span>3+2</span></button>
+              <button class="tc-btn" data-tc="rapid" type="button"><strong>Cepat</strong><span>15+10</span></button>
+              <button class="tc-btn" data-tc="classic" type="button"><strong>Klasik</strong><span>90+30</span></button>
+            </div>
+            <div id="aiTcCaption" class="tc-caption">Santai tanpa batas waktu — cocok buat ngopi.</div>
+
             <div class="controls-grid">
               <button id="btnUndo" class="ctrl-btn" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
@@ -1557,6 +1678,18 @@
 
             <!-- State: Lobby (belum di meja) -->
             <div id="pvpLobbyView">
+              <div class="panel-title" style="margin-bottom:6px;">
+                <span>Format Waktu Meja</span>
+              </div>
+              <div class="tc-grid" data-tc-group="pvp" role="group" aria-label="Pilih Format Waktu Meja Online">
+                <button class="tc-btn" data-tc="none" type="button"><strong>Bebas</strong><span>∞</span></button>
+                <button class="tc-btn" data-tc="bullet" type="button"><strong>Peluru</strong><span>2+0</span></button>
+                <button class="tc-btn active" data-tc="blitz" type="button"><strong>Kilat</strong><span>3+2</span></button>
+                <button class="tc-btn" data-tc="rapid" type="button"><strong>Cepat</strong><span>15+10</span></button>
+                <button class="tc-btn" data-tc="classic" type="button"><strong>Klasik</strong><span>90+30</span></button>
+              </div>
+              <div id="pvpTcCaption" class="tc-caption">Catur Kilat (Blitz) • 3 menit + 2 detik/langkah.</div>
+
               <button id="btnPvpCreate" class="ctrl-btn primary pvp-create-btn" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 <span>Buat Meja Baru (Putih)</span>
@@ -1676,6 +1809,7 @@
       <ul class="info-list">
         <li><strong>2 Mode Main:</strong> <em>VS Mbah Jarwo</em> (3 level ronda, jalan lokal di HP/PC) &amp; <em>Duel 1 vs 1 Online</em> (buat kode meja 4 huruf atau langsung gabung meja terbuka).</li>
         <li><strong>Aturan &amp; Kontrol Lengkap:</strong> Rokade, En Passant, Promosi Pion, Skakmat, Remis otomatis — bisa ketuk atau klik-tahan-geser bidak.</li>
+        <li><strong>Format Jam Resmi:</strong> <em>Klasik</em> (90 mnt + 30 dtk), <em>Cepat/Rapid</em> (15 mnt + 10 dtk), <em>Kilat/Blitz</em> (3 mnt + 2 dtk), <em>Peluru/Bullet</em> (2 mnt), atau <em>Bebas</em> tanpa waktu.</li>
         <li><strong>Peringkat Top 10:</strong> Daftar username unik + PIN di tombol <em>Masuk</em> pojok kanan atas. Menang 1 vs 1 Online dapat <strong>+50 Poin</strong>!</li>
       </ul>
       <button id="btnCloseInfo" class="ctrl-btn primary" type="button" style="width:100%;">Siap, Lanjut Main</button>
@@ -2789,6 +2923,7 @@
           botColor === 'w' ? cap.capturedByWhite : cap.capturedByBlack,
           botColor === 'w' ? cap.diffW : -cap.diffW
         );
+        renderClocks();
       }
 
       function renderMoves() {
@@ -2859,7 +2994,8 @@
         const oppName = isPvP ? (pvp.opponentName || 'Lawan') : 'Mbah Jarwo';
 
         let resKey = 'draw';
-        if (status.type === 'checkmate' || status.type === 'resign' || status.type === 'forfeit') {
+        stopClockTimer();
+        if (status.type === 'checkmate' || status.type === 'resign' || status.type === 'forfeit' || status.type === 'timeout') {
           const playerWon = status.winner === playerColor;
           resKey = playerWon ? 'win' : 'loss';
           if (playerWon) {
@@ -2867,6 +3003,9 @@
             if (status.type === 'resign') {
               resultTitleEl.textContent = '🏆 Sampean Menang!';
               resultSubEl.textContent = oppName + ' menyatakan menyerah.';
+            } else if (status.type === 'timeout') {
+              resultTitleEl.textContent = '⏱️ Sampean Menang (Waktu Habis)!';
+              resultSubEl.textContent = 'Waktu pikir ' + oppName + ' habis duluan.';
             } else if (status.type === 'forfeit') {
               resultTitleEl.textContent = '🏆 Sampean Menang!';
               resultSubEl.textContent = opts.sub || (oppName + ' keluar dari meja.');
@@ -2883,6 +3022,9 @@
             if (status.type === 'resign') {
               resultTitleEl.textContent = '🏳️ Sampean Menyerah';
               resultSubEl.textContent = oppName + ' memenangkan duel ini.';
+            } else if (status.type === 'timeout') {
+              resultTitleEl.textContent = '⏱️ Waktu Habis — ' + oppName + ' Menang';
+              resultSubEl.textContent = 'Jam sampean habis duluan lur! Balas di ronde berikutnya.';
             } else {
               resultTitleEl.textContent = '☕ ' + oppName + ' Menang (Skakmat)';
               resultSubEl.textContent = 'Jangan menyerah lur, balas di ronde berikutnya!';
@@ -2920,7 +3062,9 @@
       function executePlayerMove(move) {
         logMainGameAnonim();
         const evalBefore = evaluateBoard(game);
+        const movedColor = game.turn;
         const snap = game.commitMove(move);
+        onMoveCommittedClock(movedColor);
         selectedSq = null;
         legalForSelected = [];
 
@@ -2996,7 +3140,9 @@
             return;
           }
 
+          const aiMovedColor = game.turn;
           const snap = game.commitMove(res.move);
+          onMoveCommittedClock(aiMovedColor);
           if (snap.gaveCheck) SoundFX.play('check');
           else if (res.move.captured) SoundFX.play('capture');
           else SoundFX.play('move');
@@ -3042,6 +3188,7 @@
         if (newColor) playerColor = newColor;
         flipped = playerColor === 'b';
         game.reset();
+        resetClockForTC(aiTcKey);
         selectedSq = null;
         legalForSelected = [];
         resultBannerEl.classList.remove('show');
@@ -3696,7 +3843,8 @@
         btnPvpJoinCode.disabled = !pvp.connected;
         pvpWaitCodeEl.textContent = pvp.roomCode || '----';
         pvpMatchOppEl.textContent = 'VS ' + (pvp.opponentName || 'Lawan');
-        pvpMatchCodeEl.textContent = pvp.roomCode || '----';
+        const activeTcObj = TIME_CONTROLS[clockState.tcKey] || TIME_CONTROLS.none;
+        pvpMatchCodeEl.textContent = (pvp.roomCode || '----') + (activeTcObj.baseMs > 0 ? (' • ' + activeTcObj.short) : '');
         btnPvpResign.disabled = pvp.state !== 'playing';
         btnPvpRematch.style.display = pvp.state === 'finished' ? 'inline-flex' : 'none';
         btnPvpRematch.disabled = pvp.rematchRequested;
@@ -3718,14 +3866,14 @@
           <div class="pvp-room-item">
             <div class="pvp-room-meta">
               <span class="pvp-room-host">${escapeHtml(r.host)}</span>
-              <span class="pvp-room-code">Kode: ${escapeHtml(r.code)}</span>
+              <span class="pvp-room-code">${escapeHtml(r.code)} • ${escapeHtml(r.tcLabel || 'Kilat')} (${escapeHtml(r.tcShort || '3+2')})</span>
             </div>
             <button class="pvp-room-join" data-code="${escapeHtml(r.code)}" type="button">Gabung</button>
           </div>
         `).join('');
       }
 
-      function applyRemoteMove(uci) {
+      function applyRemoteMove(uci, serverClocks) {
         if (!uci || uci.length < 4) return;
         const legal = game.generateLegalMoves(false);
         const match = legal.find(m => {
@@ -3734,7 +3882,9 @@
         });
         if (!match) return;
 
+        const movedColor = game.turn;
         const snap = game.commitMove(match);
+        onMoveCommittedClock(movedColor, serverClocks);
         selectedSq = null;
         legalForSelected = [];
 
@@ -3806,6 +3956,7 @@
               playerColor = 'w';
               flipped = false;
               game.reset();
+              resetClockForTC(msg.tc || pvpTcKey);
               resultBannerEl.classList.remove('show');
               renderBoard();
               updatePvpUI();
@@ -3828,6 +3979,7 @@
               selectedSq = null;
               legalForSelected = [];
               game.reset();
+              resetClockForTC(msg.tc || pvpTcKey, msg.clocks);
               resultBannerEl.classList.remove('show');
               openingBadgeEl.style.display = 'none';
               renderBoard();
@@ -3841,7 +3993,22 @@
 
             if (msg.type === 'chess_move') {
               if (gameMode === 'pvp' && pvp.state === 'playing') {
-                applyRemoteMove(msg.uci);
+                applyRemoteMove(msg.uci, msg.clocks);
+              }
+              return;
+            }
+
+            if (msg.type === 'chess_clock') {
+              if (gameMode === 'pvp' && msg.clocks) {
+                syncClocksFromServer(msg.clocks);
+              }
+              return;
+            }
+
+            if (msg.type === 'chess_timeout') {
+              if (gameMode === 'pvp' && pvp.state === 'playing') {
+                if (msg.clocks) syncClocksFromServer(msg.clocks);
+                handleGameOver({ over: true, type: 'timeout', winner: msg.winnerColor });
               }
               return;
             }
@@ -3935,6 +4102,7 @@
           selectedSq = null;
           legalForSelected = [];
           game.reset();
+          resetClockForTC(pvpTcKey);
           playerColor = 'w';
           flipped = false;
           renderBoard();
@@ -3964,7 +4132,7 @@
           showToast('Belum terhubung ke server arena.');
           return;
         }
-        pvpSend({ type: 'chess_create', name: getPvpPlayerName() });
+        pvpSend({ type: 'chess_create', name: getPvpPlayerName(), tc: pvpTcKey });
       });
 
       function joinPvpByCode(rawCode) {
@@ -4061,6 +4229,7 @@
         pvp.rematchRequested = false;
         resultBannerEl.classList.remove('show');
         game.reset();
+        resetClockForTC(pvpTcKey);
         renderBoard();
         updatePvpUI();
         showToast('Keluar dari meja duel');
@@ -4068,9 +4237,203 @@
 
       btnPvpRematch.addEventListener('click', requestPvpRematch);
 
+      // ============================================================
+      // 11. JAM CATUR RESMI (KLASIK, CEPAT, KILAT, PELURU + BEBAS)
+      // ============================================================
+      const TIME_CONTROLS = {
+        none:    { key: 'none',    label: 'Bebas',  short: '∞',     caption: 'Santai tanpa batas waktu — cocok buat ngopi.', baseMs: 0, incMs: 0 },
+        bullet:  { key: 'bullet',  label: 'Peluru', short: '2+0',   caption: 'Catur Peluru (Bullet) • 2 menit/pemain — super cepat!', baseMs: 2 * 60000, incMs: 0 },
+        blitz:   { key: 'blitz',   label: 'Kilat',  short: '3+2',   caption: 'Catur Kilat (Blitz) • 3 menit + 2 detik/langkah.', baseMs: 3 * 60000, incMs: 2000 },
+        rapid:   { key: 'rapid',   label: 'Cepat',  short: '15+10', caption: 'Catur Cepat (Rapid) • 15 menit + 10 detik/langkah.', baseMs: 15 * 60000, incMs: 10000 },
+        classic: { key: 'classic', label: 'Klasik', short: '90+30', caption: 'Catur Standar/Klasik • 90 menit + 30 detik/langkah.', baseMs: 90 * 60000, incMs: 30000 }
+      };
+
+      let aiTcKey = 'none';
+      let pvpTcKey = 'blitz';
+      const clockState = {
+        tcKey: 'none',
+        wMs: 0,
+        bMs: 0,
+        running: false,
+        lastTickAt: 0,
+        timerId: null,
+        timeoutSent: false
+      };
+
+      const topClockEl = document.getElementById('topClock');
+      const bottomClockEl = document.getElementById('bottomClock');
+      const aiTcCaptionEl = document.getElementById('aiTcCaption');
+      const pvpTcCaptionEl = document.getElementById('pvpTcCaption');
+
+      function formatClockMs(ms) {
+        const clamped = Math.max(0, Math.ceil(ms));
+        const totalSec = Math.floor(clamped / 1000);
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        if (hrs > 0) {
+          return hrs + ':' + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        }
+        if (clamped < 20000) {
+          const tenths = Math.floor((clamped % 1000) / 100);
+          return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0') + '.' + tenths;
+        }
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function stopClockTimer() {
+        clockState.running = false;
+        clearInterval(clockState.timerId);
+        clockState.timerId = null;
+      }
+
+      function renderClocks() {
+        if (!topClockEl || !bottomClockEl) return;
+        const tc = TIME_CONTROLS[clockState.tcKey] || TIME_CONTROLS.none;
+        const show = tc.baseMs > 0;
+        topClockEl.classList.toggle('visible', show);
+        bottomClockEl.classList.toggle('visible', show);
+        if (!show) return;
+
+        const topColor = flipped ? 'w' : 'b';
+        const botColor = flipped ? 'b' : 'w';
+        const topMs = topColor === 'w' ? clockState.wMs : clockState.bMs;
+        const botMs = botColor === 'w' ? clockState.wMs : clockState.bMs;
+
+        topClockEl.textContent = formatClockMs(topMs);
+        bottomClockEl.textContent = formatClockMs(botMs);
+
+        const status = game.getGameStatus();
+        const isLive = clockState.running && !status.over;
+        const lowThreshold = tc.key === 'bullet' ? 15000 : 30000;
+
+        topClockEl.classList.toggle('clock-active', isLive && game.turn === topColor);
+        bottomClockEl.classList.toggle('clock-active', isLive && game.turn === botColor);
+        topClockEl.classList.toggle('clock-low', topMs > 0 && topMs <= lowThreshold);
+        bottomClockEl.classList.toggle('clock-low', botMs > 0 && botMs <= lowThreshold);
+      }
+
+      function tickClock() {
+        if (!clockState.running) return;
+        const tc = TIME_CONTROLS[clockState.tcKey] || TIME_CONTROLS.none;
+        if (tc.baseMs <= 0) {
+          stopClockTimer();
+          return;
+        }
+        const status = game.getGameStatus();
+        if (status.over || (gameMode === 'pvp' && pvp.state !== 'playing')) {
+          stopClockTimer();
+          renderClocks();
+          return;
+        }
+
+        const now = Date.now();
+        const dt = Math.max(0, now - clockState.lastTickAt);
+        clockState.lastTickAt = now;
+
+        if (game.turn === 'w') {
+          clockState.wMs = Math.max(0, clockState.wMs - dt);
+        } else {
+          clockState.bMs = Math.max(0, clockState.bMs - dt);
+        }
+
+        renderClocks();
+
+        const activeMs = game.turn === 'w' ? clockState.wMs : clockState.bMs;
+        if (activeMs <= 0) {
+          if (gameMode === 'pvp') {
+            if (!clockState.timeoutSent) {
+              clockState.timeoutSent = true;
+              pvpSend({ type: 'chess_timeout' });
+            }
+          } else {
+            stopClockTimer();
+            clearTimeout(aiTimer);
+            aiThinking = false;
+            jarwoDotEl.classList.remove('thinking');
+            const winnerColor = game.turn === 'w' ? 'b' : 'w';
+            handleGameOver({ over: true, type: 'timeout', winner: winnerColor });
+          }
+        }
+      }
+
+      function startClockTimer() {
+        const tc = TIME_CONTROLS[clockState.tcKey] || TIME_CONTROLS.none;
+        if (tc.baseMs <= 0) return;
+        if (clockState.running) return;
+        clockState.running = true;
+        clockState.lastTickAt = Date.now();
+        clearInterval(clockState.timerId);
+        clockState.timerId = setInterval(tickClock, 100);
+      }
+
+      function resetClockForTC(tcKey, serverClocks) {
+        stopClockTimer();
+        const tc = TIME_CONTROLS[tcKey] || TIME_CONTROLS.none;
+        clockState.tcKey = tc.key;
+        clockState.wMs = (serverClocks && typeof serverClocks.w === 'number') ? serverClocks.w : tc.baseMs;
+        clockState.bMs = (serverClocks && typeof serverClocks.b === 'number') ? serverClocks.b : tc.baseMs;
+        clockState.timeoutSent = false;
+        renderClocks();
+      }
+
+      function syncClocksFromServer(serverClocks) {
+        if (!serverClocks) return;
+        if (typeof serverClocks.w === 'number') clockState.wMs = Math.max(0, serverClocks.w);
+        if (typeof serverClocks.b === 'number') clockState.bMs = Math.max(0, serverClocks.b);
+        clockState.lastTickAt = Date.now();
+        renderClocks();
+      }
+
+      function onMoveCommittedClock(movedColor, serverClocks) {
+        const tc = TIME_CONTROLS[clockState.tcKey] || TIME_CONTROLS.none;
+        if (tc.baseMs <= 0) return;
+
+        if (serverClocks) {
+          syncClocksFromServer(serverClocks);
+        } else if (clockState.running) {
+          const now = Date.now();
+          const dt = Math.max(0, now - clockState.lastTickAt);
+          clockState.lastTickAt = now;
+          if (movedColor === 'w') clockState.wMs = Math.max(0, clockState.wMs - dt) + tc.incMs;
+          else clockState.bMs = Math.max(0, clockState.bMs - dt) + tc.incMs;
+        }
+
+        if (!clockState.running && game.history.length >= 1) {
+          startClockTimer();
+        }
+        renderClocks();
+      }
+
+      document.querySelectorAll('.tc-grid[data-tc-group="ai"] .tc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.tc;
+          if (!TIME_CONTROLS[key]) return;
+          aiTcKey = key;
+          document.querySelectorAll('.tc-grid[data-tc-group="ai"] .tc-btn').forEach(b => b.classList.toggle('active', b === btn));
+          if (aiTcCaptionEl) aiTcCaptionEl.textContent = TIME_CONTROLS[key].caption;
+          startNewGame(playerColor);
+          showToast('Format: ' + TIME_CONTROLS[key].label + ' (' + TIME_CONTROLS[key].short + ')');
+        });
+      });
+
+      document.querySelectorAll('.tc-grid[data-tc-group="pvp"] .tc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.tc;
+          if (!TIME_CONTROLS[key]) return;
+          pvpTcKey = key;
+          document.querySelectorAll('.tc-grid[data-tc-group="pvp"] .tc-btn').forEach(b => b.classList.toggle('active', b === btn));
+          if (pvpTcCaptionEl) pvpTcCaptionEl.textContent = TIME_CONTROLS[key].caption;
+          if (gameMode === 'pvp' && pvp.state === 'lobby') {
+            resetClockForTC(pvpTcKey);
+          }
+        });
+      });
+
       // Boot
       loadStorage();
       loadAuth();
+      resetClockForTC(aiTcKey);
       renderBoard();
       fetchLeaderboard();
     })();
