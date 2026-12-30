@@ -1964,6 +1964,11 @@
       z-index: 8;
       border-radius: inherit;
     }
+    .square.anim-moving { z-index: 7; overflow: visible; }
+    .square .piece-svg.sliding {
+      will-change: transform;
+      pointer-events: none;
+    }
     .controls-grid.cols-4 {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -4677,6 +4682,55 @@
         else movesBoxEl.scrollTop = movesBoxEl.scrollHeight;
       }
 
+      let skipNextMoveAnim = false;
+      let lastAnimatedSnap = null;
+
+      function animateMoveOnBoard(move) {
+        if (!move || !boardEl) return;
+        const rect = boardEl.getBoundingClientRect();
+        if (!rect || rect.width <= 0) return;
+        const sqW = rect.width / 8;
+        const sqH = rect.height / 8;
+
+        function slideOne(fr, fc, tr, tc) {
+          const destSq = boardEl.querySelector(`.square[data-r="${tr}"][data-c="${tc}"]`);
+          if (!destSq) return;
+          const svg = destSq.querySelector('svg');
+          if (!svg) return;
+          const vfr = flipped ? 7 - fr : fr;
+          const vfc = flipped ? 7 - fc : fc;
+          const vtr = flipped ? 7 - tr : tr;
+          const vtc = flipped ? 7 - tc : tc;
+          const dx = (vfc - vtc) * sqW;
+          const dy = (vfr - vtr) * sqH;
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+
+          destSq.classList.add('anim-moving');
+          svg.classList.add('sliding');
+          svg.style.transition = 'none';
+          svg.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+          void svg.getBoundingClientRect();
+          svg.style.transition = 'transform 165ms cubic-bezier(0.22, 1, 0.36, 1)';
+          svg.style.transform = 'translate3d(0, 0, 0)';
+          setTimeout(() => {
+            if (destSq) destSq.classList.remove('anim-moving');
+            if (svg) {
+              svg.classList.remove('sliding');
+              svg.style.transition = '';
+              svg.style.transform = '';
+            }
+          }, 185);
+        }
+
+        slideOne(move.fr, move.fc, move.tr, move.tc);
+        // Ikut haluskan geseran Benteng saat Rokade
+        if (move.castle === 'K' || move.castle === 'k') {
+          slideOne(move.fr, 7, move.fr, 5);
+        } else if (move.castle === 'Q' || move.castle === 'q') {
+          slideOne(move.fr, 0, move.fr, 3);
+        }
+      }
+
       function renderBoard() {
         const disp = getDisplayBoardState();
         const dispGame = disp.gameObj;
@@ -4686,7 +4740,7 @@
         const canInteract = gameStage === 'playing' && !matchEnded && !disp.isViewingHistory && !(reviewState && reviewState.active);
 
         const revItem = disp.reviewItem;
-        const bestHint = (revItem && revItem.bestUci && ['inaccuracy', 'mistake', 'blunder'].includes(revItem.cls))
+        const bestHint = (revItem && revItem.bestUci && revItem.bestUci !== revItem.uci && ['good', 'inaccuracy', 'mistake', 'blunder'].includes(revItem.cls))
           ? parseUciSquares(revItem.bestUci)
           : null;
 
@@ -4747,6 +4801,17 @@
           }
         }
         boardEl.innerHTML = html;
+        if (lastSnap && lastSnap !== lastAnimatedSnap) {
+          lastAnimatedSnap = lastSnap;
+          if (skipNextMoveAnim) {
+            skipNextMoveAnim = false;
+          } else if (lastMove) {
+            animateMoveOnBoard(lastMove);
+          }
+        } else if (!lastSnap) {
+          lastAnimatedSnap = null;
+          skipNextMoveAnim = false;
+        }
         btnUndo.disabled = matchEnded || (gameMode === 'pvp') || aiThinking || game.history.length === 0 || (reviewState && reviewState.active);
         const btnAiResignEl = document.getElementById('btnAiResign');
         if (btnAiResignEl) {
@@ -5195,6 +5260,7 @@
             if (matching.length > 1 && matching[0].promo) {
               openPromoModal(matching);
             } else {
+              skipNextMoveAnim = true;
               executePlayerMove(matching[0]);
             }
             return;
@@ -6993,8 +7059,12 @@
           : ((item.evalAfter >= 0 ? '+' : '') + (item.evalAfter / 100).toFixed(2));
         const sideTxt = item.color === 'w' ? 'Putih' : 'Hitam';
         let bestHtml = '';
-        if (item.bestSan && item.bestUci !== item.uci && ['inaccuracy', 'mistake', 'blunder'].includes(item.cls)) {
-          bestHtml = `<div class="coach-best">Langkah terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong> (ditandai kotak biru → hijau)</div>`;
+        if (item.bestSan) {
+          if (item.bestUci !== item.uci) {
+            bestHtml = `<div class="coach-best">Saran terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong> (panah hijau di papan)</div>`;
+          } else {
+            bestHtml = `<div class="coach-best" style="color:#86efac;">✓ Sesuai saran terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong></div>`;
+          }
         }
         reviewMoveCoachEl.innerHTML = `
           <div class="coach-head">
@@ -7613,6 +7683,39 @@
       function renderBoardArrows() {
         if (!boardArrowsSvg) return;
         let svg = '';
+        // Panah hijau otomatis saran langkah terbaik engine saat Mode Review
+        if (reviewState && reviewState.active) {
+          const disp = getDisplayBoardState();
+          const revItem = disp && disp.reviewItem;
+          if (revItem && revItem.bestUci && revItem.bestUci !== revItem.uci) {
+            const bh = parseUciSquares(revItem.bestUci);
+            if (bh) {
+              const p1 = sqCenterXY(bh.fr, bh.fc);
+              const p2 = sqCenterXY(bh.tr, bh.tc);
+              const dx = p2.x - p1.x;
+              const dy = p2.y - p1.y;
+              const len = Math.hypot(dx, dy);
+              if (len >= 10) {
+                const ux = dx / len, uy = dy / len;
+                const headLen = 38;
+                const headW = 26;
+                const sx = p1.x + ux * 16;
+                const sy = p1.y + uy * 16;
+                const ex = p2.x - ux * headLen;
+                const ey = p2.y - uy * headLen;
+                const px = -uy, py = ux;
+                const tipX = p2.x - ux * 5;
+                const tipY = p2.y - uy * 5;
+                const b1x = ex + px * headW, b1y = ey + py * headW;
+                const b2x = ex - px * headW, b2y = ey - py * headW;
+                // Outline gelap halus agar panah hijau tajam di petak terang maupun gelap
+                svg += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="rgba(6, 78, 59, 0.72)" stroke-width="22" stroke-linecap="round" />`;
+                svg += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="rgba(34, 197, 94, 0.92)" stroke-width="15" stroke-linecap="round" />`;
+                svg += `<polygon points="${tipX},${tipY} ${b1x},${b1y} ${b2x},${b2y}" fill="rgba(34, 197, 94, 0.96)" stroke="rgba(6, 78, 59, 0.75)" stroke-width="3" stroke-linejoin="round" />`;
+              }
+            }
+          }
+        }
         for (const cir of userCircles) {
           const pt = sqCenterXY(cir.r, cir.c);
           svg += `<circle cx="${pt.x}" cy="${pt.y}" r="42" fill="none" stroke="rgba(251, 191, 36, 0.85)" stroke-width="8" />`;
