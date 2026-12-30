@@ -4251,15 +4251,56 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 2px 6px 14px;
-      margin-bottom: 6px;
+      gap: 10px;
+      padding: 2px 4px 14px;
+      margin-bottom: 8px;
       border-bottom: 1px solid var(--garis-halus);
-      font-size: 0.9rem;
+    }
+    .nav-drawer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .nav-drawer-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      padding: 3px;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(134, 239, 172, 0.28);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .nav-drawer-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .nav-drawer-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .nav-drawer-title {
+      font-size: 0.92rem;
       font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--teks);
+      line-height: 1.2;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-drawer-sub {
+      font-size: 0.69rem;
+      font-weight: 500;
+      color: var(--teks-muted);
+      margin-top: 2px;
+      line-height: 1.1;
     }
     .nav-drawer-close {
       appearance: none;
@@ -4562,10 +4603,18 @@
   <div class="nav-drawer-backdrop" id="navDrawerBackdrop" aria-hidden="true"></div>
   <aside class="nav-drawer" id="navDrawer" role="menu" aria-label="Menu navigasi lengkap">
     <div class="nav-drawer-head">
-      <span>Menu Portal Rowoindah</span>
-      <button type="button" class="nav-drawer-close" id="btnCloseNavDrawer" aria-label="Tutup menu">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <div class="nav-drawer-brand">
+        <span class="nav-drawer-logo">
+          <picture>
+            <source srcset="logo.webp" type="image/webp">
+            <img src="logo.png" alt="Logo Desa Rowoindah" width="28" height="28" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb='1';var p=this.parentElement;if(p&&p.tagName==='PICTURE'){p.querySelectorAll('source').forEach(function(x){x.remove();});}this.src='https://rowoindah.my.id/logo.png';}else{this.style.display='none';}" />
+          </picture>
+        </span>
+        <div class="nav-drawer-title-wrap">
+          <span class="nav-drawer-title">Desa Rowoindah</span>
+          <span class="nav-drawer-sub">Menu Navigasi</span>
+        </div>
+      </div>
     </div>
     <a class="nav-drawer-link" href="#sec-nik" role="menuitem">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
@@ -5789,7 +5838,6 @@
       const mobileLinks = document.querySelectorAll('.mnav-pill');
       const drawerEl = document.getElementById('navDrawer');
       const drawerBackdrop = document.getElementById('navDrawerBackdrop');
-      const drawerCloseBtn = document.getElementById('btnCloseNavDrawer');
       const drawerBtn = document.getElementById('btnNavMenu');
       const drawerLinks = document.querySelectorAll('.nav-drawer-link');
 
@@ -5807,7 +5855,6 @@
           drawerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
         if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
-        if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', closeDrawer);
         document.addEventListener('click', function (ev) {
           if (drawerEl.classList.contains('open') && !drawerEl.contains(ev.target) && !drawerBtn.contains(ev.target)) {
             closeDrawer();
