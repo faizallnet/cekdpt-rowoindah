@@ -4608,6 +4608,7 @@
       let legalForSelected = [];
       let aiThinking = false;
       let aiTimer = null;
+      let aiMoveGen = 0;
       let pendingPromo = null;
       let matchEnded = false;
       let scoreSubmittedThisMatch = false;
@@ -4649,6 +4650,7 @@
       }
 
       function returnToSetupLobby() {
+        aiMoveGen++;
         clearTimeout(aiTimer);
         aiThinking = false;
         jarwoDotEl.classList.remove('thinking');
@@ -5232,6 +5234,7 @@
         updateAiRoomHeader();
         const opts = customOpts || {};
         // Batalkan drag aktif, promosi menggantung, dan timer AI agar papan 100% terkunci
+        aiMoveGen++;
         clearTimeout(aiTimer);
         aiThinking = false;
         jarwoDotEl.classList.remove('thinking');
@@ -5388,21 +5391,44 @@
         const status = game.getGameStatus();
         if (matchEnded || status.over || game.turn === playerColor) return;
 
+        const myGen = ++aiMoveGen;
+        const useSfTier = aiLevelNum >= 7;
         aiThinking = true;
         jarwoDotEl.classList.add('thinking');
-        engineStatusEl.textContent = 'Mikir...';
+        engineStatusEl.textContent = aiLevelNum === 8 ? 'Merapal...' : (useSfTier ? 'Stockfish...' : 'Mikir...');
         btnUndo.disabled = true;
 
         const profNow = AI_LEVEL_PROFILES[aiLevelNum] || AI_LEVEL_PROFILES[4];
-        const delay = profNow.delay || 410;
+        const delay = useSfTier ? 180 : (profNow.delay || 410);
         clearTimeout(aiTimer);
-        aiTimer = setTimeout(() => {
-          if (matchEnded) {
+        aiTimer = setTimeout(async () => {
+          if (myGen !== aiMoveGen || matchEnded || gameMode !== 'ai' || game.turn === playerColor) {
             aiThinking = false;
             jarwoDotEl.classList.remove('thinking');
+            engineStatusEl.textContent = 'Siap';
             return;
           }
-          const res = pickAIMove(game, level, aiLevelNum);
+
+          let res = null;
+          if (useSfTier && typeof pickStockfishAIMove === 'function' && !(reviewState && reviewState.running)) {
+            try {
+              res = await pickStockfishAIMove(game, aiLevelNum);
+            } catch (e) {
+              res = null;
+            }
+          }
+          // Re-check token after async Stockfish await
+          if (myGen !== aiMoveGen || matchEnded || gameMode !== 'ai' || game.turn === playerColor) {
+            aiThinking = false;
+            jarwoDotEl.classList.remove('thinking');
+            engineStatusEl.textContent = 'Siap';
+            return;
+          }
+          // Fallback otomatis ke engine lokal jika offline / Stockfish gagal
+          if (!res || !res.move) {
+            res = pickAIMove(game, level, aiLevelNum);
+          }
+
           aiThinking = false;
           jarwoDotEl.classList.remove('thinking');
           engineStatusEl.textContent = 'Siap';
@@ -5425,7 +5451,7 @@
           else SoundFX.play('move');
 
           viewPly = null;
-        const openName = detectOpeningName();
+          const openName = detectOpeningName();
           renderBoard();
 
           const postStatus = game.getGameStatus();
@@ -5464,6 +5490,7 @@
       }
 
       function startNewGame(newColor) {
+        aiMoveGen++;
         gameLoggedThisMatch = false;
         matchEnded = false;
         scoreSubmittedThisMatch = false;
@@ -5867,8 +5894,12 @@
           levelMeterCardEl.classList.toggle('dukun-mode', num === 8);
         }
         levelTickBtns.forEach(t => t.classList.toggle('active', Number(t.dataset.lvl) === num));
+        if (num >= 7 && typeof initStockfishWorker === 'function') {
+          initStockfishWorker();
+        }
         if (announce) {
-          showToast('Mbah Jarwo Lv.' + num + ': ' + prof.name + ' (' + prof.desc + ')');
+          const sfTag = num >= 7 ? ' • ⚡ Stockfish' : '';
+          showToast('Mbah Jarwo Lv.' + num + ': ' + prof.name + sfTag);
         }
       }
 
@@ -7900,6 +7931,7 @@
           };
           try {
             sfWorker.postMessage('stop');
+            sfWorker.postMessage('setoption name Skill Level value 20');
             sfWorker.postMessage('position fen ' + fen);
             sfWorker.postMessage('go depth 11 movetime 160');
           } catch (e) {
@@ -7907,6 +7939,69 @@
             finish(null);
           }
         });
+      }
+
+      async function pickStockfishAIMove(gameObj, levelNum) {
+        const legal = gameObj.generateLegalMoves(false);
+        if (legal.length === 0) return null;
+
+        // Tetap cek buku pembukaan di 6 langkah awal agar variasi pembukaan tetap seru
+        const uciSeq = gameObj.history.map(h => h.uci).join(' ');
+        const bookEntry = OPENING_BOOK[uciSeq];
+        if (bookEntry) {
+          const candidates = bookEntry.moves
+            .map(uci => legal.find(m => moveToUci(m) === uci))
+            .filter(Boolean);
+          if (candidates.length > 0) {
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            return { move: chosen, fromBook: true, openingName: bookEntry.name, viaStockfish: true };
+          }
+        }
+
+        const ok = await initStockfishWorker();
+        if (!ok || !sfReady || !sfWorker) return null;
+
+        const isDukun = Number(levelNum) >= 8;
+        const skill = isDukun ? 20 : 12;
+        const depth = isDukun ? 14 : 10;
+        const movetime = isDukun ? 650 : 320;
+        const fen = gameObj.toFEN();
+
+        const bestUci = await new Promise((resolve) => {
+          let done = false;
+          const finish = (u) => {
+            if (done) return;
+            done = true;
+            resolve(u || '');
+          };
+          const timer = setTimeout(() => {
+            try { sfWorker.postMessage('stop'); } catch (e) {}
+            finish('');
+          }, movetime + 900);
+
+          sfWorker.onmessage = (e) => {
+            const line = String(e.data || '');
+            if (line.startsWith('bestmove ')) {
+              clearTimeout(timer);
+              const parts = line.split(/\s+/);
+              finish(parts[1] || '');
+            }
+          };
+          try {
+            sfWorker.postMessage('stop');
+            sfWorker.postMessage('setoption name Skill Level value ' + skill);
+            sfWorker.postMessage('position fen ' + fen);
+            sfWorker.postMessage('go depth ' + depth + ' movetime ' + movetime);
+          } catch (e) {
+            clearTimeout(timer);
+            finish('');
+          }
+        });
+
+        if (!bestUci || bestUci === '(none)') return null;
+        const matched = legal.find(m => moveToUci(m) === bestUci);
+        if (!matched) return null;
+        return { move: matched, fromBook: false, viaStockfish: true };
       }
 
       function evalPosLocal(g) {
