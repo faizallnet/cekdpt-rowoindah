@@ -65,17 +65,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      height: 54px;
-      padding: 0 14px;
+      gap: 16px;
+      padding: 9px 14px;
       background: var(--glass);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       backdrop-filter: blur(18px) saturate(140%);
       -webkit-backdrop-filter: blur(18px) saturate(140%);
       box-shadow: var(--shadow-glass);
-      margin: 18px 0 28px;
-      overflow: visible;
+      margin: 0 0 14px;
       z-index: 10;
     }
 
@@ -148,62 +146,60 @@
       text-overflow: ellipsis;
     }
 
-    /* True Floating / Overlapping Center Glass Plaque (Arena Catur) */
-    .arena-banner {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
+    /* Sleek 1-Rail Broadcast Ticker (Arena Catur) */
+    .arena-ticker {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      min-height: 78px;
-      padding: 14px 32px;
-      border-radius: 16px;
-      background: linear-gradient(160deg, rgba(19, 54, 39, 0.94) 0%, rgba(8, 24, 18, 0.97) 100%);
-      border: 1px solid rgba(229, 192, 123, 0.42);
-      backdrop-filter: blur(22px) saturate(155%);
-      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      overflow: hidden;
+      position: relative;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+
+    .arena-ticker-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
       white-space: nowrap;
-      box-shadow:
-        0 16px 36px rgba(0, 0, 0, 0.62),
-        0 0 28px rgba(52, 211, 153, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      z-index: 5;
-      pointer-events: none;
+      will-change: transform;
+      animation: arenaTickerScroll 22s linear infinite;
+      padding-left: 100%;
     }
 
-    .arena-banner::before {
-      content: "";
-      position: absolute;
-      inset: -6px 8%;
-      background: radial-gradient(ellipse at 50% 50%, rgba(52, 211, 153, 0.22) 0%, rgba(229, 192, 123, 0.12) 48%, transparent 76%);
-      filter: blur(12px);
-      z-index: -1;
-      pointer-events: none;
+    .arena-ticker:hover .arena-ticker-track {
+      animation-play-state: paused;
     }
 
-    .arena-line-1 {
-      font-size: 0.88rem;
-      font-weight: 600;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: #f3dfb6;
-      line-height: 1.25;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.72), 0 0 14px rgba(229, 192, 123, 0.28);
+    @keyframes arenaTickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
     }
 
-    .arena-line-2 {
-      font-size: 0.76rem;
+    .arena-ticker-main {
+      font-size: 0.74rem;
       font-weight: 500;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #e8f3ee;
-      line-height: 1.25;
-      margin-top: 2px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+      color: #f3dfb6;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
+
+    .arena-ticker-sub {
+      font-size: 0.73rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: rgba(214, 236, 225, 0.78);
+    }
+
+    .arena-ticker-dot {
+      color: rgba(52, 211, 153, 0.55);
+      font-size: 0.7rem;
     }
 
     .topbar-actions {
@@ -628,6 +624,268 @@
       backdrop-filter: blur(16px) saturate(135%);
       -webkit-backdrop-filter: blur(16px) saturate(135%);
       box-shadow: var(--shadow-glass);
+    }
+
+    /* Mode Switcher (VS Jarwo | 1 vs 1 Online) */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 11px;
+      background: rgba(6, 20, 14, 0.55);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .mode-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 0.73rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-soft);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .mode-tab.active {
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+      color: #a7f3d0;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.14);
+    }
+
+    .mode-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mode-live-dot.online {
+      background: #34d399;
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.75);
+    }
+
+    .pvp-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(6, 22, 15, 0.55);
+      border: 1px solid var(--border);
+      font-size: 0.71rem;
+      color: var(--text-soft);
+      margin-bottom: 9px;
+    }
+
+    .pvp-status-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pvp-status-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pvp-create-btn {
+      width: 100%;
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+    }
+
+    .pvp-join-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pvp-code-input {
+      flex: 1;
+      min-width: 0;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(4, 15, 11, 0.65);
+      color: var(--text-main);
+      padding: 7px 9px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .pvp-code-input:focus {
+      border-color: var(--accent-border);
+    }
+
+    .pvp-code-input::placeholder {
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .pvp-lobby-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 126px;
+      overflow-y: auto;
+    }
+
+    .pvp-room-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--glass-2);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+    }
+
+    .pvp-room-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .pvp-room-host {
+      color: var(--text-main);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pvp-room-code {
+      font-size: 0.65rem;
+      color: #fcd34d;
+      letter-spacing: 0.08em;
+    }
+
+    .pvp-room-join {
+      appearance: none;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-bg);
+      color: #a7f3d0;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.69rem;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pvp-room-join:hover {
+      background: rgba(16, 185, 129, 0.28);
+    }
+
+    .pvp-lobby-empty {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      line-height: 1.45;
+    }
+
+    .pvp-wait-box {
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid var(--accent-border);
+      margin-bottom: 8px;
+    }
+
+    .pvp-wait-label {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .pvp-big-code {
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: #fef08a;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 10px rgba(250, 204, 21, 0.25);
+    }
+
+    .pvp-wait-sub {
+      font-size: 0.7rem;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+
+    .pvp-match-badge {
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--accent-border);
+      font-size: 0.73rem;
+      color: var(--text-main);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pvp-match-code {
+      font-size: 0.67rem;
+      color: #fef08a;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+    }
+
+    .pvp-hint {
+      margin-top: 8px;
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .ctrl-btn.danger {
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
+    }
+
+    .ctrl-btn.danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(248, 113, 113, 0.55);
     }
 
     .panel-title {
@@ -1076,7 +1334,7 @@
       .topbar {
         grid-template-columns: 1fr auto;
       }
-      .arena-banner { display: none; }
+      .arena-ticker { display: none; }
     }
 
     @media (max-width: 820px) {
@@ -1136,13 +1394,20 @@
         </div>
         <div class="brand-text">
           <h1>Catur Pos Kamling</h1>
-          <p>Rowoindah • Duel vs Mbah Jarwo</p>
+          <p>Rowoindah • VS Jarwo &amp; Duel 1 vs 1 Online</p>
         </div>
       </div>
 
-      <div class="arena-banner" aria-label="Arena Catur Desa Rowoindah Jember">
-        <span class="arena-line-1">Arena Catur</span>
-        <span class="arena-line-2">Desa Rowoindah Jember</span>
+      <div class="arena-ticker" aria-label="Arena Catur Desa Rowoindah Jember">
+        <div class="arena-ticker-track">
+          <span class="arena-ticker-main">Arena Catur Desa Rowoindah Jember</span>
+          <span class="arena-ticker-dot">✦</span>
+          <span class="arena-ticker-sub">Duel vs Mbah Jarwo</span>
+          <span class="arena-ticker-dot">✦</span>
+          <span class="arena-ticker-sub">Tanding 1 vs 1 Pemain Online</span>
+          <span class="arena-ticker-dot">✦</span>
+          <span class="arena-ticker-sub">Rebut Top 10 Pos Kamling</span>
+        </div>
       </div>
 
       <div class="topbar-actions">
@@ -1185,7 +1450,7 @@
           </div>
           <div class="jarwo-body">
             <div class="jarwo-meta">
-              <span class="jarwo-name">Mbah Jarwo • Penjaga Pos</span>
+              <span id="jarwoNameLabel" class="jarwo-name">Mbah Jarwo • Penjaga Pos</span>
               <span id="openingBadge" class="opening-badge" style="display:none;"></span>
             </div>
             <p id="jarwoSpeech" class="jarwo-speech">
@@ -1226,47 +1491,127 @@
       <!-- Slim 288px Glass Sidebar -->
       <aside class="side-panel">
         <div class="panel-card">
-          <div class="panel-title">
-            <span>Level Mbah Jarwo</span>
-            <span id="engineStatus" style="color:#6ee7b7;text-transform:none;letter-spacing:0;">Siap</span>
-          </div>
-
-          <div class="level-group" role="group" aria-label="Pilih Level">
-            <button class="level-btn" data-level="santai" type="button">
-              <strong>Santai</strong>
-              <span>Mudah</span>
-            </button>
-            <button class="level-btn active" data-level="ronda" type="button">
-              <strong>Ronda</strong>
-              <span>Sedang</span>
-            </button>
-            <button class="level-btn" data-level="serius" type="button">
-              <strong>Serius</strong>
-              <span>Susah</span>
+          <div class="mode-switch" role="tablist" aria-label="Pilih Mode Catur">
+            <button id="btnModeAI" class="mode-tab active" type="button" role="tab" aria-selected="true">VS Mbah Jarwo</button>
+            <button id="btnModePvP" class="mode-tab" type="button" role="tab" aria-selected="false">
+              <span id="pvpLiveDot" class="mode-live-dot"></span>
+              <span>1 vs 1 Online</span>
             </button>
           </div>
 
-          <div class="panel-title" style="margin-top:2px;">
-            <span>Main Sebagai</span>
-          </div>
-          <div class="side-row">
-            <button id="btnPlayWhite" class="side-btn active" type="button">♔ Putih</button>
-            <button id="btnPlayBlack" class="side-btn" type="button">♚ Hitam</button>
+          <!-- Panel Mode VS Mbah Jarwo -->
+          <div id="aiPanel">
+            <div class="panel-title">
+              <span>Level Mbah Jarwo</span>
+              <span id="engineStatus" style="color:#6ee7b7;text-transform:none;letter-spacing:0;">Siap</span>
+            </div>
+
+            <div class="level-group" role="group" aria-label="Pilih Level">
+              <button class="level-btn" data-level="santai" type="button">
+                <strong>Santai</strong>
+                <span>Mudah</span>
+              </button>
+              <button class="level-btn active" data-level="ronda" type="button">
+                <strong>Ronda</strong>
+                <span>Sedang</span>
+              </button>
+              <button class="level-btn" data-level="serius" type="button">
+                <strong>Serius</strong>
+                <span>Susah</span>
+              </button>
+            </div>
+
+            <div class="panel-title" style="margin-top:2px;">
+              <span>Main Sebagai</span>
+            </div>
+            <div class="side-row">
+              <button id="btnPlayWhite" class="side-btn active" type="button">♔ Putih</button>
+              <button id="btnPlayBlack" class="side-btn" type="button">♚ Hitam</button>
+            </div>
+
+            <div class="controls-grid">
+              <button id="btnUndo" class="ctrl-btn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                <span>Undo</span>
+              </button>
+              <button id="btnFlip" class="ctrl-btn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                <span>Balik</span>
+              </button>
+              <button id="btnNew" class="ctrl-btn primary" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Baru</span>
+              </button>
+            </div>
           </div>
 
-          <div class="controls-grid">
-            <button id="btnUndo" class="ctrl-btn" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-              <span>Undo</span>
-            </button>
-            <button id="btnFlip" class="ctrl-btn" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-              <span>Balik</span>
-            </button>
-            <button id="btnNew" class="ctrl-btn primary" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span>Baru</span>
-            </button>
+          <!-- Panel Mode Duel 1 vs 1 Online -->
+          <div id="pvpPanel" style="display:none;">
+            <div class="pvp-status-bar">
+              <div class="pvp-status-left">
+                <span id="pvpConnDot" class="mode-live-dot"></span>
+                <span id="pvpConnText" class="pvp-status-text">Menghubungkan arena...</span>
+              </div>
+              <button id="btnPvpReconnect" class="mini-link-btn" type="button" style="display:none;">Hubungkan</button>
+            </div>
+
+            <!-- State: Lobby (belum di meja) -->
+            <div id="pvpLobbyView">
+              <button id="btnPvpCreate" class="ctrl-btn primary pvp-create-btn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Buat Meja Baru (Putih)</span>
+              </button>
+
+              <div class="pvp-join-row">
+                <input id="pvpCodeInput" class="pvp-code-input" type="text" maxlength="4" placeholder="Kode 4 huruf" aria-label="Kode meja" />
+                <button id="btnPvpJoinCode" class="ctrl-btn" type="button" style="padding:7px 12px;">Gabung</button>
+              </div>
+
+              <div class="panel-title" style="margin-bottom:6px;">
+                <span>Meja Terbuka</span>
+                <span id="pvpRoomCount" style="text-transform:none;letter-spacing:0;color:#a7f3d0;">0 meja</span>
+              </div>
+              <div id="pvpLobbyList" class="pvp-lobby-list">
+                <div class="pvp-lobby-empty">Belum ada meja terbuka. Klik <strong>Buat Meja Baru</strong> biar warga lain bisa gabung!</div>
+              </div>
+              <div class="pvp-hint">Menang duel 1 vs 1 Online dapat <strong>+50 Poin</strong> (Seri +20) jika sudah Masuk Akun.</div>
+            </div>
+
+            <!-- State: Waiting (menunggu lawan gabung) -->
+            <div id="pvpWaitView" style="display:none;">
+              <div class="pvp-wait-box">
+                <div class="pvp-wait-label">Kode Meja Sampean</div>
+                <div id="pvpWaitCode" class="pvp-big-code">----</div>
+                <div class="pvp-wait-sub">Bagikan kode ini ke lawan atau tunggu warga gabung dari daftar meja terbuka.</div>
+                <div style="display:flex;gap:6px;">
+                  <button id="btnPvpCopyCode" class="ctrl-btn primary" type="button" style="flex:1;">Salin Kode</button>
+                  <button id="btnPvpCancelWait" class="ctrl-btn danger" type="button" style="flex:1;">Batal</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- State: Playing / Finished -->
+            <div id="pvpMatchView" style="display:none;">
+              <div class="pvp-match-badge">
+                <span id="pvpMatchOpp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">VS Lawan</span>
+                <span id="pvpMatchCode" class="pvp-match-code">----</span>
+              </div>
+              <div class="controls-grid">
+                <button id="btnPvpFlip" class="ctrl-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                  <span>Balik</span>
+                </button>
+                <button id="btnPvpResign" class="ctrl-btn danger" type="button">
+                  <span>Menyerah</span>
+                </button>
+                <button id="btnPvpLeave" class="ctrl-btn" type="button">
+                  <span>Keluar</span>
+                </button>
+              </div>
+              <button id="btnPvpRematch" class="ctrl-btn primary" type="button" style="width:100%;margin-top:8px;display:none;">
+                <span>Tanding Ulang (Tukar Warna)</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1327,11 +1672,11 @@
   <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
     <div class="modal-card">
       <h2 id="infoTitle">Arena Catur Desa Rowoindah</h2>
-      <p>Mini-game catur komunitas <strong>rowoindah.my.id</strong>. Mesin caturnya berjalan lokal di browser HP/PC tanpa membebani server.</p>
+      <p>Arena catur komunitas <strong>rowoindah.my.id</strong> — bisa tanding santai lawan <strong>Mbah Jarwo</strong> atau <strong>Duel 1 vs 1 Online</strong> real-time lawan sesama warga.</p>
       <ul class="info-list">
-        <li><strong>Aturan Lengkap:</strong> Rokade, En Passant, Promosi Pion, Skakmat, Pat (Stalemate), dan Remis otomatis.</li>
-        <li><strong>Kontrol Bebas:</strong> Bisa ketuk bidak lalu ketuk tujuan, atau klik-tahan-geser langsung di papan.</li>
-        <li><strong>Peringkat Online:</strong> Daftar username unik + PIN di tombol <em>Masuk</em> pojok kanan atas untuk masuk Top 10 Pos Kamling.</li>
+        <li><strong>2 Mode Main:</strong> <em>VS Mbah Jarwo</em> (3 level ronda, jalan lokal di HP/PC) &amp; <em>Duel 1 vs 1 Online</em> (buat kode meja 4 huruf atau langsung gabung meja terbuka).</li>
+        <li><strong>Aturan &amp; Kontrol Lengkap:</strong> Rokade, En Passant, Promosi Pion, Skakmat, Remis otomatis — bisa ketuk atau klik-tahan-geser bidak.</li>
+        <li><strong>Peringkat Top 10:</strong> Daftar username unik + PIN di tombol <em>Masuk</em> pojok kanan atas. Menang 1 vs 1 Online dapat <strong>+50 Poin</strong>!</li>
       </ul>
       <button id="btnCloseInfo" class="ctrl-btn primary" type="button" style="width:100%;">Siap, Lanjut Main</button>
     </div>
@@ -2423,8 +2768,11 @@
         const humanLabel = (typeof onlineUser !== 'undefined' && onlineUser && (onlineUser.displayName || onlineUser.username))
           ? ('@' + (onlineUser.displayName || onlineUser.username))
           : 'Sampean';
-        topNameEl.textContent = (isTopPlayer ? humanLabel : 'Mbah Jarwo') + (topColor === 'w' ? ' (Putih)' : ' (Hitam)');
-        bottomNameEl.textContent = (isBotPlayer ? humanLabel : 'Mbah Jarwo') + (botColor === 'w' ? ' (Putih)' : ' (Hitam)');
+        const oppLabel = (gameMode === 'pvp')
+          ? (pvp.opponentName || 'Menunggu Lawan')
+          : 'Mbah Jarwo';
+        topNameEl.textContent = (isTopPlayer ? humanLabel : oppLabel) + (topColor === 'w' ? ' (Putih)' : ' (Hitam)');
+        bottomNameEl.textContent = (isBotPlayer ? humanLabel : oppLabel) + (botColor === 'w' ? ' (Putih)' : ' (Hitam)');
 
         const status = game.getGameStatus();
         topStripEl.classList.toggle('turn-active', !status.over && game.turn === topColor);
@@ -2498,31 +2846,55 @@
           }
         }
         boardEl.innerHTML = html;
-        btnUndo.disabled = aiThinking || game.history.length === 0;
+        btnUndo.disabled = (gameMode === 'pvp') || aiThinking || game.history.length === 0;
         renderStrips();
         renderMoves();
       }
 
-      function handleGameOver(status) {
+      function handleGameOver(status, customOpts) {
+        const opts = customOpts || {};
         resultBannerEl.classList.add('show');
         engineStatusEl.textContent = 'Selesai';
-        if (status.type === 'checkmate') {
+        const isPvP = gameMode === 'pvp';
+        const oppName = isPvP ? (pvp.opponentName || 'Lawan') : 'Mbah Jarwo';
+
+        let resKey = 'draw';
+        if (status.type === 'checkmate' || status.type === 'resign' || status.type === 'forfeit') {
           const playerWon = status.winner === playerColor;
+          resKey = playerWon ? 'win' : 'loss';
           if (playerWon) {
             score.win++;
-            resultTitleEl.textContent = '🏆 Sampean Menang (Skakmat)!';
-            resultSubEl.textContent = 'Raja Mbah Jarwo terkunci rapat.';
-            setJarwoSpeech(pickRand(BANTER.playerWin));
+            if (status.type === 'resign') {
+              resultTitleEl.textContent = '🏆 Sampean Menang!';
+              resultSubEl.textContent = oppName + ' menyatakan menyerah.';
+            } else if (status.type === 'forfeit') {
+              resultTitleEl.textContent = '🏆 Sampean Menang!';
+              resultSubEl.textContent = opts.sub || (oppName + ' keluar dari meja.');
+            } else {
+              resultTitleEl.textContent = '🏆 Sampean Menang (Skakmat)!';
+              resultSubEl.textContent = 'Raja ' + oppName + ' terkunci rapat.';
+            }
+            setJarwoSpeech(isPvP
+              ? 'Mantap jiwa lur! ' + oppName + ' sukses ditumbangkan di papan Pos Kamling!'
+              : pickRand(BANTER.playerWin));
             SoundFX.play('win');
           } else {
             score.loss++;
-            resultTitleEl.textContent = '☕ Mbah Jarwo Menang (Skakmat)';
-            resultSubEl.textContent = 'Jangan menyerah lur, balas di ronde berikutnya!';
-            setJarwoSpeech(pickRand(BANTER.aiWin));
+            if (status.type === 'resign') {
+              resultTitleEl.textContent = '🏳️ Sampean Menyerah';
+              resultSubEl.textContent = oppName + ' memenangkan duel ini.';
+            } else {
+              resultTitleEl.textContent = '☕ ' + oppName + ' Menang (Skakmat)';
+              resultSubEl.textContent = 'Jangan menyerah lur, balas di ronde berikutnya!';
+            }
+            setJarwoSpeech(isPvP
+              ? 'Waduh tipis banget lur! Ajak ' + oppName + ' tanding ulang biar impas!'
+              : pickRand(BANTER.aiWin));
             SoundFX.play('lose');
           }
         } else {
           score.draw++;
+          resKey = 'draw';
           const reasonMap = {
             stalemate: 'Pat (Stalemate) — tidak ada langkah legal.',
             '50move': 'Remis aturan 50 langkah.',
@@ -2531,12 +2903,18 @@
           };
           resultTitleEl.textContent = '🤝 Permainan Seri (Remis)';
           resultSubEl.textContent = reasonMap[status.type] || 'Hasil imbang.';
-          setJarwoSpeech(pickRand(BANTER.draw));
+          setJarwoSpeech(isPvP
+            ? 'Sama kuat lur! Duel lawan ' + oppName + ' berakhir imbang.'
+            : pickRand(BANTER.draw));
           SoundFX.play('check');
         }
+
+        if (isPvP && pvp.state === 'playing') {
+          pvp.state = 'finished';
+          updatePvpUI();
+        }
         saveScore();
-        const resKey = status.type === 'checkmate' ? (status.winner === playerColor ? 'win' : 'loss') : 'draw';
-        submitOnlineScore(resKey, level);
+        submitOnlineScore(resKey, isPvP ? 'pvp' : level);
       }
 
       function executePlayerMove(move) {
@@ -2554,6 +2932,24 @@
         renderBoard();
 
         const status = game.getGameStatus();
+
+        if (gameMode === 'pvp') {
+          const uci = sqToAlg(move.fr, move.fc) + sqToAlg(move.tr, move.tc) + (move.promo ? move.promo.toLowerCase() : '');
+          pvpSend({ type: 'chess_move', uci: uci, san: snap.san, gameOver: status.over });
+          if (status.over) {
+            handleGameOver(status);
+            return;
+          }
+          if (snap.gaveCheck) {
+            setJarwoSpeech('Skak! Cakep serangannya lur, sekarang giliran ' + (pvp.opponentName || 'lawan') + ' mikir keras!');
+          } else if (move.captured) {
+            setJarwoSpeech('Bidak lawan disikat! Tunggu balasan dari ' + (pvp.opponentName || 'lawan') + '...');
+          } else if (Math.random() < 0.45) {
+            setJarwoSpeech('Langkah masuk. Sekarang giliran ' + (pvp.opponentName || 'lawan') + ' jalan...');
+          }
+          return;
+        }
+
         if (status.over) {
           handleGameOver(status);
           return;
@@ -2692,6 +3088,7 @@
       boardEl.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         if (aiThinking || pendingPromo) return;
+        if (gameMode === 'pvp' && pvp.state !== 'playing') return;
         const status = game.getGameStatus();
         if (status.over || game.turn !== playerColor) return;
 
@@ -2785,6 +3182,7 @@
       boardEl.addEventListener('click', (e) => {
         if (suppressNextClick) return;
         if (aiThinking || pendingPromo) return;
+        if (gameMode === 'pvp' && pvp.state !== 'playing') return;
         const sqEl = e.target.closest('.square');
         if (!sqEl) return;
         const status = game.getGameStatus();
@@ -2846,7 +3244,17 @@
       btnPlayWhite.addEventListener('click', () => startNewGame('w'));
       btnPlayBlack.addEventListener('click', () => startNewGame('b'));
       document.getElementById('btnNew').addEventListener('click', () => startNewGame(playerColor));
-      document.getElementById('btnRematch').addEventListener('click', () => startNewGame(playerColor));
+      document.getElementById('btnRematch').addEventListener('click', () => {
+        if (gameMode === 'pvp') {
+          if (pvp.state === 'finished' && pvp.roomCode) {
+            requestPvpRematch();
+          } else {
+            resultBannerEl.classList.remove('show');
+          }
+          return;
+        }
+        startNewGame(playerColor);
+      });
 
       document.getElementById('btnFlip').addEventListener('click', () => {
         flipped = !flipped;
@@ -3189,6 +3597,476 @@
         showToast('Menyegarkan peringkat...');
         fetchLeaderboard();
       });
+
+      // ============================================================
+      // 10. DUEL 1 VS 1 ONLINE REAL-TIME (BRIDGE WSS POS KAMLING)
+      // ============================================================
+      const PVP_WS_URL = 'wss://irc.rowoindah.web.id';
+      const GUEST_NAME_KEY = 'rowoindah_catur_guest_v1';
+      let gameMode = 'ai'; // 'ai' | 'pvp'
+      const pvp = {
+        ws: null,
+        connected: false,
+        connecting: false,
+        state: 'lobby', // 'lobby' | 'waiting' | 'playing' | 'finished'
+        roomCode: '',
+        opponentName: '',
+        rooms: [],
+        onlineCount: 0,
+        rematchRequested: false,
+        pingTimer: null,
+        reconnectTimer: null,
+        resignArmed: false
+      };
+
+      const btnModeAI = document.getElementById('btnModeAI');
+      const btnModePvP = document.getElementById('btnModePvP');
+      const aiPanelEl = document.getElementById('aiPanel');
+      const pvpPanelEl = document.getElementById('pvpPanel');
+      const jarwoNameLabelEl = document.getElementById('jarwoNameLabel');
+      const pvpLiveDotEl = document.getElementById('pvpLiveDot');
+      const pvpConnDotEl = document.getElementById('pvpConnDot');
+      const pvpConnTextEl = document.getElementById('pvpConnText');
+      const btnPvpReconnect = document.getElementById('btnPvpReconnect');
+      const pvpLobbyViewEl = document.getElementById('pvpLobbyView');
+      const pvpWaitViewEl = document.getElementById('pvpWaitView');
+      const pvpMatchViewEl = document.getElementById('pvpMatchView');
+      const pvpLobbyListEl = document.getElementById('pvpLobbyList');
+      const pvpRoomCountEl = document.getElementById('pvpRoomCount');
+      const pvpCodeInputEl = document.getElementById('pvpCodeInput');
+      const pvpWaitCodeEl = document.getElementById('pvpWaitCode');
+      const pvpMatchOppEl = document.getElementById('pvpMatchOpp');
+      const pvpMatchCodeEl = document.getElementById('pvpMatchCode');
+      const btnPvpCreate = document.getElementById('btnPvpCreate');
+      const btnPvpJoinCode = document.getElementById('btnPvpJoinCode');
+      const btnPvpCopyCode = document.getElementById('btnPvpCopyCode');
+      const btnPvpCancelWait = document.getElementById('btnPvpCancelWait');
+      const btnPvpFlip = document.getElementById('btnPvpFlip');
+      const btnPvpResign = document.getElementById('btnPvpResign');
+      const btnPvpLeave = document.getElementById('btnPvpLeave');
+      const btnPvpRematch = document.getElementById('btnPvpRematch');
+
+      function getPvpPlayerName() {
+        if (onlineUser && (onlineUser.displayName || onlineUser.username)) {
+          return '@' + (onlineUser.displayName || onlineUser.username);
+        }
+        try {
+          let g = localStorage.getItem(GUEST_NAME_KEY);
+          if (!g) {
+            g = 'Warga_' + Math.floor(100 + Math.random() * 900);
+            localStorage.setItem(GUEST_NAME_KEY, g);
+          }
+          return g;
+        } catch (e) {
+          return 'Warga_' + Math.floor(100 + Math.random() * 900);
+        }
+      }
+
+      function pvpSend(obj) {
+        if (!pvp.ws || pvp.ws.readyState !== 1) return false;
+        try {
+          pvp.ws.send(JSON.stringify(obj));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function updatePvpUI() {
+        pvpLiveDotEl.classList.toggle('online', pvp.connected);
+        pvpConnDotEl.classList.toggle('online', pvp.connected);
+
+        if (pvp.connected) {
+          const onlineTxt = pvp.onlineCount > 0 ? (' • ' + pvp.onlineCount + ' di arena') : '';
+          pvpConnTextEl.textContent = 'Terhubung' + onlineTxt;
+          btnPvpReconnect.style.display = 'none';
+        } else if (pvp.connecting) {
+          pvpConnTextEl.textContent = 'Menghubungkan arena...';
+          btnPvpReconnect.style.display = 'none';
+        } else {
+          pvpConnTextEl.textContent = 'Server belum terhubung';
+          btnPvpReconnect.style.display = 'inline-block';
+        }
+
+        pvpLobbyViewEl.style.display = pvp.state === 'lobby' ? 'block' : 'none';
+        pvpWaitViewEl.style.display = pvp.state === 'waiting' ? 'block' : 'none';
+        pvpMatchViewEl.style.display = (pvp.state === 'playing' || pvp.state === 'finished') ? 'block' : 'none';
+
+        btnPvpCreate.disabled = !pvp.connected;
+        btnPvpJoinCode.disabled = !pvp.connected;
+        pvpWaitCodeEl.textContent = pvp.roomCode || '----';
+        pvpMatchOppEl.textContent = 'VS ' + (pvp.opponentName || 'Lawan');
+        pvpMatchCodeEl.textContent = pvp.roomCode || '----';
+        btnPvpResign.disabled = pvp.state !== 'playing';
+        btnPvpRematch.style.display = pvp.state === 'finished' ? 'inline-flex' : 'none';
+        btnPvpRematch.disabled = pvp.rematchRequested;
+        btnPvpRematch.querySelector('span').textContent = pvp.rematchRequested
+          ? 'Menunggu lawan setuju...'
+          : 'Tanding Ulang (Tukar Warna)';
+
+        renderPvpLobbyList();
+      }
+
+      function renderPvpLobbyList() {
+        const rooms = Array.isArray(pvp.rooms) ? pvp.rooms : [];
+        pvpRoomCountEl.textContent = rooms.length + ' meja';
+        if (rooms.length === 0) {
+          pvpLobbyListEl.innerHTML = '<div class="pvp-lobby-empty">Belum ada meja terbuka. Klik <strong>Buat Meja Baru</strong> biar warga lain bisa gabung!</div>';
+          return;
+        }
+        pvpLobbyListEl.innerHTML = rooms.map(r => `
+          <div class="pvp-room-item">
+            <div class="pvp-room-meta">
+              <span class="pvp-room-host">${escapeHtml(r.host)}</span>
+              <span class="pvp-room-code">Kode: ${escapeHtml(r.code)}</span>
+            </div>
+            <button class="pvp-room-join" data-code="${escapeHtml(r.code)}" type="button">Gabung</button>
+          </div>
+        `).join('');
+      }
+
+      function applyRemoteMove(uci) {
+        if (!uci || uci.length < 4) return;
+        const legal = game.generateLegalMoves(false);
+        const match = legal.find(m => {
+          const code = sqToAlg(m.fr, m.fc) + sqToAlg(m.tr, m.tc) + (m.promo ? m.promo.toLowerCase() : '');
+          return code === uci.toLowerCase();
+        });
+        if (!match) return;
+
+        const snap = game.commitMove(match);
+        selectedSq = null;
+        legalForSelected = [];
+
+        if (snap.gaveCheck) SoundFX.play('check');
+        else if (match.captured) SoundFX.play('capture');
+        else SoundFX.play('move');
+
+        detectOpeningName();
+        renderBoard();
+
+        const status = game.getGameStatus();
+        if (status.over) {
+          handleGameOver(status);
+          return;
+        }
+
+        if (snap.gaveCheck) {
+          setJarwoSpeech('Awas SKAK lur! ' + (pvp.opponentName || 'Lawan') + ' ngincer rajamu, cepat selamatkan!');
+        } else if (match.captured) {
+          setJarwoSpeech('Waduh bidak sampean dimakan ' + (pvp.opponentName || 'Lawan') + '! Balas sekarang lur!');
+        } else if (Math.random() < 0.5) {
+          setJarwoSpeech('Giliran sampean jalan! Pikir matang-matang lur.');
+        }
+      }
+
+      function connectPvpWS() {
+        if (pvp.ws && (pvp.ws.readyState === 0 || pvp.ws.readyState === 1)) return;
+        clearTimeout(pvp.reconnectTimer);
+        pvp.connecting = true;
+        updatePvpUI();
+
+        try {
+          const ws = new WebSocket(PVP_WS_URL);
+          pvp.ws = ws;
+
+          ws.addEventListener('open', () => {
+            pvp.connected = true;
+            pvp.connecting = false;
+            pvpSend({ type: 'chess_lobby', name: getPvpPlayerName() });
+            clearInterval(pvp.pingTimer);
+            pvp.pingTimer = setInterval(() => {
+              pvpSend({ type: 'ping' });
+            }, 25000);
+            updatePvpUI();
+          });
+
+          ws.addEventListener('message', (ev) => {
+            let msg;
+            try { msg = JSON.parse(ev.data); } catch (e) { return; }
+            if (!msg || typeof msg.type !== 'string' || !msg.type.startsWith('chess_')) return;
+
+            if (msg.type === 'chess_lobby') {
+              pvp.rooms = msg.rooms || [];
+              pvp.onlineCount = Number(msg.onlineCount) || 0;
+              updatePvpUI();
+              return;
+            }
+
+            if (msg.type === 'chess_error') {
+              showToast(msg.message || 'Gagal memproses meja.');
+              return;
+            }
+
+            if (msg.type === 'chess_created') {
+              pvp.state = 'waiting';
+              pvp.roomCode = msg.code || '';
+              pvp.opponentName = '';
+              pvp.rematchRequested = false;
+              playerColor = 'w';
+              flipped = false;
+              game.reset();
+              resultBannerEl.classList.remove('show');
+              renderBoard();
+              updatePvpUI();
+              setJarwoSpeech('Meja ' + pvp.roomCode + ' sudah siap! Kasih kodenya ke lawan atau tunggu warga lain gabung.');
+              showToast('Meja ' + pvp.roomCode + ' dibuat!');
+              return;
+            }
+
+            if (msg.type === 'chess_start') {
+              gameLoggedThisMatch = false;
+              logMainGameAnonim();
+              pvp.state = 'playing';
+              pvp.roomCode = msg.code || pvp.roomCode;
+              pvp.rematchRequested = false;
+              pvp.resignArmed = false;
+              btnPvpResign.querySelector('span').textContent = 'Menyerah';
+              playerColor = msg.yourColor === 'b' ? 'b' : 'w';
+              flipped = playerColor === 'b';
+              pvp.opponentName = playerColor === 'w' ? (msg.black || 'Lawan') : (msg.white || 'Lawan');
+              selectedSq = null;
+              legalForSelected = [];
+              game.reset();
+              resultBannerEl.classList.remove('show');
+              openingBadgeEl.style.display = 'none';
+              renderBoard();
+              updatePvpUI();
+              SoundFX.play('move');
+              const warnaTxt = playerColor === 'w' ? 'Putih (jalan duluan)' : 'Hitam (tunggu lawan jalan)';
+              setJarwoSpeech((msg.isRematch ? 'Ronde baru dimulai! ' : 'Duel 1 vs 1 dimulai! ') + 'Sampean pegang ' + warnaTxt + ' lawan ' + pvp.opponentName + '. Mbah Jarwo jadi wasit ya!');
+              showToast('Duel dimulai vs ' + pvp.opponentName + '!');
+              return;
+            }
+
+            if (msg.type === 'chess_move') {
+              if (gameMode === 'pvp' && pvp.state === 'playing') {
+                applyRemoteMove(msg.uci);
+              }
+              return;
+            }
+
+            if (msg.type === 'chess_resign') {
+              if (gameMode === 'pvp' && pvp.state === 'playing') {
+                handleGameOver({ over: true, type: 'resign', winner: msg.winnerColor });
+              }
+              return;
+            }
+
+            if (msg.type === 'chess_rematch_offer') {
+              showToast((msg.fromName || 'Lawan') + ' mengajak tanding ulang!');
+              setJarwoSpeech((msg.fromName || 'Lawan') + ' ngajak tanding ulang lur! Klik Tanding Ulang kalau siap balas!');
+              return;
+            }
+
+            if (msg.type === 'chess_opponent_left') {
+              const wasPlaying = Boolean(msg.wasPlaying && pvp.state === 'playing');
+              const leftName = msg.name || pvp.opponentName || 'Lawan';
+              if (wasPlaying) {
+                handleGameOver(
+                  { over: true, type: 'forfeit', winner: playerColor },
+                  { sub: leftName + (msg.reason === 'disconnect' ? ' terputus dari arena.' : ' meninggalkan meja.') }
+                );
+              } else {
+                showToast(leftName + ' meninggalkan meja.');
+              }
+              pvp.state = 'lobby';
+              pvp.roomCode = '';
+              pvp.opponentName = '';
+              pvp.rematchRequested = false;
+              updatePvpUI();
+              renderStrips();
+              return;
+            }
+          });
+
+          ws.addEventListener('close', () => {
+            pvp.connected = false;
+            pvp.connecting = false;
+            clearInterval(pvp.pingTimer);
+            if (pvp.state === 'waiting') {
+              pvp.state = 'lobby';
+              pvp.roomCode = '';
+            }
+            updatePvpUI();
+            if (gameMode === 'pvp') {
+              pvp.reconnectTimer = setTimeout(connectPvpWS, 4000);
+            }
+          });
+
+          ws.addEventListener('error', () => {
+            pvp.connected = false;
+            pvp.connecting = false;
+            updatePvpUI();
+          });
+        } catch (e) {
+          pvp.connected = false;
+          pvp.connecting = false;
+          updatePvpUI();
+        }
+      }
+
+      function setGameMode(mode) {
+        if (mode === gameMode) return;
+        if (gameMode === 'pvp' && pvp.roomCode) {
+          pvpSend({ type: 'chess_leave' });
+          pvp.state = 'lobby';
+          pvp.roomCode = '';
+          pvp.opponentName = '';
+          pvp.rematchRequested = false;
+        }
+        gameMode = mode;
+        const isPvP = mode === 'pvp';
+        btnModeAI.classList.toggle('active', !isPvP);
+        btnModeAI.setAttribute('aria-selected', String(!isPvP));
+        btnModePvP.classList.toggle('active', isPvP);
+        btnModePvP.setAttribute('aria-selected', String(isPvP));
+        aiPanelEl.style.display = isPvP ? 'none' : 'block';
+        pvpPanelEl.style.display = isPvP ? 'block' : 'none';
+        if (jarwoNameLabelEl) {
+          jarwoNameLabelEl.textContent = isPvP ? 'Mbah Jarwo • Wasit Pos' : 'Mbah Jarwo • Penjaga Pos';
+        }
+
+        if (isPvP) {
+          clearTimeout(aiTimer);
+          aiThinking = false;
+          jarwoDotEl.classList.remove('thinking');
+          resultBannerEl.classList.remove('show');
+          selectedSq = null;
+          legalForSelected = [];
+          game.reset();
+          playerColor = 'w';
+          flipped = false;
+          renderBoard();
+          setJarwoSpeech('Mode Duel 1 vs 1 Online aktif! Buat meja baru atau gabung meja warga lain, Mbah Jarwo siap jadi wasit!');
+          connectPvpWS();
+          updatePvpUI();
+        } else {
+          clearTimeout(pvp.reconnectTimer);
+          startNewGame(playerColor);
+        }
+      }
+
+      function requestPvpRematch() {
+        if (!pvp.connected || !pvp.roomCode) return;
+        pvp.rematchRequested = true;
+        pvpSend({ type: 'chess_rematch' });
+        updatePvpUI();
+        showToast('Permintaan tanding ulang dikirim!');
+      }
+
+      btnModeAI.addEventListener('click', () => setGameMode('ai'));
+      btnModePvP.addEventListener('click', () => setGameMode('pvp'));
+      btnPvpReconnect.addEventListener('click', () => connectPvpWS());
+
+      btnPvpCreate.addEventListener('click', () => {
+        if (!pvp.connected) {
+          showToast('Belum terhubung ke server arena.');
+          return;
+        }
+        pvpSend({ type: 'chess_create', name: getPvpPlayerName() });
+      });
+
+      function joinPvpByCode(rawCode) {
+        const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code.length < 4) {
+          showToast('Masukkan kode meja 4 karakter.');
+          return;
+        }
+        if (!pvp.connected) {
+          showToast('Belum terhubung ke server arena.');
+          return;
+        }
+        pvpSend({ type: 'chess_join', code: code, name: getPvpPlayerName() });
+      }
+
+      btnPvpJoinCode.addEventListener('click', () => joinPvpByCode(pvpCodeInputEl.value));
+      pvpCodeInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          joinPvpByCode(pvpCodeInputEl.value);
+        }
+      });
+
+      pvpLobbyListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pvp-room-join');
+        if (!btn) return;
+        joinPvpByCode(btn.dataset.code);
+      });
+
+      btnPvpCopyCode.addEventListener('click', () => {
+        if (!pvp.roomCode) return;
+        const txt = pvp.roomCode;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('Kode ' + txt + ' disalin!')).catch(() => {
+            fallbackCopyText(txt);
+          });
+        } else {
+          fallbackCopyText(txt);
+        }
+      });
+
+      function fallbackCopyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Kode ' + text + ' disalin!');
+        } catch (e) {
+          showToast('Kode meja: ' + text);
+        }
+      }
+
+      btnPvpCancelWait.addEventListener('click', () => {
+        pvpSend({ type: 'chess_leave' });
+        pvp.state = 'lobby';
+        pvp.roomCode = '';
+        pvp.opponentName = '';
+        updatePvpUI();
+        setJarwoSpeech('Meja dibatalkan. Boleh buat lagi atau gabung meja terbuka kapan aja lur.');
+      });
+
+      btnPvpFlip.addEventListener('click', () => {
+        flipped = !flipped;
+        renderBoard();
+        showToast('Papan dibalik');
+      });
+
+      btnPvpResign.addEventListener('click', () => {
+        if (pvp.state !== 'playing') return;
+        if (!pvp.resignArmed) {
+          pvp.resignArmed = true;
+          btnPvpResign.querySelector('span').textContent = 'Yakin?';
+          setTimeout(() => {
+            pvp.resignArmed = false;
+            if (btnPvpResign.querySelector('span')) btnPvpResign.querySelector('span').textContent = 'Menyerah';
+          }, 3000);
+          return;
+        }
+        pvp.resignArmed = false;
+        btnPvpResign.querySelector('span').textContent = 'Menyerah';
+        pvpSend({ type: 'chess_resign' });
+      });
+
+      btnPvpLeave.addEventListener('click', () => {
+        pvpSend({ type: 'chess_leave' });
+        pvp.state = 'lobby';
+        pvp.roomCode = '';
+        pvp.opponentName = '';
+        pvp.rematchRequested = false;
+        resultBannerEl.classList.remove('show');
+        game.reset();
+        renderBoard();
+        updatePvpUI();
+        showToast('Keluar dari meja duel');
+      });
+
+      btnPvpRematch.addEventListener('click', requestPvpRematch);
 
       // Boot
       loadStorage();
