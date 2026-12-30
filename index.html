@@ -8693,6 +8693,10 @@
         <button type="button" class="install-modal-close" id="installGuideClose" aria-label="Tutup panduan">&times;</button>
       </div>
       <div class="install-modal-body">
+        <div id="installDirectWrap" style="display:none;margin-bottom:12px;">
+          <p style="margin-bottom:8px;">Perangkat sampean mendukung pemasangan langsung 1-klik:</p>
+          <button type="button" class="install-modal-ok" id="installGuidePromptBtn" style="margin-top:0;">⬇ Pasang Aplikasi Sekarang</button>
+        </div>
         <p><strong>Di HP Android (Chrome):</strong> Ketuk ikon titik tiga (<strong>&#8942;</strong>) di pojok kanan atas browser, lalu pilih <strong>Install aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</p>
         <p><strong>Di iPhone / iPad (Safari):</strong> Ketuk tombol <strong>Bagikan (Share)</strong> di bawah layar, lalu pilih <strong>Tambah ke Layar Utama</strong>.</p>
         <p style="margin-bottom:0;">Aplikasi ini ringan, bebas virus, dan selalu otomatis update mengikuti portal terbaru.</p>
@@ -8713,6 +8717,8 @@
       const modal = document.getElementById('installGuideModal');
       const modalClose = document.getElementById('installGuideClose');
       const modalOk = document.getElementById('installGuideOk');
+      const directWrap = document.getElementById('installDirectWrap');
+      const directBtn = document.getElementById('installGuidePromptBtn');
       const btns = [btnDesk, btnMob].filter(Boolean);
       if (btns.length === 0) return;
 
@@ -8725,6 +8731,13 @@
 
       function sembunyikanTombol() {
         btns.forEach(function (b) { b.classList.add('is-hidden'); });
+        if (directWrap) directWrap.style.display = 'none';
+      }
+
+      function syncDirectBtn() {
+        if (directWrap) {
+          directWrap.style.display = (deferredPrompt && !isStandaloneMode()) ? 'block' : 'none';
+        }
       }
 
       if (isStandaloneMode()) {
@@ -8735,6 +8748,7 @@
         if (isStandaloneMode()) return;
         e.preventDefault();
         deferredPrompt = e;
+        syncDirectBtn();
       });
 
       async function klikInstall() {
@@ -8744,11 +8758,13 @@
             const choice = await deferredPrompt.userChoice;
             if (choice && choice.outcome === 'accepted') {
               sembunyikanTombol();
+              tutupModal();
               if (typeof showToast === 'function') showToast('Aplikasi Desa Rowoindah sedang dipasang!');
             }
           } catch (err) {
           } finally {
             deferredPrompt = null;
+            syncDirectBtn();
           }
           return;
         }
@@ -8756,12 +8772,32 @@
       }
 
       btns.forEach(function (b) { b.addEventListener('click', klikInstall); });
+      if (directBtn) directBtn.addEventListener('click', klikInstall);
 
       function tutupModal() {
         if (modal) modal.classList.remove('open');
+        try {
+          const u = new URL(location.href);
+          if (u.searchParams.has('install') || u.searchParams.has('unduh') || u.hash === '#install') {
+            u.searchParams.delete('install');
+            u.searchParams.delete('unduh');
+            if (u.hash === '#install') u.hash = '';
+            history.replaceState(null, '', u.pathname + u.search + u.hash);
+          }
+        } catch (e) {}
       }
       if (modalClose) modalClose.addEventListener('click', tutupModal);
       if (modalOk) modalOk.addEventListener('click', tutupModal);
+
+      // Auto-buka kartu install jika dibuka lewat link ?install=1 / ?unduh=1 / #install
+      try {
+        const params = new URLSearchParams(location.search);
+        const wantInstall = params.get('install') === '1' || params.get('unduh') === '1' || location.hash === '#install';
+        if (wantInstall && !isStandaloneMode() && modal) {
+          syncDirectBtn();
+          setTimeout(function () { modal.classList.add('open'); }, 350);
+        }
+      } catch (e) {}
       if (modal) {
         modal.addEventListener('click', function (e) {
           if (e.target === modal) tutupModal();
