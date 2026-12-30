@@ -1935,6 +1935,39 @@
     }
     .premove-notice.show { display: flex; }
 
+    /* Draw Offer Banner (1 vs 1 Online) */
+    .draw-offer-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #ecfdf5;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .draw-offer-banner.show { display: flex; }
+    .draw-offer-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+
+    /* SVG Overlay untuk Panah Analisis & Lingkaran Petak (Klik-Kanan) */
+    .board-frame { position: relative; }
+    .board-arrows-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+      border-radius: inherit;
+    }
+    .controls-grid.cols-4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
     .square.best-hint-from::after,
     .square.best-hint-to::after {
       content: "";
@@ -2529,6 +2562,7 @@
           </div>
           <div class="board-frame">
             <div id="chessBoard" class="chess-board" role="grid" aria-label="Papan Catur Pos Kamling"></div>
+            <svg id="boardArrowsSvg" class="board-arrows-svg" viewBox="0 0 800 800" aria-hidden="true"></svg>
           </div>
         </div>
 
@@ -2620,7 +2654,7 @@
             <div id="aiTcSubpanel" class="tc-subpanel" aria-live="polite"></div>
             <div id="aiTcCaption" class="tc-caption">Santai tanpa batas waktu — cocok buat ngopi.</div>
 
-            <div class="controls-grid">
+            <div class="controls-grid cols-4">
               <button id="btnUndo" class="ctrl-btn" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
                 <span>Undo</span>
@@ -2628,6 +2662,10 @@
               <button id="btnFlip" class="ctrl-btn" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
                 <span>Balik</span>
+              </button>
+              <button id="btnAiResign" class="ctrl-btn danger" type="button" disabled title="Menyerah agar ronde tercatat & bisa di-Review">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                <span>Menyerah</span>
               </button>
               <button id="btnNew" class="ctrl-btn primary" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -2701,10 +2739,13 @@
                 <span id="pvpMatchOpp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">VS Lawan</span>
                 <span id="pvpMatchCode" class="pvp-match-code">----</span>
               </div>
-              <div class="controls-grid">
+              <div class="controls-grid cols-4">
                 <button id="btnPvpFlip" class="ctrl-btn" type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
                   <span>Balik</span>
+                </button>
+                <button id="btnPvpDraw" class="ctrl-btn" type="button" title="Tawarkan hasil seri ke lawan">
+                  <span>🤝 Seri</span>
                 </button>
                 <button id="btnPvpResign" class="ctrl-btn danger" type="button">
                   <span>Menyerah</span>
@@ -2712,6 +2753,13 @@
                 <button id="btnPvpLeave" class="ctrl-btn" type="button">
                   <span>Keluar</span>
                 </button>
+              </div>
+              <div id="drawOfferBanner" class="draw-offer-banner" role="status">
+                <span id="drawOfferText">Lawan menawarkan seri.</span>
+                <div class="draw-offer-actions">
+                  <button id="btnAcceptDraw" class="ctrl-btn primary" type="button" style="padding:4px 9px;font-size:0.74rem;">Terima</button>
+                  <button id="btnDeclineDraw" class="ctrl-btn" type="button" style="padding:4px 9px;font-size:0.74rem;">Tolak</button>
+                </div>
               </div>
               <button id="btnPvpRematch" class="ctrl-btn primary" type="button" style="width:100%;margin-top:8px;display:none;">
                 <span>Tanding Ulang (Tukar Warna)</span>
@@ -2791,7 +2839,10 @@
         <div class="panel-card">
           <div class="panel-title">
             <span>Catatan Langkah</span>
-            <span id="moveCountBadge" style="text-transform:none;letter-spacing:0;color:#a7f3d0;">0 langkah</span>
+            <span style="display:inline-flex;align-items:center;gap:8px;">
+              <button id="btnCopyPgn" class="mini-link-btn" type="button" title="Salin notasi PGN pertandingan">📋 PGN</button>
+              <span id="moveCountBadge" style="text-transform:none;letter-spacing:0;color:#a7f3d0;">0 langkah</span>
+            </span>
           </div>
           <div id="movesBox" class="moves-box">
             <div class="moves-empty">Belum ada langkah. Sentuh atau geser bidak.</div>
@@ -2986,6 +3037,16 @@
           osc.connect(gain);
           gain.connect(this.ctx.destination);
 
+          if (type === 'lowtick') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.038);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+            osc.start(now);
+            osc.stop(now + 0.046);
+            return;
+          }
           if (type === 'move') {
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(220, now);
@@ -4336,6 +4397,11 @@
         }
         boardEl.innerHTML = html;
         btnUndo.disabled = matchEnded || (gameMode === 'pvp') || aiThinking || game.history.length === 0 || (reviewState && reviewState.active);
+        const btnAiResignEl = document.getElementById('btnAiResign');
+        if (btnAiResignEl) {
+          btnAiResignEl.disabled = matchEnded || (gameMode === 'pvp') || game.history.length === 0 || (reviewState && reviewState.active);
+        }
+        if (typeof renderBoardArrows === 'function') renderBoardArrows();
         renderStrips();
         renderMoves();
         updatePremoveNoticeUI();
@@ -4412,7 +4478,8 @@
             '50move': 'Remis aturan 50 langkah.',
             repetition: 'Remis posisi berulang 3 kali.',
             insufficient: 'Remis bidak tidak cukup untuk skakmat.',
-            timeout_draw: 'Waktu habis, tapi bidak lawan tidak cukup untuk skakmat (Aturan FIDE: Seri).'
+            timeout_draw: 'Waktu habis, tapi bidak lawan tidak cukup untuk skakmat (Aturan FIDE: Seri).',
+            agreement: 'Remis disepakati bersama (Draw Offer).'
           };
           resultTitleEl.textContent = '🤝 Permainan Seri (Remis)';
           resultSubEl.textContent = reasonMap[status.type] || 'Hasil imbang.';
@@ -4422,6 +4489,8 @@
           SoundFX.play('check');
         }
 
+        if (typeof hideDrawOfferBanner === 'function') hideDrawOfferBanner();
+        if (typeof pvp !== 'undefined') pvp.lastSession = null;
         if (isPvP && pvp.state === 'playing') {
           pvp.state = 'finished';
           updatePvpUI();
@@ -5448,6 +5517,15 @@
             pvp.connected = true;
             pvp.connecting = false;
             pvpSend({ type: 'chess_lobby', name: getPvpPlayerName() });
+            // Auto-reconnect ke meja aktif jika sinyal sempat putus (< 30 detik)
+            if (gameMode === 'pvp' && pvp.state === 'playing' && pvp.lastSession && pvp.lastSession.code) {
+              pvpSend({
+                type: 'chess_rejoin',
+                code: pvp.lastSession.code,
+                name: pvp.lastSession.name || getPvpPlayerName(),
+                color: pvp.lastSession.color
+              });
+            }
             clearInterval(pvp.pingTimer);
             pvp.pingTimer = setInterval(() => {
               pvpSend({ type: 'ping' });
@@ -5509,6 +5587,8 @@
               playerColor = msg.yourColor === 'b' ? 'b' : 'w';
               flipped = playerColor === 'b';
               pvp.opponentName = playerColor === 'w' ? (msg.black || 'Lawan') : (msg.white || 'Lawan');
+              pvp.lastSession = { code: pvp.roomCode, name: getPvpPlayerName(), color: playerColor };
+              if (typeof hideDrawOfferBanner === 'function') hideDrawOfferBanner();
               selectedSq = null;
               legalForSelected = [];
               game.reset();
@@ -5548,6 +5628,74 @@
                   handleGameOver({ over: true, type: 'timeout', winner: msg.winnerColor });
                 }
               }
+              return;
+            }
+
+            if (msg.type === 'chess_rejoined') {
+              matchEnded = false;
+              pvp.state = 'playing';
+              pvp.roomCode = msg.code || pvp.roomCode;
+              playerColor = msg.yourColor === 'b' ? 'b' : 'w';
+              flipped = playerColor === 'b';
+              pvp.opponentName = playerColor === 'w' ? (msg.black || 'Lawan') : (msg.white || 'Lawan');
+              pvp.lastSession = { code: pvp.roomCode, name: getPvpPlayerName(), color: playerColor };
+              clearPremoves(true);
+              selectedSq = null;
+              legalForSelected = [];
+              game.reset();
+              if (Array.isArray(msg.moves)) {
+                for (const uci of msg.moves) {
+                  const legal = game.generateLegalMoves(false);
+                  const m = legal.find(x => (sqToAlg(x.fr, x.fc) + sqToAlg(x.tr, x.tc) + (x.promo ? x.promo.toLowerCase() : '')) === String(uci).toLowerCase());
+                  if (m) game.commitMove(m);
+                }
+              }
+              resetClockForTC(msg.tc || pvpTcConfig.key, msg.clocks, msg.baseMs, msg.incMs, msg.tcShort);
+              if (clockState.baseMs > 0) startClockTimer();
+              renderBoard();
+              updatePvpUI();
+              showToast('✅ Tersambung ulang ke meja ' + pvp.roomCode + '!');
+              setJarwoSpeech('Aman lur! Sinyal nyambung lagi, duel lawan ' + pvp.opponentName + ' lanjut!');
+              return;
+            }
+
+            if (msg.type === 'chess_opponent_disconnected') {
+              const oppN = msg.name || pvp.opponentName || 'Lawan';
+              showToast('⚠️ Sinyal ' + oppN + ' terputus (menunggu ' + (msg.graceSec || 30) + ' dtk)...');
+              setJarwoSpeech('Sinyal ' + oppN + ' lagi kedip lur. Ditunggu maksimal ' + (msg.graceSec || 30) + ' detik ya!');
+              return;
+            }
+
+            if (msg.type === 'chess_opponent_reconnected') {
+              const oppN = msg.name || pvp.opponentName || 'Lawan';
+              showToast('✅ ' + oppN + ' tersambung kembali!');
+              setJarwoSpeech('Sip, ' + oppN + ' sudah balik online. Lanjut tanding lur!');
+              return;
+            }
+
+            if (msg.type === 'chess_draw_offer') {
+              if (gameMode === 'pvp' && pvp.state === 'playing' && !matchEnded) {
+                showDrawOfferBanner(msg.fromName || pvp.opponentName || 'Lawan');
+                SoundFX.play('check');
+              }
+              return;
+            }
+
+            if (msg.type === 'chess_draw_sent') {
+              showToast('🤝 Tawaran seri terkirim ke lawan.');
+              return;
+            }
+
+            if (msg.type === 'chess_draw_accepted') {
+              if (gameMode === 'pvp' && pvp.state === 'playing' && !matchEnded) {
+                hideDrawOfferBanner();
+                handleGameOver({ over: true, type: 'agreement', winner: null });
+              }
+              return;
+            }
+
+            if (msg.type === 'chess_draw_declined') {
+              showToast((msg.byName || 'Lawan') + ' menolak tawaran seri.');
               return;
             }
 
@@ -5935,6 +6083,16 @@
         renderClocks();
 
         const activeMs = game.turn === 'w' ? clockState.wMs : clockState.bMs;
+        // Detak kritis 10 detik terakhir (1x per detik) saat giliran pemain
+        if (activeMs > 0 && activeMs <= 10000 && game.turn === playerColor) {
+          const secNow = Math.ceil(activeMs / 1000);
+          if (clockState.lastTickSec !== secNow) {
+            clockState.lastTickSec = secNow;
+            SoundFX.play('lowtick');
+          }
+        } else if (activeMs > 10000) {
+          clockState.lastTickSec = null;
+        }
         if (activeMs <= 0) {
           if (gameMode === 'pvp') {
             if (!clockState.timeoutSent) {
@@ -5991,6 +6149,7 @@
         clockState.wMs = (serverClocks && typeof serverClocks.w === 'number') ? serverClocks.w : baseMs;
         clockState.bMs = (serverClocks && typeof serverClocks.b === 'number') ? serverClocks.b : baseMs;
         clockState.timeoutSent = false;
+        clockState.lastTickSec = null;
         renderClocks();
       }
 
@@ -6873,6 +7032,231 @@
           e.preventDefault();
           stepToPly(getDisplayPly(src.history.length) + 1);
         }
+      });
+
+      // ============================================================
+      // 13. MENYERAH AI, DRAW OFFER PVP, SALIN PGN & PANAH ANALISIS
+      // ============================================================
+      // A. Tombol Menyerah Mode VS Mbah Jarwo (2-klik konfirmasi)
+      const btnAiResign = document.getElementById('btnAiResign');
+      let aiResignArmed = false;
+      let aiResignTimer = null;
+      if (btnAiResign) {
+        btnAiResign.addEventListener('click', () => {
+          if (matchEnded || gameMode === 'pvp' || game.history.length === 0) return;
+          if (!aiResignArmed) {
+            aiResignArmed = true;
+            const sp = btnAiResign.querySelector('span');
+            if (sp) sp.textContent = 'Yakin?';
+            clearTimeout(aiResignTimer);
+            aiResignTimer = setTimeout(() => {
+              aiResignArmed = false;
+              const s2 = btnAiResign.querySelector('span');
+              if (s2) s2.textContent = 'Menyerah';
+            }, 3000);
+            return;
+          }
+          aiResignArmed = false;
+          clearTimeout(aiResignTimer);
+          const sp = btnAiResign.querySelector('span');
+          if (sp) sp.textContent = 'Menyerah';
+          handleGameOver({ over: true, type: 'resign', winner: playerColor === 'w' ? 'b' : 'w' });
+        });
+      }
+
+      // B. Draw Offer (Tawarkan / Terima / Tolak Seri di 1 vs 1 Online)
+      const btnPvpDraw = document.getElementById('btnPvpDraw');
+      const drawOfferBannerEl = document.getElementById('drawOfferBanner');
+      const drawOfferTextEl = document.getElementById('drawOfferText');
+      const btnAcceptDraw = document.getElementById('btnAcceptDraw');
+      const btnDeclineDraw = document.getElementById('btnDeclineDraw');
+
+      function showDrawOfferBanner(fromName) {
+        if (!drawOfferBannerEl) return;
+        if (drawOfferTextEl) drawOfferTextEl.textContent = '🤝 ' + fromName + ' menawarkan seri.';
+        drawOfferBannerEl.classList.add('show');
+      }
+      function hideDrawOfferBanner() {
+        if (drawOfferBannerEl) drawOfferBannerEl.classList.remove('show');
+      }
+      if (btnPvpDraw) {
+        btnPvpDraw.addEventListener('click', () => {
+          if (gameMode !== 'pvp' || pvp.state !== 'playing' || matchEnded) return;
+          pvpSend({ type: 'chess_draw_offer' });
+        });
+      }
+      if (btnAcceptDraw) {
+        btnAcceptDraw.addEventListener('click', () => {
+          hideDrawOfferBanner();
+          if (gameMode === 'pvp' && pvp.state === 'playing' && !matchEnded) {
+            pvpSend({ type: 'chess_draw_accept' });
+          }
+        });
+      }
+      if (btnDeclineDraw) {
+        btnDeclineDraw.addEventListener('click', () => {
+          hideDrawOfferBanner();
+          if (gameMode === 'pvp' && pvp.state === 'playing' && !matchEnded) {
+            pvpSend({ type: 'chess_draw_decline' });
+          }
+        });
+      }
+
+      // C. Salin Notasi PGN 1-Klik
+      const btnCopyPgn = document.getElementById('btnCopyPgn');
+      function buildCurrentPgn() {
+        const src = getActiveHistorySource();
+        const hist = src && src.history ? src.history : [];
+        const d = new Date();
+        const dateStr = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+        const human = (onlineUser && (onlineUser.displayName || onlineUser.username)) ? ('@' + (onlineUser.displayName || onlineUser.username)) : 'Warga_Rowoindah';
+        const opp = gameMode === 'pvp' ? (pvp.opponentName || 'Lawan') : ('Mbah_Jarwo_' + level);
+        const whiteName = playerColor === 'w' ? human : opp;
+        const blackName = playerColor === 'b' ? human : opp;
+        const tcStr = clockState.baseMs > 0 ? (Math.round(clockState.baseMs / 1000) + '+' + Math.round(clockState.incMs / 1000)) : '-';
+        let resTag = '*';
+        const st = src ? src.getGameStatus() : { over: false };
+        if (st.over) {
+          resTag = st.type === 'checkmate' ? (st.winner === 'w' ? '1-0' : '0-1') : '1/2-1/2';
+        }
+        const movetext = [];
+        for (let i = 0; i < hist.length; i += 2) {
+          const num = Math.floor(i / 2) + 1;
+          const wSan = hist[i] ? hist[i].san : '';
+          const bSan = hist[i + 1] ? (' ' + hist[i + 1].san) : '';
+          movetext.push(`${num}. ${wSan}${bSan}`);
+        }
+        return [
+          '[Event "Catur Pos Kamling"]',
+          '[Site "rowoindah.my.id"]',
+          `[Date "${dateStr}"]`,
+          `[White "${whiteName}"]`,
+          `[Black "${blackName}"]`,
+          `[TimeControl "${tcStr}"]`,
+          `[Result "${resTag}"]`,
+          '',
+          (movetext.join(' ') + (movetext.length ? ' ' : '') + resTag).trim()
+        ].join('\n');
+      }
+
+      if (btnCopyPgn) {
+        btnCopyPgn.addEventListener('click', () => {
+          const src = getActiveHistorySource();
+          if (!src || !src.history || src.history.length === 0) {
+            showToast('Belum ada langkah untuk disalin ke PGN.');
+            return;
+          }
+          const pgn = buildCurrentPgn();
+          const done = () => showToast('📋 Notasi PGN disalin ke clipboard!');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(pgn).then(done).catch(() => {
+              const ta = document.createElement('textarea');
+              ta.value = pgn;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); done(); } catch (e) {}
+              ta.remove();
+            });
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = pgn;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); done(); } catch (e) {}
+            ta.remove();
+          }
+        });
+      }
+
+      // D. Panah Analisis & Lingkaran Petak (Klik-Kanan Geser / Klik-Kanan Petak)
+      const boardArrowsSvg = document.getElementById('boardArrowsSvg');
+      let userArrows = [];   // Array<{ fr, fc, tr, tc }>
+      let userCircles = [];  // Array<{ r, c }>
+      let rightDragStart = null;
+
+      function sqCenterXY(r, c) {
+        const vr = flipped ? 7 - r : r;
+        const vc = flipped ? 7 - c : c;
+        return { x: vc * 100 + 50, y: vr * 100 + 50 };
+      }
+
+      function renderBoardArrows() {
+        if (!boardArrowsSvg) return;
+        let svg = '';
+        for (const cir of userCircles) {
+          const pt = sqCenterXY(cir.r, cir.c);
+          svg += `<circle cx="${pt.x}" cy="${pt.y}" r="42" fill="none" stroke="rgba(251, 191, 36, 0.85)" stroke-width="8" />`;
+        }
+        for (const ar of userArrows) {
+          const p1 = sqCenterXY(ar.fr, ar.fc);
+          const p2 = sqCenterXY(ar.tr, ar.tc);
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy);
+          if (len < 10) continue;
+          const ux = dx / len, uy = dy / len;
+          const headLen = 34;
+          const headW = 24;
+          const sx = p1.x + ux * 16;
+          const sy = p1.y + uy * 16;
+          const ex = p2.x - ux * headLen;
+          const ey = p2.y - uy * headLen;
+          const px = -uy, py = ux;
+          const tipX = p2.x - ux * 6;
+          const tipY = p2.y - uy * 6;
+          const b1x = ex + px * headW, b1y = ey + py * headW;
+          const b2x = ex - px * headW, b2y = ey - py * headW;
+          svg += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="rgba(52, 211, 153, 0.78)" stroke-width="16" stroke-linecap="round" />`;
+          svg += `<polygon points="${tipX},${tipY} ${b1x},${b1y} ${b2x},${b2y}" fill="rgba(52, 211, 153, 0.86)" />`;
+        }
+        boardArrowsSvg.innerHTML = svg;
+      }
+
+      function clearBoardArrows() {
+        if (userArrows.length || userCircles.length) {
+          userArrows = [];
+          userCircles = [];
+          renderBoardArrows();
+        }
+      }
+
+      boardEl.addEventListener('mousedown', (e) => {
+        if (e.button === 2) {
+          rightDragStart = getSquareFromPoint(e.clientX, e.clientY);
+        } else if (e.button === 0) {
+          clearBoardArrows();
+        }
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (e.button !== 2 || !rightDragStart) return;
+        const endSq = getSquareFromPoint(e.clientX, e.clientY);
+        const startSq = rightDragStart;
+        rightDragStart = null;
+        if (!endSq) return;
+
+        // Jika klik kanan di tempat & ada pre-move, biarkan contextmenu membatalkan pre-move saja
+        if (startSq.r === endSq.r && startSq.c === endSq.c) {
+          if (premoveQueue.length > 0 || premoveSelectedSq) return;
+          const idx = userCircles.findIndex(x => x.r === endSq.r && x.c === endSq.c);
+          if (idx >= 0) userCircles.splice(idx, 1);
+          else userCircles.push({ r: endSq.r, c: endSq.c });
+          renderBoardArrows();
+        } else {
+          const idx = userArrows.findIndex(a => a.fr === startSq.r && a.fc === startSq.c && a.tr === endSq.r && a.tc === endSq.c);
+          if (idx >= 0) userArrows.splice(idx, 1);
+          else userArrows.push({ fr: startSq.r, fc: startSq.c, tr: endSq.r, tc: endSq.c });
+          renderBoardArrows();
+        }
+      });
+
+      // Suppress browser context menu on board so right-click arrows/circles work cleanly
+      boardEl.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
       });
 
       // Boot
