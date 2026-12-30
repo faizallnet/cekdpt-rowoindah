@@ -1695,6 +1695,401 @@
       padding: 7px 9px;
       font-weight: 600;
     }
+
+    /* ============================================================
+       PRO CHESS ARENA: EVAL BAR, REPLAY, REVIEW & MATCH HISTORY
+       ============================================================ */
+    .board-stage {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+    .board-stage .board-frame {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .eval-bar-wrap {
+      display: none;
+      flex-direction: column;
+      width: 24px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #1a2420;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      user-select: none;
+    }
+    .eval-bar-wrap.visible { display: flex; }
+    .eval-bar-black {
+      background: linear-gradient(180deg, #1b221e 0%, #26312b 100%);
+      transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%;
+    }
+    .eval-bar-white {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      flex: 1;
+      width: 100%;
+    }
+    .eval-bar-wrap.flipped { flex-direction: column-reverse; }
+    .eval-bar-score {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.58rem;
+      font-weight: 700;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      padding: 3px 1px;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .eval-bar-score.top { top: 2px; color: #e2e8f0; }
+    .eval-bar-score.bottom { bottom: 2px; color: #0f172a; }
+
+    /* Destination square classification badge (Chess.com style) */
+    .sq-class-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #ffffff;
+      z-index: 6;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.48), 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      line-height: 1;
+    }
+    .sq-class-badge svg { width: 13px; height: 13px; display: block; }
+
+    .square.best-hint-from::after,
+    .square.best-hint-to::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .square.best-hint-from::after {
+      background: rgba(56, 189, 248, 0.34);
+      box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.85);
+    }
+    .square.best-hint-to::after {
+      background: rgba(52, 211, 153, 0.38);
+      box-shadow: inset 0 0 0 2.5px rgba(52, 211, 153, 0.95);
+    }
+
+    /* History Replay Notice Bar under Board */
+    .replay-notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(15, 39, 29, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      font-size: 0.78rem;
+      color: #e0f2fe;
+    }
+    .replay-notice.show { display: flex; }
+
+    /* Move List Clickable Chips & Replay Controls */
+    .move-row {
+      display: grid;
+      grid-template-columns: 30px 1fr 1fr;
+      gap: 4px;
+      align-items: center;
+      padding: 2px 3px;
+      border-radius: 6px;
+    }
+    .move-ply-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.79rem;
+      font-weight: 500;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      text-align: left;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      width: 100%;
+    }
+    .move-ply-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .move-ply-btn.active {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #fef08a;
+      font-weight: 600;
+    }
+    .move-badge-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 16px;
+      padding: 0 3px;
+      border-radius: 99px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .replay-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .replay-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--glass-2);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .replay-btn svg { width: 15px; height: 15px; }
+    .replay-btn:hover:not(:disabled) {
+      background: var(--glass-hover);
+      border-color: var(--accent-border);
+      color: #a7f3d0;
+    }
+    .replay-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .review-launch-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 10px;
+      font-size: 0.81rem;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(14, 165, 233, 0.18));
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #ecfdf5;
+    }
+    .review-launch-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(14, 165, 233, 0.28));
+    }
+
+    /* Pro Game Review Card */
+    .review-card {
+      display: none;
+      border-color: rgba(52, 211, 153, 0.42);
+      background: linear-gradient(160deg, rgba(10, 34, 24, 0.86), rgba(8, 24, 20, 0.9));
+    }
+    .review-card.open { display: block; }
+    .review-engine-pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #bae6fd;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .review-progress-wrap {
+      margin: 6px 0 10px;
+    }
+    .review-progress-bar {
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .review-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      transition: width 0.18s ease;
+    }
+    .review-progress-txt {
+      font-size: 0.74rem;
+      color: #a7c2b5;
+    }
+    .acc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .acc-box {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(4, 15, 10, 0.58);
+      text-align: center;
+    }
+    .acc-box.white-acc { border-color: rgba(241, 245, 249, 0.25); }
+    .acc-box.black-acc { border-color: rgba(148, 163, 184, 0.22); }
+    .acc-label {
+      font-size: 0.7rem;
+      color: #a7c2b5;
+      margin-bottom: 2px;
+    }
+    .acc-val {
+      font-size: 1.24rem;
+      font-weight: 700;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      color: #f8fafc;
+    }
+
+    .review-move-coach {
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: rgba(4, 16, 12, 0.72);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+    .coach-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .coach-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .coach-best {
+      font-size: 0.74rem;
+      color: #7dd3fc;
+      margin-top: 3px;
+    }
+
+    .class-summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .class-sum-row {
+      display: grid;
+      grid-template-columns: 32px 1fr 32px;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.76rem;
+    }
+    .class-sum-mid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+    .class-sum-num {
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      font-weight: 700;
+      text-align: center;
+      color: #f8fafc;
+    }
+
+    /* Account Match History List */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--glass-2);
+      border: 1px solid var(--border);
+    }
+    .history-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .history-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    .history-res {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .history-res.win { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .history-res.draw { background: rgba(250, 204, 21, 0.18); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.35); }
+    .history-res.loss { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.38); }
+    .history-sub {
+      font-size: 0.71rem;
+      color: #a7c2b5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-rev-btn {
+      appearance: none;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: rgba(14, 165, 233, 0.16);
+      color: #bae6fd;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .history-rev-btn:hover {
+      background: rgba(14, 165, 233, 0.28);
+      color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -1791,8 +2186,16 @@
           </div>
         </div>
 
-        <div class="board-frame">
-          <div id="chessBoard" class="chess-board" role="grid" aria-label="Papan Catur Pos Kamling"></div>
+        <div class="board-stage">
+          <div id="evalBarWrap" class="eval-bar-wrap" aria-label="Evaluasi Posisi Engine">
+            <div id="evalBarBlack" class="eval-bar-black" style="height:50%;"></div>
+            <div class="eval-bar-white"></div>
+            <span id="evalScoreTop" class="eval-bar-score top"></span>
+            <span id="evalScoreBot" class="eval-bar-score bottom">0.0</span>
+          </div>
+          <div class="board-frame">
+            <div id="chessBoard" class="chess-board" role="grid" aria-label="Papan Catur Pos Kamling"></div>
+          </div>
         </div>
 
         <div id="bottomStrip" class="player-strip turn-active">
@@ -1806,12 +2209,20 @@
           </div>
         </div>
 
+        <div id="replayNotice" class="replay-notice" role="status">
+          <span id="replayNoticeText">Mode Tinjau Langkah</span>
+          <button id="btnBackToLive" class="ctrl-btn primary" type="button" style="padding:5px 10px;font-size:0.74rem;">Kembali ke Terkini</button>
+        </div>
+
         <div id="resultBanner" class="result-banner" role="status">
           <div>
             <div id="resultTitle" class="result-title">Skakmat!</div>
             <div id="resultSub" class="result-sub">Permainan selesai.</div>
           </div>
-          <button id="btnRematch" class="ctrl-btn primary" type="button" style="padding:7px 14px;">Main Lagi</button>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button id="btnBannerReview" class="ctrl-btn" type="button" style="padding:7px 12px;">Review</button>
+            <button id="btnRematch" class="ctrl-btn primary" type="button" style="padding:7px 14px;">Main Lagi</button>
+          </div>
         </div>
       </section>
 
@@ -1991,6 +2402,35 @@
           </div>
         </div>
 
+        <!-- Panel Analisis / Game Review (muncul saat Review aktif) -->
+        <div id="reviewCard" class="panel-card review-card">
+          <div class="panel-title">
+            <span>Analisis Engine</span>
+            <span id="reviewEngineBadge" class="review-engine-pill">Siap</span>
+          </div>
+          <div id="reviewProgressWrap" class="review-progress-wrap" style="display:none;">
+            <div class="review-progress-bar"><div id="reviewProgressFill" class="review-progress-fill"></div></div>
+            <div id="reviewProgressTxt" class="review-progress-txt">Menganalisis pertandingan...</div>
+          </div>
+          <div id="reviewSummaryWrap" style="display:none;">
+            <div class="acc-grid">
+              <div class="acc-box white-acc">
+                <div class="acc-label">Akurasi Putih</div>
+                <div id="accWhiteVal" class="acc-val">-</div>
+              </div>
+              <div class="acc-box black-acc">
+                <div class="acc-label">Akurasi Hitam</div>
+                <div id="accBlackVal" class="acc-val">-</div>
+              </div>
+            </div>
+            <div id="reviewMoveCoach" class="review-move-coach">
+              Pilih langkah di Catatan Langkah atau klik tombol ◀ / ▶ untuk melihat analisis tiap langkah.
+            </div>
+            <div id="classSummaryList" class="class-summary-list"></div>
+          </div>
+          <button id="btnCloseReview" class="ctrl-btn" type="button" style="width:100%;">Tutup Mode Review</button>
+        </div>
+
         <div class="panel-card">
           <div class="panel-title">
             <span>Catatan Langkah</span>
@@ -1998,6 +2438,34 @@
           </div>
           <div id="movesBox" class="moves-box">
             <div class="moves-empty">Belum ada langkah. Sentuh atau geser bidak.</div>
+          </div>
+          <div class="replay-bar" role="group" aria-label="Navigasi Histori Langkah">
+            <button id="btnStepFirst" class="replay-btn" type="button" title="Ke Awal (Home)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+            </button>
+            <button id="btnStepPrev" class="replay-btn" type="button" title="Langkah Sebelumnya (←)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button id="btnStepNext" class="replay-btn" type="button" title="Langkah Berikutnya (→)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button id="btnStepLast" class="replay-btn" type="button" title="Ke Terkini (End)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+            </button>
+          </div>
+          <button id="btnRunReview" class="ctrl-btn review-launch-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Review &amp; Analisis Engine</span>
+          </button>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">
+            <span>Riwayat Pertandingan</span>
+            <button id="btnRefreshHistory" class="mini-link-btn" type="button" title="Muat ulang riwayat akun">↻ Muat</button>
+          </div>
+          <div id="matchHistoryList" class="history-list">
+            <div class="lb-empty">Belum ada pertandingan tersimpan. Selesaikan 1 game untuk bisa di-review!</div>
           </div>
         </div>
 
@@ -2239,6 +2707,27 @@
                      (this.castling.k ? 'k' : '') + (this.castling.q ? 'q' : '');
           const ep = this.enPassant ? sqToAlg(this.enPassant.r, this.enPassant.c) : '-';
           return s + '|' + this.turn + '|' + cs + '|' + ep;
+        }
+
+        toFEN() {
+          let rows = [];
+          for (let r = 0; r < 8; r++) {
+            let empty = 0, rowStr = '';
+            for (let c = 0; c < 8; c++) {
+              const p = this.board[r][c];
+              if (!p) { empty++; }
+              else {
+                if (empty > 0) { rowStr += empty; empty = 0; }
+                rowStr += p;
+              }
+            }
+            if (empty > 0) rowStr += empty;
+            rows.push(rowStr);
+          }
+          const cs = (this.castling.K ? 'K' : '') + (this.castling.Q ? 'Q' : '') +
+                     (this.castling.k ? 'k' : '') + (this.castling.q ? 'q' : '') || '-';
+          const ep = this.enPassant ? sqToAlg(this.enPassant.r, this.enPassant.c) : '-';
+          return rows.join('/') + ' ' + this.turn + ' ' + cs + ' ' + ep + ' ' + this.halfMove + ' ' + this.fullMove;
         }
 
         recordPosition() {
@@ -3149,27 +3638,54 @@
       }
 
       function renderMoves() {
-        const hist = game.history;
+        const hist = (reviewState && reviewState.active && reviewState.sourceGame)
+          ? reviewState.sourceGame.history
+          : game.history;
+        const activePly = getDisplayPly(hist.length);
         moveCountBadgeEl.textContent = `${hist.length} langkah`;
+        updateReplayButtons(hist.length, activePly);
+
         if (hist.length === 0) {
-          movesBoxEl.innerHTML = '<div class="moves-empty">Belum ada langkah. Sentuh bidak untuk mulai main.</div>';
+          movesBoxEl.innerHTML = '<div class="moves-empty">Belum ada langkah. Sentuh atau geser bidak untuk mulai main.</div>';
           return;
         }
+
+        function plyBtnHtml(idx) {
+          if (!hist[idx]) return '<span></span>';
+          const ply = idx + 1;
+          const isAct = ply === activePly;
+          const revItem = (reviewState && reviewState.results) ? reviewState.results[idx] : null;
+          let badge = '';
+          if (revItem && MOVE_CLASSES[revItem.cls]) {
+            const mc = MOVE_CLASSES[revItem.cls];
+            badge = `<span class="move-badge-dot" style="background:${mc.color};" title="${mc.label}">${mc.symbol}</span>`;
+          }
+          return `<button class="move-ply-btn${isAct ? ' active' : ''}" data-ply="${ply}" type="button"><span>${escapeHtml(hist[idx].san)}</span>${badge}</button>`;
+        }
+
         let html = '';
         for (let i = 0; i < hist.length; i += 2) {
           const num = Math.floor(i / 2) + 1;
-          const wSan = hist[i] ? hist[i].san : '';
-          const bSan = hist[i + 1] ? hist[i + 1].san : '';
-          html += `<div class="move-row"><span class="move-num">${num}.</span><span class="move-w">${wSan}</span><span class="move-b">${bSan}</span></div>`;
+          html += `<div class="move-row"><span class="move-num">${num}.</span>${plyBtnHtml(i)}${plyBtnHtml(i + 1)}</div>`;
         }
         movesBoxEl.innerHTML = html;
-        movesBoxEl.scrollTop = movesBoxEl.scrollHeight;
+        const actEl = movesBoxEl.querySelector('.move-ply-btn.active');
+        if (actEl) actEl.scrollIntoView({ block: 'nearest' });
+        else movesBoxEl.scrollTop = movesBoxEl.scrollHeight;
       }
 
       function renderBoard() {
-        const lastSnap = game.history[game.history.length - 1];
+        const disp = getDisplayBoardState();
+        const dispGame = disp.gameObj;
+        const lastSnap = dispGame.history[dispGame.history.length - 1];
         const lastMove = lastSnap ? lastSnap.move : null;
-        const checkedKing = game.inCheck(game.turn) ? game.findKing(game.turn) : null;
+        const checkedKing = dispGame.inCheck(dispGame.turn) ? dispGame.findKing(dispGame.turn) : null;
+        const canInteract = !disp.isViewingHistory && !(reviewState && reviewState.active);
+
+        const revItem = disp.reviewItem;
+        const bestHint = (revItem && revItem.bestUci && ['inaccuracy', 'mistake', 'blunder'].includes(revItem.cls))
+          ? parseUciSquares(revItem.bestUci)
+          : null;
 
         let html = '';
         for (let vr = 0; vr < 8; vr++) {
@@ -3177,18 +3693,20 @@
             const r = flipped ? 7 - vr : vr;
             const c = flipped ? 7 - vc : vc;
             const isLight = (r + c) % 2 === 0;
-            const piece = game.board[r][c];
-            const isSel = selectedSq && selectedSq.r === r && selectedSq.c === c;
+            const piece = dispGame.board[r][c];
+            const isSel = canInteract && selectedSq && selectedSq.r === r && selectedSq.c === c;
             const isLast = lastMove && ((lastMove.fr === r && lastMove.fc === c) || (lastMove.tr === r && lastMove.tc === c));
             const isChk = checkedKing && checkedKing.r === r && checkedKing.c === c;
-            const targetMoves = legalForSelected.filter(m => m.tr === r && m.tc === c);
+            const targetMoves = canInteract ? legalForSelected.filter(m => m.tr === r && m.tc === c) : [];
             const isTarget = targetMoves.length > 0;
 
             let cls = 'square ' + (isLight ? 'light' : 'dark');
-            if (piece && pieceColor(piece) === playerColor) cls += ' own-piece';
+            if (canInteract && piece && pieceColor(piece) === playerColor) cls += ' own-piece';
             if (isLast) cls += ' last-move';
             if (isSel) cls += ' selected';
             if (isChk) cls += ' in-check';
+            if (bestHint && bestHint.fr === r && bestHint.fc === c) cls += ' best-hint-from';
+            if (bestHint && bestHint.tr === r && bestHint.tc === c) cls += ' best-hint-to';
 
             let inner = '';
             if (vc === 0) inner += `<span class="coord-rank">${8 - r}</span>`;
@@ -3198,14 +3716,19 @@
               const isCap = targetMoves[0].captured || targetMoves[0].enPassant;
               inner += isCap ? '<span class="capture-ring"></span>' : '<span class="move-dot"></span>';
             }
+            if (revItem && lastMove && lastMove.tr === r && lastMove.tc === c && MOVE_CLASSES[revItem.cls]) {
+              const mc = MOVE_CLASSES[revItem.cls];
+              inner += `<span class="sq-class-badge" style="background:${mc.color};" title="${mc.label}">${mc.iconSvg || mc.symbol}</span>`;
+            }
 
             html += `<div class="${cls}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="${sqToAlg(r, c)}">${inner}</div>`;
           }
         }
         boardEl.innerHTML = html;
-        btnUndo.disabled = (gameMode === 'pvp') || aiThinking || game.history.length === 0;
+        btnUndo.disabled = (gameMode === 'pvp') || aiThinking || game.history.length === 0 || (reviewState && reviewState.active);
         renderStrips();
         renderMoves();
+        updateReviewStepUI();
       }
 
       function handleGameOver(status, customOpts) {
@@ -3279,6 +3802,7 @@
         }
         saveScore();
         submitOnlineScore(resKey, isPvP ? 'pvp' : level);
+        saveFinishedMatchToHistory(resKey, status.type, oppName);
       }
 
       function executePlayerMove(move) {
@@ -3294,6 +3818,7 @@
         else if (move.captured) SoundFX.play('capture');
         else SoundFX.play('move');
 
+        viewPly = null;
         const openName = detectOpeningName();
         renderBoard();
 
@@ -3369,7 +3894,8 @@
           else if (res.move.captured) SoundFX.play('capture');
           else SoundFX.play('move');
 
-          const openName = detectOpeningName();
+          viewPly = null;
+        const openName = detectOpeningName();
           renderBoard();
 
           const postStatus = game.getGameStatus();
@@ -3409,6 +3935,8 @@
         engineStatusEl.textContent = 'Siap';
         if (newColor) playerColor = newColor;
         flipped = playerColor === 'b';
+        exitReviewMode(true);
+        viewPly = null;
         game.reset();
         resetClockForTC(aiTcConfig.key, null, aiTcConfig.mins * 60000, aiTcConfig.inc * 1000, aiTcConfig.short);
         selectedSq = null;
@@ -3457,6 +3985,7 @@
       boardEl.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         if (aiThinking || pendingPromo) return;
+        if (isHistoryLocked()) return;
         if (gameMode === 'pvp' && pvp.state !== 'playing') return;
         const status = game.getGameStatus();
         if (status.over || game.turn !== playerColor) return;
@@ -3551,6 +4080,7 @@
       boardEl.addEventListener('click', (e) => {
         if (suppressNextClick) return;
         if (aiThinking || pendingPromo) return;
+        if (isHistoryLocked()) return;
         if (gameMode === 'pvp' && pvp.state !== 'playing') return;
         const sqEl = e.target.closest('.square');
         if (!sqEl) return;
@@ -3952,6 +4482,7 @@
             saveScore();
             saveAuth();
             if (data.leaderboard) renderLeaderboard(data.leaderboard);
+            loadMatchHistory();
             authModalEl.classList.remove('open');
             showToast(authMode === 'register' ? 'Akun @' + u.displayName + ' terdaftar!' : 'Selamat datang, @' + u.displayName + '!');
           })
@@ -4814,9 +5345,669 @@
         });
       });
 
+      // ============================================================
+      // 12. NAVIGASI HISTORI, STOCKFISH/ENGINE REVIEW & RIWAYAT AKUN
+      // ============================================================
+      const HISTORY_KEY = 'rowoindah_catur_history_v1';
+      let viewPly = null; // null = posisi terkini; 0..N = sedang meninjau langkah ke-N
+      let savedMatches = [];
+
+      const MOVE_CLASSES = {
+        brilliant: {
+          key: 'brilliant', symbol: '!!', label: 'Brilian', color: '#1baca6',
+          desc: 'Langkah taktis luar biasa yang mengorbankan atau membalikkan posisi secara tajam!',
+          iconSvg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.2 4h3.2l-.7 11H8.9L8.2 4zm1.6 13a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4zm4.8-13h3.2l-.7 11h-1.8L14.6 4zm1.6 13a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"/></svg>'
+        },
+        great: {
+          key: 'great', symbol: '!', label: 'Langkah Hebat', color: '#5c8bb0',
+          desc: 'Satu-satunya langkah kunci terbaik di posisi kritis.',
+          iconSvg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.4 4h3.2l-.7 11h-1.8L10.4 4zm1.6 13a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>'
+        },
+        book: {
+          key: 'book', symbol: 'Bk', label: 'Langkah Buku', color: '#a88865',
+          desc: 'Langkah teori pembukaan klasik yang solid.',
+          iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+        },
+        best: {
+          key: 'best', symbol: '★', label: 'Langkah Terbaik', color: '#81b64c',
+          desc: 'Pilihan terkuat menurut analisis engine.',
+          iconSvg: '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>'
+        },
+        good: {
+          key: 'good', symbol: '✓', label: 'Langkah Bagus', color: '#96bc4b',
+          desc: 'Langkah rapi yang menjaga posisi tetap sehat.',
+          iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+        },
+        inaccuracy: {
+          key: 'inaccuracy', symbol: '?!', label: 'Kurang Tepat', color: '#f7c631',
+          desc: 'Agak meleset — masih ada langkah yang lebih tajam.',
+          iconSvg: ''
+        },
+        mistake: {
+          key: 'mistake', symbol: '?', label: 'Kesalahan', color: '#e6912c',
+          desc: 'Kesalahan cukup terasa yang memberi peluang pada lawan.',
+          iconSvg: ''
+        },
+        blunder: {
+          key: 'blunder', symbol: '??', label: 'Blunder', color: '#ca3431',
+          desc: 'Kesalahan fatal yang langsung merugikan posisi atau bidak!',
+          iconSvg: ''
+        }
+      };
+
+      const reviewState = {
+        active: false,
+        running: false,
+        cancelToken: 0,
+        engineName: 'Lokal',
+        sourceGame: null,
+        results: [],
+        accWhite: 0,
+        accBlack: 0
+      };
+
+      const evalBarWrapEl = document.getElementById('evalBarWrap');
+      const evalBarBlackEl = document.getElementById('evalBarBlack');
+      const evalScoreTopEl = document.getElementById('evalScoreTop');
+      const evalScoreBotEl = document.getElementById('evalScoreBot');
+      const replayNoticeEl = document.getElementById('replayNotice');
+      const replayNoticeTextEl = document.getElementById('replayNoticeText');
+      const btnBackToLive = document.getElementById('btnBackToLive');
+      const btnStepFirst = document.getElementById('btnStepFirst');
+      const btnStepPrev = document.getElementById('btnStepPrev');
+      const btnStepNext = document.getElementById('btnStepNext');
+      const btnStepLast = document.getElementById('btnStepLast');
+      const btnRunReview = document.getElementById('btnRunReview');
+      const btnBannerReview = document.getElementById('btnBannerReview');
+      const btnCloseReview = document.getElementById('btnCloseReview');
+      const reviewCardEl = document.getElementById('reviewCard');
+      const reviewEngineBadgeEl = document.getElementById('reviewEngineBadge');
+      const reviewProgressWrapEl = document.getElementById('reviewProgressWrap');
+      const reviewProgressFillEl = document.getElementById('reviewProgressFill');
+      const reviewProgressTxtEl = document.getElementById('reviewProgressTxt');
+      const reviewSummaryWrapEl = document.getElementById('reviewSummaryWrap');
+      const accWhiteValEl = document.getElementById('accWhiteVal');
+      const accBlackValEl = document.getElementById('accBlackVal');
+      const reviewMoveCoachEl = document.getElementById('reviewMoveCoach');
+      const classSummaryListEl = document.getElementById('classSummaryList');
+      const matchHistoryListEl = document.getElementById('matchHistoryList');
+      const btnRefreshHistory = document.getElementById('btnRefreshHistory');
+
+      function parseUciSquares(uci) {
+        if (!uci || uci.length < 4) return null;
+        const fc = FILES.indexOf(uci[0]);
+        const fr = 8 - Number(uci[1]);
+        const tc = FILES.indexOf(uci[2]);
+        const tr = 8 - Number(uci[3]);
+        if (fc < 0 || tc < 0 || fr < 0 || fr > 7 || tr < 0 || tr > 7) return null;
+        return { fr, fc, tr, tc };
+      }
+
+      function buildGameFromUcis(uciArr, limit) {
+        const g = new ChessGame();
+        const max = Math.min(limit, uciArr.length);
+        for (let i = 0; i < max; i++) {
+          const u = uciArr[i];
+          const legal = g.generateLegalMoves(false);
+          const mv = legal.find(m => moveToUci(m) === u);
+          if (!mv) break;
+          g.commitMove(mv);
+        }
+        return g;
+      }
+
+      function getActiveHistorySource() {
+        return (reviewState.active && reviewState.sourceGame) ? reviewState.sourceGame : game;
+      }
+
+      function getDisplayPly(totalLen) {
+        if (viewPly === null) return totalLen;
+        return Math.max(0, Math.min(totalLen, viewPly));
+      }
+
+      function isHistoryLocked() {
+        const src = getActiveHistorySource();
+        return reviewState.active || (viewPly !== null && viewPly < src.history.length);
+      }
+
+      function getDisplayBoardState() {
+        const src = getActiveHistorySource();
+        const total = src.history.length;
+        const ply = getDisplayPly(total);
+        const isViewingHistory = ply < total;
+        let gameObj = src;
+        if (isViewingHistory) {
+          const ucis = src.history.map(h => h.uci);
+          gameObj = buildGameFromUcis(ucis, ply);
+        }
+        const reviewItem = (reviewState.active && ply > 0 && reviewState.results[ply - 1])
+          ? reviewState.results[ply - 1]
+          : null;
+        return { gameObj, ply, total, isViewingHistory, reviewItem };
+      }
+
+      function updateReplayButtons(total, activePly) {
+        if (!btnStepFirst) return;
+        btnStepFirst.disabled = total === 0 || activePly <= 0;
+        btnStepPrev.disabled = total === 0 || activePly <= 0;
+        btnStepNext.disabled = total === 0 || activePly >= total;
+        btnStepLast.disabled = total === 0 || activePly >= total;
+        btnRunReview.disabled = total < 2 || reviewState.running;
+
+        const showNotice = !reviewState.active && viewPly !== null && viewPly < total;
+        if (replayNoticeEl) {
+          replayNoticeEl.classList.toggle('show', showNotice);
+          if (showNotice) {
+            replayNoticeTextEl.textContent = 'Mode Tinjau (Langkah ' + activePly + ' dari ' + total + ')';
+          }
+        }
+      }
+
+      function stepToPly(targetPly) {
+        const src = getActiveHistorySource();
+        const total = src.history.length;
+        const clamped = Math.max(0, Math.min(total, targetPly));
+        viewPly = (!reviewState.active && clamped >= total) ? null : clamped;
+        selectedSq = null;
+        legalForSelected = [];
+        renderBoard();
+      }
+
+      function updateEvalBar(cpWhite) {
+        if (!evalBarWrapEl) return;
+        evalBarWrapEl.classList.toggle('flipped', flipped);
+        const clamped = Math.max(-1000, Math.min(1000, cpWhite));
+        const whitePct = Math.round(50 + 50 * (2 / (1 + Math.exp(-0.0038 * clamped)) - 1));
+        const blackPct = Math.max(4, Math.min(96, 100 - whitePct));
+        evalBarBlackEl.style.height = blackPct + '%';
+
+        let label = '0.0';
+        if (Math.abs(cpWhite) >= 9000) {
+          label = (cpWhite > 0 ? '+M' : '-M');
+        } else {
+          const val = (cpWhite / 100).toFixed(1);
+          label = cpWhite > 0 ? ('+' + val) : val;
+        }
+        const whiteAhead = cpWhite >= 0;
+        const showOnTop = flipped ? whiteAhead : !whiteAhead;
+        evalScoreTopEl.textContent = showOnTop ? label : '';
+        evalScoreBotEl.textContent = showOnTop ? '' : label;
+      }
+
+      function updateReviewStepUI() {
+        if (!reviewState.active) {
+          if (evalBarWrapEl) evalBarWrapEl.classList.remove('visible');
+          return;
+        }
+        if (evalBarWrapEl) evalBarWrapEl.classList.add('visible');
+        const disp = getDisplayBoardState();
+        const item = disp.reviewItem;
+        if (!item) {
+          updateEvalBar(20);
+          if (reviewMoveCoachEl && !reviewState.running) {
+            reviewMoveCoachEl.innerHTML = 'Posisi awal pertandingan. Klik <strong>▶</strong> atau sentuh langkah di daftar untuk melihat ulasan tiap langkah.';
+          }
+          return;
+        }
+        updateEvalBar(item.evalAfter);
+        const mc = MOVE_CLASSES[item.cls] || MOVE_CLASSES.good;
+        const evalTxt = Math.abs(item.evalAfter) >= 9000
+          ? (item.evalAfter > 0 ? 'Skakmat Putih' : 'Skakmat Hitam')
+          : ((item.evalAfter >= 0 ? '+' : '') + (item.evalAfter / 100).toFixed(2));
+        const sideTxt = item.color === 'w' ? 'Putih' : 'Hitam';
+        let bestHtml = '';
+        if (item.bestSan && item.bestUci !== item.uci && ['inaccuracy', 'mistake', 'blunder'].includes(item.cls)) {
+          bestHtml = `<div class="coach-best">Langkah terbaik engine: <strong>${escapeHtml(item.bestSan)}</strong> (ditandai kotak biru → hijau)</div>`;
+        }
+        reviewMoveCoachEl.innerHTML = `
+          <div class="coach-head">
+            <span class="coach-icon" style="background:${mc.color};">${mc.iconSvg || mc.symbol}</span>
+            <span>${sideTxt}: <strong>${escapeHtml(item.san)}</strong> — ${mc.label}</span>
+            <span style="margin-left:auto;font-family:monospace;color:#a7f3d0;">${evalTxt}</span>
+          </div>
+          <div>${mc.desc}</div>
+          ${bestHtml}
+        `;
+      }
+
+      // ---- Stockfish Worker Adapter with Automatic Local Engine Fallback ----
+      let sfWorker = null;
+      let sfReady = false;
+      let sfFailed = false;
+
+      function initStockfishWorker() {
+        return new Promise((resolve) => {
+          if (sfReady && sfWorker) { resolve(true); return; }
+          if (sfFailed || typeof Worker === 'undefined') { resolve(false); return; }
+          let settled = false;
+          const finish = (ok) => {
+            if (settled) return;
+            settled = true;
+            if (!ok) {
+              sfFailed = true;
+              if (sfWorker) { try { sfWorker.terminate(); } catch (e) {} sfWorker = null; }
+            }
+            resolve(ok);
+          };
+          const timer = setTimeout(() => finish(false), 2600);
+          try {
+            const blobCode = "importScripts('https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js');";
+            const blob = new Blob([blobCode], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            sfWorker = new Worker(url);
+            sfWorker.onmessage = (e) => {
+              const line = String(e.data || '');
+              if (line.indexOf('uciok') !== -1) {
+                clearTimeout(timer);
+                sfReady = true;
+                finish(true);
+              }
+            };
+            sfWorker.onerror = () => {
+              clearTimeout(timer);
+              finish(false);
+            };
+            sfWorker.postMessage('uci');
+          } catch (e) {
+            clearTimeout(timer);
+            finish(false);
+          }
+        });
+      }
+
+      function evalFenWithStockfish(fen, sideToMove) {
+        return new Promise((resolve) => {
+          if (!sfReady || !sfWorker) { resolve(null); return; }
+          let bestUci = '';
+          let scoreCp = 0;
+          let done = false;
+          const finish = (val) => {
+            if (done) return;
+            done = true;
+            resolve(val);
+          };
+          const timer = setTimeout(() => finish(bestUci ? { cpWhite: scoreCp, bestUci } : null), 900);
+          sfWorker.onmessage = (e) => {
+            const line = String(e.data || '');
+            if (line.startsWith('info ') && line.indexOf(' score ') !== -1) {
+              const mMate = line.match(/score mate (-?\d+)/);
+              const mCp = line.match(/score cp (-?\d+)/);
+              if (mMate) {
+                const mv = Number(mMate[1]);
+                const raw = mv >= 0 ? 9900 : -9900;
+                scoreCp = sideToMove === 'w' ? raw : -raw;
+              } else if (mCp) {
+                const raw = Number(mCp[1]);
+                scoreCp = sideToMove === 'w' ? raw : -raw;
+              }
+            }
+            if (line.startsWith('bestmove ')) {
+              clearTimeout(timer);
+              const parts = line.split(/\s+/);
+              bestUci = parts[1] || '';
+              finish({ cpWhite: scoreCp, bestUci });
+            }
+          };
+          try {
+            sfWorker.postMessage('stop');
+            sfWorker.postMessage('position fen ' + fen);
+            sfWorker.postMessage('go depth 11 movetime 160');
+          } catch (e) {
+            clearTimeout(timer);
+            finish(null);
+          }
+        });
+      }
+
+      function evalPosLocal(g) {
+        const legal = g.generateLegalMoves(false);
+        if (legal.length === 0) {
+          if (g.inCheck(g.turn)) {
+            return { cpWhite: g.turn === 'w' ? -9900 : 9900, bestUci: '' };
+          }
+          return { cpWhite: 0, bestUci: '' };
+        }
+        const side = g.turn;
+        let bestMove = legal[0];
+        let bestVal = side === 'w' ? -Infinity : Infinity;
+        for (let i = 0; i < legal.length; i++) {
+          const mv = legal[i];
+          const snap = g.makeMoveInternal(mv);
+          const sc = alphaBeta(g, 2, -100000, 100000, g.turn === 'w');
+          g.unmakeMoveInternal(snap);
+          if ((side === 'w' && sc > bestVal) || (side === 'b' && sc < bestVal)) {
+            bestVal = sc;
+            bestMove = mv;
+          }
+        }
+        return { cpWhite: Math.round(bestVal), bestUci: moveToUci(bestMove) };
+      }
+
+      function classifyMove(cpLoss, isBook, isExactBest, movedPieceVal, wasCapture, evalAfterForMover) {
+        if (isBook) return 'book';
+        if (cpLoss <= 12 && movedPieceVal >= 300 && !wasCapture && evalAfterForMover >= 150 && isExactBest) {
+          return 'brilliant';
+        }
+        if (isExactBest && cpLoss <= 10 && evalAfterForMover >= 120) return 'great';
+        if (isExactBest || cpLoss <= 18) return 'best';
+        if (cpLoss <= 55) return 'good';
+        if (cpLoss <= 130) return 'inaccuracy';
+        if (cpLoss <= 260) return 'mistake';
+        return 'blunder';
+      }
+
+      function calcAccuracyPct(losses) {
+        if (!losses.length) return 100.0;
+        const avg = losses.reduce((a, b) => a + Math.min(500, Math.max(0, b)), 0) / losses.length;
+        const acc = 103.1668 * Math.exp(-0.0042 * avg) - 3.1669;
+        return Math.max(5, Math.min(99.9, Math.round(acc * 10) / 10));
+      }
+
+      function renderClassSummary() {
+        const order = ['brilliant', 'great', 'book', 'best', 'good', 'inaccuracy', 'mistake', 'blunder'];
+        const countsW = {}, countsB = {};
+        order.forEach(k => { countsW[k] = 0; countsB[k] = 0; });
+        reviewState.results.forEach(r => {
+          if (r.color === 'w') countsW[r.cls] = (countsW[r.cls] || 0) + 1;
+          else countsB[r.cls] = (countsB[r.cls] || 0) + 1;
+        });
+        classSummaryListEl.innerHTML = order.map(k => {
+          const mc = MOVE_CLASSES[k];
+          return `<div class="class-sum-row">
+            <span class="class-sum-num">${countsW[k]}</span>
+            <span class="class-sum-mid">
+              <span class="move-badge-dot" style="background:${mc.color};">${mc.symbol}</span>
+              <span>${mc.label}</span>
+            </span>
+            <span class="class-sum-num">${countsB[k]}</span>
+          </div>`;
+        }).join('');
+      }
+
+      async function startGameReview(customUciArr) {
+        const srcUcis = Array.isArray(customUciArr) ? customUciArr : game.history.map(h => h.uci);
+        if (srcUcis.length < 2) {
+          showToast('Mainkan minimal 2 langkah dulu untuk Review!');
+          return;
+        }
+        const token = ++reviewState.cancelToken;
+        reviewState.active = true;
+        reviewState.running = true;
+        reviewState.sourceGame = buildGameFromUcis(srcUcis, srcUcis.length);
+        reviewState.results = [];
+        viewPly = reviewState.sourceGame.history.length;
+
+        reviewCardEl.classList.add('open');
+        reviewProgressWrapEl.style.display = 'block';
+        reviewSummaryWrapEl.style.display = 'none';
+        reviewProgressFillEl.style.width = '4%';
+        reviewProgressTxtEl.textContent = 'Menyiapkan engine Stockfish...';
+        reviewEngineBadgeEl.textContent = 'Memuat...';
+        renderBoard();
+
+        const useSF = await initStockfishWorker();
+        if (token !== reviewState.cancelToken) return;
+        reviewState.engineName = useSF ? '⚡ Stockfish' : '🧠 Mesin Lokal';
+        reviewEngineBadgeEl.textContent = reviewState.engineName;
+
+        const sim = new ChessGame();
+        let prevEval = { cpWhite: 20, bestUci: '' };
+        const lossesW = [], lossesB = [];
+        const total = reviewState.sourceGame.history.length;
+
+        for (let i = 0; i < total; i++) {
+          if (token !== reviewState.cancelToken) return;
+          const snapOrig = reviewState.sourceGame.history[i];
+          const moverColor = sim.turn;
+          const uciPrefix = srcUcis.slice(0, i + 1).join(' ');
+          const isBook = i < 8 && Boolean(OPENING_BOOK[uciPrefix]);
+
+          let evalBefore = prevEval;
+          if (i === 0) {
+            const res0 = useSF ? await evalFenWithStockfish(sim.toFEN(), sim.turn) : null;
+            evalBefore = res0 || evalPosLocal(sim);
+          }
+
+          const legalBefore = sim.generateLegalMoves(false);
+          let bestSan = '';
+          if (evalBefore.bestUci) {
+            const bm = legalBefore.find(m => moveToUci(m) === evalBefore.bestUci);
+            if (bm) bestSan = sim.formatSAN(bm, legalBefore);
+          }
+
+          const playedMove = legalBefore.find(m => moveToUci(m) === snapOrig.uci);
+          if (!playedMove) break;
+          const movedPiece = sim.board[playedMove.fr][playedMove.fc];
+          const movedVal = movedPiece ? (PIECE_VAL[movedPiece.toLowerCase()] || 100) : 100;
+          const wasCap = Boolean(playedMove.captured || playedMove.enPassant);
+          const snapAfter = sim.commitMove(playedMove);
+
+          const resAfter = useSF ? await evalFenWithStockfish(sim.toFEN(), sim.turn) : null;
+          const evalAfter = resAfter || evalPosLocal(sim);
+
+          const beforeForMover = moverColor === 'w' ? evalBefore.cpWhite : -evalBefore.cpWhite;
+          const afterForMover = moverColor === 'w' ? evalAfter.cpWhite : -evalAfter.cpWhite;
+          const cpLoss = Math.max(0, beforeForMover - afterForMover);
+          const isExactBest = Boolean(evalBefore.bestUci && evalBefore.bestUci === snapOrig.uci);
+          const cls = classifyMove(cpLoss, isBook, isExactBest, movedVal, wasCap, afterForMover);
+
+          if (moverColor === 'w') lossesW.push(cpLoss);
+          else lossesB.push(cpLoss);
+
+          reviewState.results.push({
+            ply: i + 1,
+            san: snapAfter.san,
+            uci: snapOrig.uci,
+            color: moverColor,
+            evalBefore: evalBefore.cpWhite,
+            evalAfter: evalAfter.cpWhite,
+            cpLoss,
+            bestUci: evalBefore.bestUci,
+            bestSan,
+            cls
+          });
+
+          prevEval = evalAfter;
+          const pct = Math.round(((i + 1) / total) * 100);
+          reviewProgressFillEl.style.width = pct + '%';
+          reviewProgressTxtEl.textContent = `Menganalisis langkah ${i + 1} / ${total} (${pct}%)...`;
+
+          await new Promise(r => setTimeout(r, 12));
+        }
+
+        if (token !== reviewState.cancelToken) return;
+        reviewState.running = false;
+        reviewState.accWhite = calcAccuracyPct(lossesW);
+        reviewState.accBlack = calcAccuracyPct(lossesB);
+
+        reviewProgressWrapEl.style.display = 'none';
+        reviewSummaryWrapEl.style.display = 'block';
+        accWhiteValEl.textContent = reviewState.accWhite.toFixed(1) + '%';
+        accBlackValEl.textContent = reviewState.accBlack.toFixed(1) + '%';
+        renderClassSummary();
+        viewPly = total;
+        renderBoard();
+        showToast('Analisis selesai! Klik ◀ / ▶ untuk meninjau tiap langkah.');
+      }
+
+      function exitReviewMode(silent) {
+        reviewState.cancelToken++;
+        reviewState.active = false;
+        reviewState.running = false;
+        reviewState.sourceGame = null;
+        reviewState.results = [];
+        viewPly = null;
+        if (reviewCardEl) reviewCardEl.classList.remove('open');
+        if (evalBarWrapEl) evalBarWrapEl.classList.remove('visible');
+        if (!silent) renderBoard();
+      }
+
+      // ---- Account + Local Match History ----
+      function saveLocalHistory() {
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(savedMatches.slice(0, 25)));
+        } catch (e) {}
+      }
+
+      function renderMatchHistory() {
+        if (!matchHistoryListEl) return;
+        if (!savedMatches.length) {
+          matchHistoryListEl.innerHTML = '<div class="lb-empty">Belum ada pertandingan tersimpan. Selesaikan 1 game untuk bisa di-review!</div>';
+          return;
+        }
+        const resLabel = { win: 'Menang', draw: 'Seri', loss: 'Kalah' };
+        matchHistoryListEl.innerHTML = savedMatches.map((m, idx) => {
+          const movesCnt = m.uci ? m.uci.split(' ').filter(Boolean).length : 0;
+          const rKey = ['win', 'draw', 'loss'].includes(m.result) ? m.result : 'draw';
+          return `<div class="history-item">
+            <div class="history-left">
+              <div class="history-top">
+                <span class="history-res ${rKey}">${resLabel[rKey]}</span>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">vs ${escapeHtml(m.opponent || 'Mbah Jarwo')}</span>
+              </div>
+              <div class="history-sub">${escapeHtml(m.mode || 'AI')} • ${escapeHtml(m.tcShort || '∞')} • ${movesCnt} langkah • ${escapeHtml(m.date || '')}</div>
+            </div>
+            <button class="history-rev-btn" data-hidx="${idx}" type="button">Review</button>
+          </div>`;
+        }).join('');
+      }
+
+      function loadMatchHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) savedMatches = parsed;
+          }
+        } catch (e) {}
+        renderMatchHistory();
+
+        if (onlineUser && onlineUser.username) {
+          fetch(PORTAL_LOG_ENDPOINT + '?action=catur_history&user=' + encodeURIComponent(onlineUser.username))
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+              if (!data || !data.ok || !Array.isArray(data.matches)) return;
+              const byId = new Map();
+              data.matches.forEach(m => { if (m && m.id) byId.set(m.id, m); });
+              savedMatches.forEach(m => { if (m && m.id && !byId.has(m.id)) byId.set(m.id, m); });
+              savedMatches = Array.from(byId.values()).slice(0, 25);
+              saveLocalHistory();
+              renderMatchHistory();
+            })
+            .catch(() => {});
+        }
+      }
+
+      function saveFinishedMatchToHistory(resKey, reasonType, oppName) {
+        if (!game.history || game.history.length < 2) return;
+        const uciStr = game.history.map(h => h.uci).join(' ');
+        const sanStr = game.history.map(h => h.san).join(' ');
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const dateStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+        const rec = {
+          id: 'M' + Date.now(),
+          date: dateStr,
+          mode: gameMode === 'pvp' ? '1v1 Online' : ('AI ' + level),
+          opponent: oppName || 'Mbah Jarwo',
+          playerColor: playerColor,
+          tcShort: clockState.short || '∞',
+          result: resKey,
+          reason: reasonType || '',
+          uci: uciStr,
+          san: sanStr
+        };
+        savedMatches.unshift(rec);
+        if (savedMatches.length > 25) savedMatches = savedMatches.slice(0, 25);
+        saveLocalHistory();
+        renderMatchHistory();
+
+        if (onlineUser && onlineUser.username && onlineUser.pin) {
+          fetch(PORTAL_LOG_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'catur_save_match',
+              username: onlineUser.username,
+              pin: onlineUser.pin,
+              matchId: rec.id,
+              mode: rec.mode,
+              opponent: rec.opponent,
+              playerColor: rec.playerColor,
+              tcShort: rec.tcShort,
+              result: rec.result,
+              reason: rec.reason,
+              uci: rec.uci,
+              san: rec.san
+            })
+          }).catch(() => {});
+        }
+      }
+
+      // ---- Event Listeners for Replay, Review & History ----
+      movesBoxEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.move-ply-btn');
+        if (!btn) return;
+        stepToPly(Number(btn.dataset.ply));
+      });
+      if (btnStepFirst) btnStepFirst.addEventListener('click', () => stepToPly(0));
+      if (btnStepPrev) btnStepPrev.addEventListener('click', () => {
+        const src = getActiveHistorySource();
+        stepToPly(getDisplayPly(src.history.length) - 1);
+      });
+      if (btnStepNext) btnStepNext.addEventListener('click', () => {
+        const src = getActiveHistorySource();
+        stepToPly(getDisplayPly(src.history.length) + 1);
+      });
+      if (btnStepLast) btnStepLast.addEventListener('click', () => {
+        const src = getActiveHistorySource();
+        stepToPly(src.history.length);
+      });
+      if (btnBackToLive) btnBackToLive.addEventListener('click', () => {
+        viewPly = null;
+        renderBoard();
+      });
+      if (btnRunReview) btnRunReview.addEventListener('click', () => startGameReview());
+      if (btnBannerReview) btnBannerReview.addEventListener('click', () => startGameReview());
+      if (btnCloseReview) btnCloseReview.addEventListener('click', () => exitReviewMode(false));
+      if (btnRefreshHistory) btnRefreshHistory.addEventListener('click', () => {
+        showToast('Memuat riwayat pertandingan...');
+        loadMatchHistory();
+      });
+      if (matchHistoryListEl) {
+        matchHistoryListEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.history-rev-btn');
+          if (!btn) return;
+          const rec = savedMatches[Number(btn.dataset.hidx)];
+          if (!rec || !rec.uci) return;
+          const ucis = rec.uci.split(' ').filter(Boolean);
+          if (ucis.length < 2) {
+            showToast('Langkah terlalu pendek untuk di-review.');
+            return;
+          }
+          flipped = rec.playerColor === 'b';
+          resultBannerEl.classList.remove('show');
+          startGameReview(ucis);
+        });
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        const src = getActiveHistorySource();
+        if (!src || src.history.length === 0) return;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepToPly(getDisplayPly(src.history.length) - 1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepToPly(getDisplayPly(src.history.length) + 1);
+        }
+      });
+
       // Boot
       loadStorage();
       loadAuth();
+      loadMatchHistory();
       resetClockForTC(aiTcConfig.key, null, aiTcConfig.mins * 60000, aiTcConfig.inc * 1000, aiTcConfig.short);
       renderBoard();
       fetchLeaderboard();
