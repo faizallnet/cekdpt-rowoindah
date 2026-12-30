@@ -2407,42 +2407,119 @@
     .side-panel[data-view="review"] #leaderboardCard {
       display: none !important;
     }
+    /* Top Review Commentary Card (replaces Mbah Jarwo banter bar in Review Mode) */
+    .review-top-card {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      height: 86px;
+      min-height: 86px;
+      max-height: 86px;
+      padding: 9px 14px;
+      background: var(--glass);
+      border: 1px solid rgba(110, 231, 183, 0.24);
+      border-radius: var(--radius);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-glass);
+      overflow-y: auto;
+    }
+    .review-top-card .review-move-coach {
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: transparent;
+      font-size: 0.80rem;
+      line-height: 1.4;
+      color: #e2e8f0;
+    }
+    .review-top-card .coach-head {
+      margin-bottom: 2px;
+      font-size: 0.83rem;
+    }
+    .review-top-card .coach-best {
+      margin-top: 2px;
+      font-size: 0.76rem;
+    }
+    .review-top-card .review-sandbox-bar {
+      margin: 0;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+    }
+
+    .main-grid[data-view="review"] #jarwoCard {
+      display: none !important;
+    }
+    .main-grid[data-view="review"] #reviewTopCard {
+      display: flex !important;
+    }
+
+    @media (min-width: 981px) {
+      .main-grid[data-view="review"] {
+        align-items: stretch;
+      }
+      .main-grid[data-view="review"] .side-panel {
+        height: 100%;
+      }
+      .main-grid[data-view="review"] #reviewCard {
+        flex: 0 0 auto;
+      }
+      .main-grid[data-view="review"] #movesCard {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .main-grid[data-view="review"] #movesBox {
+        flex: 1 1 0;
+        height: auto !important;
+        max-height: none !important;
+        min-height: 160px;
+        overflow-y: auto;
+      }
+    }
+    @media (max-width: 980px) {
+      .review-top-card {
+        height: auto;
+        min-height: 72px;
+        max-height: 132px;
+        padding: 9px 12px;
+      }
+      .side-panel[data-view="review"] #movesBox {
+        height: 180px;
+        max-height: 180px;
+      }
+    }
+
     .side-panel[data-view="review"] #reviewCard {
       display: flex !important;
       flex-direction: column;
       gap: 8px;
     }
-    .side-panel[data-view="review"] #movesBox {
-      height: 132px;
-      max-height: 132px;
-    }
     .side-panel[data-view="review"] #btnRunReview {
       display: none !important;
     }
-    /* Compact 2-column classification grid so Review + Notation fit beside board without scrolling chaos */
+    /* Compact 2-column classification grid so Review + Notation align cleanly beside board */
     .side-panel[data-view="review"] .class-summary-list {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 5px;
+      margin-bottom: 4px;
     }
     .side-panel[data-view="review"] .class-sum-row {
-      padding: 4px 7px;
-      font-size: 0.72rem;
+      padding: 5px 8px;
+      font-size: 0.73rem;
     }
     .side-panel[data-view="review"] .acc-grid {
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
     .side-panel[data-view="review"] .acc-box {
-      padding: 7px 8px;
+      padding: 8px 8px;
     }
     .side-panel[data-view="review"] .review-adv-box {
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       padding: 8px 10px;
-    }
-    .side-panel[data-view="review"] .review-move-coach {
-      padding: 8px 10px;
-      font-size: 0.78rem;
-      margin-bottom: 6px;
     }
 
     .square.best-hint-from::after,
@@ -3000,10 +3077,10 @@
       </div>
     </header>
 
-    <main class="main-grid">
-      <!-- Left: Jarwo + Board -->
+    <main id="mainGrid" class="main-grid" data-view="setup">
+      <!-- Left: Jarwo (or Review Commentary in Review Mode) + Board -->
       <section class="board-column">
-        <div class="jarwo-card" aria-live="polite">
+        <div id="jarwoCard" class="jarwo-card" aria-live="polite">
           <div id="jarwoAvatarWrap" class="jarwo-avatar" title="Ketuk foto untuk ganti pose Mbah Jarwo">
             <img id="jarwoAvatarImg" class="jarwo-avatar-img" src="" alt="Avatar Mbah Jarwo" />
             <span id="jarwoDot" class="jarwo-dot"></span>
@@ -3016,6 +3093,17 @@
             <p id="jarwoSpeech" class="jarwo-speech">
               Monggo duduk lur, kopinya disruput dulu. Sampean jalan duluan pakai Putih ya, tak ladenin!
             </p>
+          </div>
+        </div>
+
+        <!-- Komentar Analisis Langkah (menggantikan kartu Mbah Jarwo saat Mode Review) -->
+        <div id="reviewTopCard" class="review-top-card" aria-live="polite">
+          <div id="reviewSandboxBar" class="review-sandbox-bar" role="status">
+            <span id="reviewSandboxTxt">🧪 Mode Coba Varian aktif</span>
+            <button id="btnResetSandbox" class="ctrl-btn" type="button" style="padding:3px 8px;font-size:0.7rem;border-color:rgba(96,165,250,0.5);color:#dbeafe;">↩ Kembali</button>
+          </div>
+          <div id="reviewMoveCoach" class="review-move-coach">
+            Pilih langkah di Catatan Langkah atau klik tombol ◀ / ▶ untuk melihat analisis tiap langkah.
           </div>
         </div>
 
@@ -3333,13 +3421,6 @@
                 <span id="reviewAdvDelta" class="review-adv-delta">Δ 0.00</span>
                 <span id="reviewAdvPctB">Hitam 50%</span>
               </div>
-            </div>
-            <div id="reviewSandboxBar" class="review-sandbox-bar" role="status">
-              <span id="reviewSandboxTxt">🧪 Mode Coba Varian aktif</span>
-              <button id="btnResetSandbox" class="ctrl-btn" type="button" style="padding:3px 8px;font-size:0.7rem;border-color:rgba(96,165,250,0.5);color:#dbeafe;">↩ Kembali</button>
-            </div>
-            <div id="reviewMoveCoach" class="review-move-coach">
-              Pilih langkah di Catatan Langkah atau klik tombol ◀ / ▶ untuk melihat analisis tiap langkah.
             </div>
             <div id="classSummaryList" class="class-summary-list"></div>
           </div>
@@ -4571,7 +4652,10 @@
         }
       }
 
+      const mainGridEl = document.getElementById('mainGrid');
+
       function setSidebarView(view) {
+        if (mainGridEl) mainGridEl.dataset.view = view;
         if (!sidePanelEl) return;
         sidePanelEl.dataset.view = view;
         sidePanelEl.dataset.mode = gameMode;
