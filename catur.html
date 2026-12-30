@@ -7848,7 +7848,10 @@
 
         (async () => {
           let sfRes = null;
-          if (typeof initStockfishWorker === 'function' && typeof evalFenWithStockfish === 'function') {
+          if (typeof evalFenViaBridge === 'function') {
+            sfRes = await evalFenViaBridge(fen, turnNow, 15);
+          }
+          if (!sfRes && myGen === sandboxEvalGen && reviewSandbox.active && typeof initStockfishWorker === 'function' && typeof evalFenWithStockfish === 'function') {
             const ok = await initStockfishWorker();
             if (ok && myGen === sandboxEvalGen && reviewSandbox.active) {
               sfRes = await evalFenWithStockfish(fen, turnNow);
@@ -8258,44 +8261,130 @@
         });
       }
 
+      const BRIDGE_CHESS_API = 'https://irc.rowoindah.web.id';
+      let bridgeSfAvailable = null; // null = belum dicek, true/false = cache sesi sementara
+      let bridgeSfCheckedAt = 0;
+
+      async function evalFenViaBridge(fen, sideToMove, depth = 15) {
+        if (bridgeSfAvailable === false && (Date.now() - bridgeSfCheckedAt) < 45000) return null;
+        try {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 7500) : null;
+          const resp = await fetch(BRIDGE_CHESS_API + '/api/chess-eval', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fen, sideToMove, depth }),
+            signal: ctrl ? ctrl.signal : undefined,
+          });
+          if (timer) clearTimeout(timer);
+          if (!resp.ok) {
+            if (resp.status === 503) { bridgeSfAvailable = false; bridgeSfCheckedAt = Date.now(); }
+            return null;
+          }
+          const data = await resp.json();
+          if (data && data.ok && typeof data.cpWhite === 'number') {
+            bridgeSfAvailable = true;
+            bridgeSfCheckedAt = Date.now();
+            return { cpWhite: data.cpWhite, bestUci: data.bestUci || '', engine: data.engine || 'Stockfish NNUE' };
+          }
+        } catch (e) {
+          bridgeSfAvailable = false;
+          bridgeSfCheckedAt = Date.now();
+        }
+        return null;
+      }
+
+      async function evalBatchViaBridge(fens, depth = 15) {
+        if (bridgeSfAvailable === false && (Date.now() - bridgeSfCheckedAt) < 30000) return null;
+        try {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 45000) : null;
+          const resp = await fetch(BRIDGE_CHESS_API + '/api/chess-review', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fens, depth }),
+            signal: ctrl ? ctrl.signal : undefined,
+          });
+          if (timer) clearTimeout(timer);
+          if (!resp.ok) {
+            if (resp.status === 503) { bridgeSfAvailable = false; bridgeSfCheckedAt = Date.now(); }
+            return null;
+          }
+          const data = await resp.json();
+          if (data && data.ok && Array.isArray(data.results) && data.results.length === fens.length) {
+            bridgeSfAvailable = true;
+            bridgeSfCheckedAt = Date.now();
+            return data;
+          }
+        } catch (e) {
+          bridgeSfAvailable = false;
+          bridgeSfCheckedAt = Date.now();
+        }
+        return null;
+      }
+
       function evalFenWithStockfish(fen, sideToMove) {
         return new Promise((resolve) => {
           if (!sfReady || !sfWorker) { resolve(null); return; }
           let bestUci = '';
-          let scoreCp = 0;
+          let exactCp = 0;
+          let fallbackCp = 0;
+          let hasExact = false;
+          let phase = 'sync';
           let done = false;
           const finish = (val) => {
             if (done) return;
             done = true;
             resolve(val);
           };
-          const timer = setTimeout(() => finish(bestUci ? { cpWhite: scoreCp, bestUci } : null), 900);
+          const timer = setTimeout(() => {
+            try { sfWorker.postMessage('stop'); } catch (e) {}
+            const sc = hasExact ? exactCp : fallbackCp;
+            finish(bestUci ? { cpWhite: sc, bestUci } : null);
+          }, 1600);
           sfWorker.onmessage = (e) => {
-            const line = String(e.data || '');
+            const line = String(e.data || '').trim();
+            if (phase === 'sync') {
+              if (line === 'readyok') {
+                phase = 'go';
+                try {
+                  sfWorker.postMessage('setoption name Skill Level value 20');
+                  sfWorker.postMessage('position fen ' + fen);
+                  sfWorker.postMessage('go depth 12 movetime 450');
+                } catch (err) {
+                  clearTimeout(timer);
+                  finish(null);
+                }
+              }
+              return;
+            }
             if (line.startsWith('info ') && line.indexOf(' score ') !== -1) {
+              const isBound = line.indexOf(' lowerbound') !== -1 || line.indexOf(' upperbound') !== -1;
               const mMate = line.match(/score mate (-?\d+)/);
               const mCp = line.match(/score cp (-?\d+)/);
               if (mMate) {
                 const mv = Number(mMate[1]);
-                const raw = mv >= 0 ? 9900 : -9900;
-                scoreCp = sideToMove === 'w' ? raw : -raw;
+                const raw = mv > 0 ? (9900 - Math.min(800, mv * 10)) : (mv < 0 ? (-9900 + Math.min(800, Math.abs(mv) * 10)) : 0);
+                const cpW = sideToMove === 'w' ? raw : -raw;
+                if (!isBound) { exactCp = cpW; hasExact = true; }
+                else if (!hasExact) { fallbackCp = cpW; }
               } else if (mCp) {
                 const raw = Number(mCp[1]);
-                scoreCp = sideToMove === 'w' ? raw : -raw;
+                const cpW = sideToMove === 'w' ? raw : -raw;
+                if (!isBound) { exactCp = cpW; hasExact = true; }
+                else if (!hasExact) { fallbackCp = cpW; }
               }
             }
             if (line.startsWith('bestmove ')) {
               clearTimeout(timer);
               const parts = line.split(/\s+/);
-              bestUci = parts[1] || '';
-              finish({ cpWhite: scoreCp, bestUci });
+              bestUci = (parts[1] && parts[1] !== '(none)') ? parts[1] : '';
+              finish({ cpWhite: hasExact ? exactCp : fallbackCp, bestUci });
             }
           };
           try {
             sfWorker.postMessage('stop');
-            sfWorker.postMessage('setoption name Skill Level value 20');
-            sfWorker.postMessage('position fen ' + fen);
-            sfWorker.postMessage('go depth 11 movetime 160');
+            sfWorker.postMessage('isready');
           } catch (e) {
             clearTimeout(timer);
             finish(null);
@@ -8459,15 +8548,45 @@
         renderBoard();
         try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 
-        const useSF = await initStockfishWorker();
+        const total = reviewState.sourceGame.history.length;
+
+        // Kumpulkan semua posisi FEN (ply 0..total) untuk batch analisis Stockfish NNUE di Bridge
+        const fenJobs = [];
+        const preSim = new ChessGame();
+        fenJobs.push({ fen: preSim.toFEN(), sideToMove: preSim.turn });
+        for (let i = 0; i < total; i++) {
+          const snapOrig = reviewState.sourceGame.history[i];
+          const leg = preSim.generateLegalMoves(false);
+          const pm = leg.find(m => moveToUci(m) === snapOrig.uci);
+          if (!pm) break;
+          preSim.commitMove(pm);
+          fenJobs.push({ fen: preSim.toFEN(), sideToMove: preSim.turn });
+        }
+
+        reviewProgressFillEl.style.width = '18%';
+        reviewProgressTxtEl.textContent = `Menganalisis ${total} langkah via Stockfish NNUE Bridge...`;
+        reviewEngineBadgeEl.textContent = '⚡ NNUE Bridge...';
+        const bridgeBatch = await evalBatchViaBridge(fenJobs, 15);
         if (token !== reviewState.cancelToken) return;
-        reviewState.engineName = useSF ? '⚡ Stockfish' : '🧠 Mesin Lokal';
-        reviewEngineBadgeEl.textContent = reviewState.engineName;
+
+        let useSF = false;
+        const bridgeResults = bridgeBatch ? bridgeBatch.results : null;
+        if (bridgeResults) {
+          reviewState.engineName = '⚡ Stockfish NNUE';
+          reviewEngineBadgeEl.textContent = reviewState.engineName;
+          reviewProgressFillEl.style.width = '88%';
+          reviewProgressTxtEl.textContent = `Menyusun laporan ${total} langkah (${bridgeBatch.engine || 'Stockfish NNUE'} d${bridgeBatch.depth || 15})...`;
+        } else {
+          reviewProgressTxtEl.textContent = 'Bridge offline — memakai Stockfish Browser...';
+          useSF = await initStockfishWorker();
+          if (token !== reviewState.cancelToken) return;
+          reviewState.engineName = useSF ? '⚡ Stockfish' : '🧠 Mesin Lokal';
+          reviewEngineBadgeEl.textContent = reviewState.engineName;
+        }
 
         const sim = new ChessGame();
         let prevEval = { cpWhite: 20, bestUci: '' };
         const lossesW = [], lossesB = [];
-        const total = reviewState.sourceGame.history.length;
 
         for (let i = 0; i < total; i++) {
           if (token !== reviewState.cancelToken) return;
@@ -8477,7 +8596,9 @@
           const isBook = i < 8 && Boolean(OPENING_BOOK[uciPrefix]);
 
           let evalBefore = prevEval;
-          if (i === 0) {
+          if (bridgeResults && bridgeResults[i]) {
+            evalBefore = bridgeResults[i];
+          } else if (i === 0) {
             const res0 = useSF ? await evalFenWithStockfish(sim.toFEN(), sim.turn) : null;
             evalBefore = res0 || evalPosLocal(sim);
           }
@@ -8496,8 +8617,13 @@
           const wasCap = Boolean(playedMove.captured || playedMove.enPassant);
           const snapAfter = sim.commitMove(playedMove);
 
-          const resAfter = useSF ? await evalFenWithStockfish(sim.toFEN(), sim.turn) : null;
-          const evalAfter = resAfter || evalPosLocal(sim);
+          let evalAfter;
+          if (bridgeResults && bridgeResults[i + 1]) {
+            evalAfter = bridgeResults[i + 1];
+          } else {
+            const resAfter = useSF ? await evalFenWithStockfish(sim.toFEN(), sim.turn) : null;
+            evalAfter = resAfter || evalPosLocal(sim);
+          }
 
           const beforeForMover = moverColor === 'w' ? evalBefore.cpWhite : -evalBefore.cpWhite;
           const afterForMover = moverColor === 'w' ? evalAfter.cpWhite : -evalAfter.cpWhite;
@@ -8527,7 +8653,7 @@
           reviewProgressFillEl.style.width = pct + '%';
           reviewProgressTxtEl.textContent = `Menganalisis langkah ${i + 1} / ${total} (${pct}%)...`;
 
-          await new Promise(r => setTimeout(r, 12));
+          if (!bridgeResults) await new Promise(r => setTimeout(r, 12));
         }
 
         if (token !== reviewState.cancelToken) return;
