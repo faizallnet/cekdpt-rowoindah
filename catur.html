@@ -1239,6 +1239,11 @@
       background: rgba(255, 255, 255, 0.04);
     }
 
+    .mode-tab:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
     .mode-tab.active {
       background: var(--accent-bg);
       border-color: var(--accent-border);
@@ -9602,6 +9607,15 @@
         pvpWaitCodeEl.textContent = pvp.roomCode || '----';
         pvpMatchOppEl.textContent = 'VS ' + (pvp.opponentName || 'Lawan');
         pvpMatchCodeEl.textContent = (pvp.roomCode || '----') + (clockState.baseMs > 0 ? (' • ' + clockState.short) : '');
+        const lockAiTab = (gameMode === 'pvp' && (pvp.state === 'waiting' || pvp.state === 'playing'));
+        if (btnModeAI) {
+          btnModeAI.disabled = lockAiTab;
+          btnModeAI.title = lockAiTab
+            ? (pvp.state === 'waiting'
+                ? 'Klik Batal dulu untuk keluar dari pencarian lawan'
+                : 'Selesaikan atau keluar dari duel 1v1 dulu')
+            : '';
+        }
         btnPvpResign.disabled = pvp.state !== 'playing';
         btnPvpRematch.style.display = pvp.state === 'finished' ? 'inline-flex' : 'none';
         if (gameMode === 'pvp' && !(reviewState && reviewState.active)) {
@@ -10087,7 +10101,28 @@
           updatePvpUI();
         } else {
           clearTimeout(pvp.reconnectTimer);
-          startNewGame(playerColor);
+          if (btnModeAI) {
+            btnModeAI.disabled = false;
+            btnModeAI.title = '';
+          }
+          aiMoveGen++;
+          clearTimeout(aiTimer);
+          aiThinking = false;
+          jarwoDotEl.classList.remove('thinking');
+          if (typeof stopClockTimer === 'function') stopClockTimer();
+          resultBannerEl.classList.remove('show');
+          selectedSq = null;
+          legalForSelected = [];
+          gameStage = 'setup';
+          matchEnded = false;
+          scoreSubmittedThisMatch = false;
+          usedUndoThisMatch = false;
+          game.reset();
+          flipped = playerColor === 'b';
+          resetClockForTC(aiTcConfig.key, null, aiTcConfig.mins * 60000, aiTcConfig.inc * 1000, aiTcConfig.short);
+          setSidebarView('setup');
+          setJarwoSpeech('Mode VS Mbah Jarwo siap! Atur level, warna bidak, dan format waktu dulu — lalu klik ▶ Mulai Main.');
+          renderBoard();
         }
       }
 
@@ -10101,6 +10136,7 @@
 
       btnModeAI.addEventListener('click', () => {
         if (gameMode === 'ai') return;
+        if (btnModeAI.disabled || (gameMode === 'pvp' && pvp && pvp.state === 'waiting')) return;
         requestGuardedExit((ctx) => {
           settleActiveExit(ctx);
           setGameMode('ai');
