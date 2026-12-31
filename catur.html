@@ -5821,8 +5821,8 @@
 
       <div class="profile-stats-grid">
         <div class="profile-stat-box">
-          <div id="profPoints" class="profile-stat-val is-gold">0</div>
-          <div class="profile-stat-lbl">Poin</div>
+          <div id="profPoints" class="profile-stat-val is-gold">1000?</div>
+          <div class="profile-stat-lbl">ELO Rating</div>
         </div>
         <div class="profile-stat-box">
           <div id="profWin" class="profile-stat-val is-win">0</div>
@@ -7067,6 +7067,7 @@
       }
       let gameStage = 'setup'; // 'setup' | 'playing' | 'finished'
       let reviewReturnView = 'setup';
+      let reviewReturnScreen = 'arena';
       const sidePanelEl = document.getElementById('sidePanel');
       const btnStartAiMatch = document.getElementById('btnStartAiMatch');
       const btnAiPlayAgain = document.getElementById('btnAiPlayAgain');
@@ -7131,9 +7132,13 @@
           }
           if (gameMode === 'pvp' && pvp.state === 'waiting') {
             pvpSend({ type: 'chess_leave' });
-            pvp.state = 'idle';
+            pvp.state = 'lobby';
             pvp.roomCode = '';
+            if (typeof updatePvpUI === 'function') updatePvpUI();
           }
+          clearTimeout(aiTimer);
+          aiThinking = false;
+          if (typeof stopClockTimer === 'function') stopClockTimer();
           returnToSetupLobby();
           setAppScreen('home');
         });
@@ -8906,7 +8911,7 @@
           String(it.username || '').toLowerCase() === unameLow ||
           String(it.displayName || '').toLowerCase() === String(dispName).toLowerCase()
         );
-        const pts = lbRow ? Number(lbRow.points || 0) : Number(onlineUser.points || 0);
+        const eloVal = lbRow ? Number(lbRow.elo || 1000) : Number(onlineUser.elo || 1000);
         const w = lbRow ? Number(lbRow.wins ?? lbRow.win ?? 0) : Number(onlineUser.wins ?? score.win ?? 0);
         const d = lbRow ? Number(lbRow.draws ?? lbRow.draw ?? 0) : Number(onlineUser.draws ?? score.draw ?? 0);
         const l = lbRow ? Number(lbRow.losses ?? lbRow.loss ?? 0) : Number(onlineUser.losses ?? score.loss ?? 0);
@@ -8928,7 +8933,7 @@
         if (titleEl) titleEl.textContent = '@' + dispName;
         if (subEl) subEl.textContent = '@' + uname;
         if (rankEl) rankEl.textContent = (lbRow && lbRow.rank) ? ('Peringkat #' + lbRow.rank) : 'Warga Pos Kamling';
-        if (ptsEl) ptsEl.textContent = String(pts);
+        if (ptsEl) ptsEl.textContent = formatEloDisplay(eloVal, total < 10);
         if (wEl) wEl.textContent = String(w);
         if (dEl) dEl.textContent = String(d);
         if (lEl) lEl.textContent = String(l);
@@ -9405,15 +9410,14 @@
               hideIncomingChallenge();
               if (typeof resetMatchChat === 'function') resetMatchChat(msg.code || pvp.roomCode || '', []);
               if (typeof exitSpectateMode === 'function') exitSpectateMode(true);
-              if (gameMode !== 'pvp') {
-                gameMode = 'pvp';
-                if (typeof setGameMode === 'function') {
-                  try { setGameMode('pvp', true); } catch (e) {}
-                }
+              if (typeof setGameMode === 'function') {
+                try { setGameMode('pvp', true); } catch (e) {}
               }
+              if (typeof setAppScreen === 'function') setAppScreen('arena');
               gameLoggedThisMatch = false;
               matchEnded = false;
               scoreSubmittedThisMatch = false;
+              usedUndoThisMatch = false;
               gameStage = 'playing';
               clearPremoves(true);
               exitReviewMode(true);
@@ -11392,8 +11396,14 @@
         if (reviewDetailModalEl) reviewDetailModalEl.classList.remove('open');
         if (evalBarWrapEl) evalBarWrapEl.classList.remove('visible');
         if (!silent) {
-          setSidebarView(reviewReturnView === 'playing' && (gameStage === 'finished' || gameStage === 'playing') ? 'playing' : 'setup');
-          renderBoard();
+          if (reviewReturnScreen === 'home' && typeof setAppScreen === 'function') {
+            reviewReturnScreen = 'arena';
+            setSidebarView('setup');
+            setAppScreen('home');
+          } else {
+            setSidebarView(reviewReturnView === 'playing' && (gameStage === 'finished' || gameStage === 'playing') ? 'playing' : 'setup');
+            renderBoard();
+          }
         }
       }
 
@@ -11614,8 +11624,8 @@
         viewPly = null;
         renderBoard();
       });
-      if (btnRunReview) btnRunReview.addEventListener('click', () => startGameReview());
-      if (btnBannerReview) btnBannerReview.addEventListener('click', () => startGameReview());
+      if (btnRunReview) btnRunReview.addEventListener('click', () => { reviewReturnScreen = 'arena'; startGameReview(); });
+      if (btnBannerReview) btnBannerReview.addEventListener('click', () => { reviewReturnScreen = 'arena'; startGameReview(); });
       if (btnCloseReview) btnCloseReview.addEventListener('click', () => exitReviewMode(false));
       if (btnOpenReviewDetail && reviewDetailModalEl) {
         btnOpenReviewDetail.addEventListener('click', () => reviewDetailModalEl.classList.add('open'));
@@ -12300,6 +12310,7 @@
 
       function enterSpectateMode(msg) {
         exitReviewMode(true);
+        if (typeof setAppScreen === 'function') setAppScreen('arena');
         spectateState.active = true;
         spectateState.ended = false;
         spectateState.matchId = msg.matchId || '';
@@ -13054,12 +13065,23 @@
           if (!btn) return;
           const srcList = btn.dataset.hscope === 'all' ? globalMatches : savedMatches;
           const rec = srcList[Number(btn.dataset.hidx)];
-          if (!rec || !rec.uci) return;
+          if (!rec || !rec.uci) {
+            showToast('Data langkah riwayat tidak tersedia.');
+            return;
+          }
+          const ucis = String(rec.uci).trim().split(/\s+/).filter(Boolean);
+          if (ucis.length < 2) {
+            showToast('Riwayat ini memiliki kurang dari 2 langkah untuk di-review.');
+            return;
+          }
+          if (rec.playerColor === 'w' || rec.playerColor === 'b') {
+            playerColor = rec.playerColor;
+            flipped = (playerColor === 'b');
+          }
+          reviewReturnScreen = 'home';
           setAppScreen('arena');
           if (typeof startGameReview === 'function') {
-            const ucis = rec.uci.split(' ').filter(Boolean);
-            const built = buildGameFromUcis(ucis, ucis.length);
-            startGameReview(built, rec);
+            startGameReview(ucis);
           }
         });
       }
