@@ -7549,6 +7549,7 @@
         matchEnded = false;
         scoreSubmittedThisMatch = false;
         usedUndoThisMatch = false;
+        if (typeof resetFairPlayTracker === 'function') resetFairPlayTracker();
         game.reset();
         flipped = playerColor === 'b';
         selectedSq = null;
@@ -8350,6 +8351,7 @@
 
       function executePlayerMove(move) {
         logMainGameAnonim();
+        if (typeof recordFairPlayPlayerMove === 'function') recordFairPlayPlayerMove();
         const evalBefore = evaluateBoard(game);
         const movedColor = game.turn;
         const snap = game.commitMove(move);
@@ -8410,6 +8412,136 @@
         }
 
         scheduleAIMove();
+      }
+
+      // ============================================================
+      // SILENT FAIR-PLAY SENSOR (Admin-Only di Sheet) & MODE KESURUPAN
+      // ============================================================
+      const fairPlay = {
+        turnStartedAt: 0,
+        awaySince: 0,
+        awayMsThisTurn: 0,
+        returnedAtThisTurn: 0,
+        ownMoves: 0,
+        blurMoves: 0,
+        quickReturnBlurMoves: 0,
+        moveTimesMs: [],
+        suspicionScore: 0,
+        kesurupan: false,
+        kesurupanAnnounced: false
+      };
+
+      function resetFairPlayTracker() {
+        fairPlay.turnStartedAt = Date.now();
+        fairPlay.awaySince = 0;
+        fairPlay.awayMsThisTurn = 0;
+        fairPlay.returnedAtThisTurn = 0;
+        fairPlay.ownMoves = 0;
+        fairPlay.blurMoves = 0;
+        fairPlay.quickReturnBlurMoves = 0;
+        fairPlay.moveTimesMs = [];
+        fairPlay.suspicionScore = 0;
+        fairPlay.kesurupan = false;
+        fairPlay.kesurupanAnnounced = false;
+      }
+
+      function markFairPlayPlayerTurnStart() {
+        fairPlay.turnStartedAt = Date.now();
+        fairPlay.awaySince = document.hidden ? Date.now() : 0;
+        fairPlay.awayMsThisTurn = 0;
+        fairPlay.returnedAtThisTurn = 0;
+      }
+
+      function handleFairPlayAwayStart() {
+        if (matchEnded || gameStage !== 'playing') return;
+        if (gameMode === 'pvp' && (!pvp || pvp.state !== 'playing')) return;
+        if (game.turn !== playerColor) return;
+        if (!fairPlay.awaySince) fairPlay.awaySince = Date.now();
+      }
+
+      function handleFairPlayAwayEnd() {
+        if (!fairPlay.awaySince) return;
+        const delta = Math.max(0, Date.now() - fairPlay.awaySince);
+        fairPlay.awayMsThisTurn += delta;
+        fairPlay.awaySince = 0;
+        fairPlay.returnedAtThisTurn = Date.now();
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) handleFairPlayAwayStart();
+        else handleFairPlayAwayEnd();
+      });
+      window.addEventListener('blur', handleFairPlayAwayStart);
+      window.addEventListener('focus', handleFairPlayAwayEnd);
+
+      function recordFairPlayPlayerMove() {
+        if (fairPlay.awaySince) handleFairPlayAwayEnd();
+        const now = Date.now();
+        const thinkMs = fairPlay.turnStartedAt ? Math.max(0, now - fairPlay.turnStartedAt) : 0;
+        fairPlay.ownMoves++;
+
+        if (game.history.length > 6 && thinkMs >= 400 && thinkMs <= 90000) {
+          fairPlay.moveTimesMs.push(thinkMs);
+        }
+
+        // Deteksi pola pindah tab/window di giliran sendiri (>= 1.2 detik keluar) lalu langsung melangkah
+        if (fairPlay.awayMsThisTurn >= 1200) {
+          fairPlay.blurMoves++;
+          if (fairPlay.returnedAtThisTurn && (now - fairPlay.returnedAtThisTurn) <= 6500) {
+            fairPlay.quickReturnBlurMoves++;
+          }
+        }
+
+        fairPlay.awaySince = 0;
+        fairPlay.awayMsThisTurn = 0;
+        fairPlay.returnedAtThisTurn = 0;
+        fairPlay.turnStartedAt = 0;
+
+        // Skor sensor konservatif (0..100) agar pemain wajar tidak kena false-positive
+        let score = 0;
+        if (fairPlay.ownMoves >= 4 && fairPlay.blurMoves >= 2) {
+          const blurRatio = fairPlay.blurMoves / fairPlay.ownMoves;
+          score += Math.min(55, Math.round(blurRatio * 72 + fairPlay.blurMoves * 4));
+          if (fairPlay.quickReturnBlurMoves >= 3) {
+            score += Math.min(25, fairPlay.quickReturnBlurMoves * 5);
+          }
+        }
+        if (fairPlay.moveTimesMs.length >= 8) {
+          const arr = fairPlay.moveTimesMs;
+          const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+          if (mean >= 2200 && mean <= 14000) {
+            const variance = arr.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / arr.length;
+            const cv = Math.sqrt(variance) / mean;
+            if (cv < 0.22) score += 20;
+            else if (cv < 0.30) score += 10;
+          }
+        }
+        fairPlay.suspicionScore = Math.max(0, Math.min(100, score));
+
+        // Aktifkan Mode Kesurupan Mbah Jarwo jika terindikasi kuat pakai engine di mode AI!
+        if (
+          gameMode === 'ai' &&
+          !fairPlay.kesurupan &&
+          fairPlay.ownMoves >= 5 &&
+          fairPlay.blurMoves >= 4 &&
+          fairPlay.suspicionScore >= 60
+        ) {
+          fairPlay.kesurupan = true;
+        }
+      }
+
+      function getFairPlayReportTag() {
+        const s = fairPlay.suspicionScore || 0;
+        const bm = fairPlay.blurMoves || 0;
+        const om = fairPlay.ownMoves || 0;
+        const kTag = fairPlay.kesurupan ? ' | Kesurupan' : '';
+        if (s >= 60 || fairPlay.kesurupan) {
+          return `ENGINE? (Skor ${s} | Tab ${bm}/${om}${kTag})`;
+        }
+        if (s >= 35 || bm >= 3) {
+          return `PANTAU (Skor ${s} | Tab ${bm}/${om})`;
+        }
+        return 'CLEAN';
       }
 
       function computeAiThinkBudget(gameObj, levelNum) {
@@ -8534,13 +8666,21 @@
         if (matchEnded || status.over || game.turn === playerColor) return;
 
         const myGen = ++aiMoveGen;
-        const useSfTier = aiLevelNum >= 7;
-        const budget = computeAiThinkBudget(game, aiLevelNum);
+        const isKesurupan = Boolean(fairPlay && fairPlay.kesurupan);
+        const effLevel = isKesurupan ? 9 : aiLevelNum;
+        const useSfTier = effLevel >= 7;
+        const budget = computeAiThinkBudget(game, effLevel);
+        if (isKesurupan && budget.reason !== 'scramble' && budget.reason !== 'forced') {
+          budget.depth = 22;
+          budget.movetime = Math.min(2600, Math.round(budget.movetime * 1.55));
+        }
         aiThinking = true;
         jarwoDotEl.classList.add('thinking');
-        engineStatusEl.textContent = budget.reason === 'scramble'
-          ? '⚡ Ngebut...'
-          : (aiLevelNum >= 8 ? 'Merapal...' : (useSfTier ? 'Stockfish...' : 'Mikir...'));
+        engineStatusEl.textContent = isKesurupan
+          ? '👻 Kesurupan...'
+          : (budget.reason === 'scramble'
+              ? '⚡ Ngebut...'
+              : (aiLevelNum >= 8 ? 'Merapal...' : (useSfTier ? 'Stockfish...' : 'Mikir...')));
         btnUndo.disabled = true;
 
         const delay = budget.delay;
@@ -8556,7 +8696,7 @@
           let res = null;
           if (useSfTier && typeof pickStockfishAIMove === 'function' && !(reviewState && reviewState.running)) {
             try {
-              res = await pickStockfishAIMove(game, aiLevelNum, budget);
+              res = await pickStockfishAIMove(game, effLevel, budget);
             } catch (e) {
               res = null;
             }
@@ -8617,8 +8757,13 @@
             return;
           }
 
-          // Jarwo post-move banter
-          if (snap.gaveCheck) {
+          if (typeof markFairPlayPlayerTurnStart === 'function') markFairPlayPlayerTurnStart();
+
+          // Jarwo post-move banter (Mode Kesurupan menyapa sekali dengan santai tanpa menuduh)
+          if (isKesurupan && !fairPlay.kesurupanAnnounced) {
+            fairPlay.kesurupanAnnounced = true;
+            setJarwoSpeech('Lho lho... kok hawa papan mendadak dingin ya lur? Aura grandmaster kerasa banget, Mbah Jarwo ikut kesurupan Eyang Buyut dulu nih wkwk!');
+          } else if (snap.gaveCheck) {
             setJarwoSpeech(pickRand(BANTER.aiCheck));
           } else if (res.move.captured) {
             setJarwoSpeech(pickRand(BANTER.aiCapture));
@@ -8641,6 +8786,7 @@
       }
 
       function startNewGame(newColor) {
+        if (typeof resetFairPlayTracker === 'function') resetFairPlayTracker();
         aiMoveGen++;
         gameLoggedThisMatch = false;
         matchEnded = false;
@@ -9998,6 +10144,7 @@
 
             if (msg.type === 'chess_start') {
               hideIncomingChallenge();
+              if (typeof resetFairPlayTracker === 'function') resetFairPlayTracker();
               if (typeof resetMatchChat === 'function') resetMatchChat(msg.code || pvp.roomCode || '', []);
               if (typeof exitSpectateMode === 'function') exitSpectateMode(true);
               if (typeof setGameMode === 'function') {
@@ -10047,6 +10194,7 @@
             if (msg.type === 'chess_move') {
               if (gameMode === 'pvp' && pvp.state === 'playing') {
                 applyRemoteMove(msg.uci, msg.clocks);
+                if (typeof markFairPlayPlayerTurnStart === 'function' && game.turn === playerColor) markFairPlayPlayerTurnStart();
               }
               return;
             }
@@ -12446,7 +12594,8 @@
             result: rec.result,
             reason: rec.reason,
             uci: rec.uci,
-            san: rec.san
+            san: rec.san,
+            fairPlayTag: (typeof getFairPlayReportTag === 'function') ? getFairPlayReportTag() : 'CLEAN'
           };
           if (isLoggedIn) {
             payload.username = onlineUser.username;
