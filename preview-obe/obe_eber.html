@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>OBE-EBER — Komunitas Desa Rowoindah | Haryono, M.Pd.I.</title>
+  <title>OBE-EBER — Komunitas Desa Rowoindah | Haryono, S.Pd.I.</title>
   <link rel="icon" type="image/webp" href="assets/logo-obe-eber.webp" />
   <link rel="apple-touch-icon" href="assets/logo-obe-eber.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -196,7 +196,7 @@
               OBE-EBER<span class="text-amber-400">.</span>
             </h1>
             <p class="text-sm sm:text-base text-slate-200 max-w-xl font-medium leading-relaxed">
-              Tegas dalam sikap, transparan dalam karya, nyata manfaatnya. Bersama <strong class="text-amber-300">Haryono, M.Pd.I.</strong> membangun Desa Rowoindah yang berdaya dan bermartabat.
+              Tegas dalam sikap, transparan dalam karya, nyata manfaatnya. Bersama <strong class="text-amber-300">Haryono, S.Pd.I.</strong> membangun Desa Rowoindah yang berdaya dan bermartabat.
             </p>
           </div>
 
@@ -228,7 +228,7 @@
               />
             </div>
             <div class="min-w-0">
-              <h2 class="text-lg font-extrabold gold-gradient-text tracking-tight leading-snug">HARYONO, M.Pd.I.</h2>
+              <h2 class="text-lg font-extrabold gold-gradient-text tracking-tight leading-snug">HARYONO, S.Pd.I.</h2>
               <p class="text-xs text-slate-300 font-medium mt-0.5">Desa Rowoindah</p>
               <p class="text-[11px] font-semibold text-amber-400/80 mt-1">Foto profil resmi menyusul</p>
             </div>
@@ -296,7 +296,7 @@
     <section id="sec-program" class="space-y-4">
       <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-400">Komitmen Nyata Haryono, M.Pd.I.</p>
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-400">Komitmen Nyata Haryono, S.Pd.I.</p>
           <h3 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">7 Program Prioritas Desa Rowoindah</h3>
         </div>
         <div class="flex items-center gap-2">
@@ -640,7 +640,7 @@
           <div id="posko-panel-quickcount" class="hidden space-y-4">
             <div class="grid grid-cols-3 gap-2.5 text-center">
               <div class="bg-[#080c13] rounded-2xl p-3 border border-amber-400/25">
-                <p class="text-[10px] font-bold uppercase text-slate-400">Haryono, M.Pd.I.</p>
+                <p class="text-[10px] font-bold uppercase text-slate-400">Haryono, S.Pd.I.</p>
                 <p id="qc-sum-kita" class="text-xl sm:text-2xl font-extrabold text-amber-400 tabular-nums mt-0.5">2000</p>
               </div>
               <div class="bg-[#080c13] rounded-2xl p-3 border border-white/10">
@@ -676,7 +676,7 @@
                 </select>
                 <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <label for="qc-kita" class="block text-[11px] text-slate-400 mb-1">Haryono, M.Pd.I.</label>
+                    <label for="qc-kita" class="block text-[11px] text-slate-400 mb-1">Haryono, S.Pd.I.</label>
                     <input type="number" id="qc-kita" min="0" value="220" class="dark-input w-full rounded-xl px-3 py-2 text-sm" />
                   </div>
                   <div>
@@ -696,7 +696,7 @@
 
     <footer class="text-center text-xs text-slate-500 pt-2 pb-6 space-y-1">
       <p><strong class="text-slate-300">Komunitas OBE-EBER</strong> · Direktori Komunitas Desa Rowoindah (<span class="text-amber-400/80">rowoindah.web.id/komunitas/obe-eber</span>)</p>
-      <p>Mendukung Haryono, M.Pd.I. — Bergerak Bersama, Membangun Desa Rowoindah.</p>
+      <p>Mendukung Haryono, S.Pd.I. — Bergerak Bersama, Membangun Desa Rowoindah.</p>
       <p id="sync-status-badge" class="text-[11px] font-bold text-slate-500 pt-1">Menghubungkan ke server...</p>
     </footer>
   </main>
@@ -1071,7 +1071,7 @@
       track.innerHTML = state.programs.map((p, idx) => `
         <article class="snap-start shrink-0 w-[84%] sm:w-[47%] lg:w-[32%] lux-card bento-hover rounded-3xl overflow-hidden flex flex-col justify-between">
           <button type="button" data-prog-idx="${idx}" class="prog-preview-btn relative h-44 w-full overflow-hidden bg-slate-900 text-left block">
-            <img src="${p.img}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover max-w-full" />
+            <img src="${p.img}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover max-w-full" />
             <div class="absolute inset-0 bg-gradient-to-t from-[#0d131e] via-black/20 to-transparent"></div>
             <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
               <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${p.highlight ? 'bg-red-600 text-white' : 'bg-black/75 text-amber-300 border border-amber-400/35'}">${p.badge}</span>
@@ -1162,7 +1162,7 @@
       list.innerHTML = items.map(k => `
         <article class="lux-card bento-hover rounded-3xl overflow-hidden flex flex-col justify-between">
           <button type="button" data-galeri-id="${k.id}" class="galeri-open-btn relative h-52 w-full overflow-hidden bg-slate-900 text-left block">
-            <img src="${k.img}" alt="${escapeHtml(k.title)}" class="w-full h-full object-cover max-w-full" />
+            <img src="${k.img}" alt="${escapeHtml(k.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover max-w-full" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent"></div>
             <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
               <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/80 text-amber-300 border border-amber-400/35">${k.badge}</span>
@@ -1295,7 +1295,7 @@
 
       ctx.fillStyle = '#94a3b8';
       ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('Mendukung Haryono, M.Pd.I.', 164, 152);
+      ctx.fillText('Mendukung Haryono, S.Pd.I.', 164, 152);
 
       ctx.strokeStyle = 'rgba(255,255,255,0.12)';
       ctx.lineWidth = 1.5;
@@ -1422,7 +1422,7 @@
         data: {
           labels,
           datasets: [
-            { label: 'Haryono, M.Pd.I.', data: kitaArr, backgroundColor: '#f59e0b', borderRadius: 6 },
+            { label: 'Haryono, S.Pd.I.', data: kitaArr, backgroundColor: '#f59e0b', borderRadius: 6 },
             { label: 'Suara Lain', data: lainArr, backgroundColor: '#475569', borderRadius: 6 }
           ]
         },
@@ -1531,7 +1531,7 @@
 
         ctx.fillStyle = '#fbbf24';
         ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('HARYONO, M.Pd.I.', 36, h - 94);
+        ctx.fillText('HARYONO, S.Pd.I.', 36, h - 94);
 
         ctx.fillStyle = '#f8fafc';
         ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
@@ -1558,7 +1558,7 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fbbf24';
         ctx.font = '800 27px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('OBE-EBER · HARYONO, M.Pd.I.', w / 2, h - 102);
+        ctx.fillText('OBE-EBER · HARYONO, S.Pd.I.', w / 2, h - 102);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
@@ -1590,7 +1590,7 @@
         ctx.textAlign = 'left';
         ctx.fillStyle = '#fbbf24';
         ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('OBE-EBER · HARYONO, M.Pd.I.', 128, h - 100);
+        ctx.fillText('OBE-EBER · HARYONO, S.Pd.I.', 128, h - 100);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
@@ -1609,7 +1609,7 @@
       ];
       Object.entries(state.relawanByDusun).forEach(([d, info]) => rows.push([d, String(info.count)]));
       Object.entries(state.relawanByRw).forEach(([rw, cnt]) => rows.push([rw, String(cnt)]));
-      rows.push([''], ['=== QUICK COUNT 10 TPS ==='], ['TPS', 'Haryono M.Pd.I.', 'Suara Lain']);
+      rows.push([''], ['=== QUICK COUNT 10 TPS ==='], ['TPS', 'Haryono S.Pd.I.', 'Suara Lain']);
       Object.entries(state.tpsData).forEach(([tps, v]) => rows.push([tps, String(v.kita), String(v.lain)]));
       rows.push([''], ['=== ASPIRASI WARGA ==='], ['No', 'Nama', 'Dusun', 'RW', 'Kategori', 'Pesan']);
       state.aspirasi.forEach((a, i) => rows.push([String(i + 1), a.nama, a.dusun, a.rw, a.kategori, a.pesan.replace(/[\r\n]+/g, ' ')]));
@@ -1649,7 +1649,7 @@
     });
 
     document.getElementById('btn-share-wa').addEventListener('click', () => {
-      const msg = `Assalamualaikum dulur Desa Rowoindah! Yuk cek web Komunitas Obe-Eber (mendukung Haryono, M.Pd.I.) untuk lihat 7 program nyata: Beasiswa Mahasiswa Rp 7,5 Jt/thn, Santunan Duka Rp 2,5 Jt, Bedah Rumah, UMKM, BUMDes transparan, daftar Kartu Relawan & bikin Bingkai Foto Dukungan di HP:\nhttps://www.rowoindah.web.id/komunitas/obe-eber`;
+      const msg = `Assalamualaikum dulur Desa Rowoindah! Yuk cek web Komunitas Obe-Eber (mendukung Haryono, S.Pd.I.) untuk lihat 7 program nyata: Beasiswa Mahasiswa Rp 7,5 Jt/thn, Santunan Duka Rp 2,5 Jt, Bedah Rumah, UMKM, BUMDes transparan, daftar Kartu Relawan & bikin Bingkai Foto Dukungan di HP:\nhttps://www.rowoindah.web.id/komunitas/obe-eber`;
       state.shareText = msg;
       document.getElementById('modal-body').innerHTML = `
         <p class="text-xs text-slate-400">Salin teks ini lalu kirim ke grup WA warga atau pasang di status WA:</p>
