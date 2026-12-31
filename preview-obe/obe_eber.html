@@ -300,18 +300,20 @@
           <h3 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">7 Program Prioritas Desa Rowoindah</h3>
         </div>
         <div class="flex items-center gap-2">
-          <span id="slider-status-pill" class="text-[11px] font-semibold text-slate-400 hidden sm:inline">Auto-slide aktif</span>
-          <button type="button" id="btn-prog-prev" class="w-9 h-9 rounded-xl lux-card hover:border-amber-400/60 flex items-center justify-center text-white transition" aria-label="Program sebelumnya">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
-          </button>
-          <button type="button" id="btn-prog-next" class="w-9 h-9 rounded-xl lux-card hover:border-amber-400/60 flex items-center justify-center text-white transition" aria-label="Program berikutnya">
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-          </button>
+          <span id="slider-status-pill" class="text-[11px] font-semibold text-amber-300/90 bg-amber-400/10 border border-amber-400/25 px-3 py-1 rounded-full">Auto-slide aktif</span>
         </div>
       </div>
 
-      <!-- Horizontal Auto-Slide Track -->
-      <div id="program-carousel" class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"></div>
+      <!-- Horizontal Auto-Slide Track + Side Arrows -->
+      <div class="relative group" id="program-carousel-wrap">
+        <button type="button" id="btn-prog-prev" class="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0b101b]/90 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/50 shadow-xl flex items-center justify-center transition active:scale-95" aria-label="Program sebelumnya">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <div id="program-carousel" class="relative flex gap-4 overflow-x-auto snap-x snap-proximity no-scrollbar pb-2 px-1"></div>
+        <button type="button" id="btn-prog-next" class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0b101b]/90 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/50 shadow-xl flex items-center justify-center transition active:scale-95" aria-label="Program berikutnya">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
       <div id="program-dots" class="flex items-center justify-center gap-1.5"></div>
 
       <!-- SIMULASI DAMPAK PROGRAM -->
@@ -1118,6 +1120,14 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    let isHoveringCarousel = false;
+    let isManualPaused = false;
+    let carouselScrollSyncTimer = null;
+
+    function getCardLeftPos(track, card) {
+      return Math.round(card.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft);
+    }
+
     function updateProgramDots() {
       document.querySelectorAll('.prog-dot').forEach((d, idx) => {
         d.className = idx === state.programSlideIdx
@@ -1128,24 +1138,96 @@
 
     function scrollToProgramSlide(idx) {
       const track = document.getElementById('program-carousel');
-      const cards = track.querySelectorAll('article');
+      const cards = Array.from(track.querySelectorAll('article'));
       if (!cards.length) return;
-      state.programSlideIdx = ((idx % cards.length) + cards.length) % cards.length;
-      const target = cards[state.programSlideIdx];
-      track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const safeIdx = ((idx % cards.length) + cards.length) % cards.length;
+      state.programSlideIdx = safeIdx;
+      const targetLeft = Math.min(getCardLeftPos(track, cards[safeIdx]), maxScroll);
+      track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+      updateProgramDots();
+    }
+
+    function stepProgramSlide(dir) {
+      const track = document.getElementById('program-carousel');
+      const cards = Array.from(track.querySelectorAll('article'));
+      if (!cards.length) return;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (maxScroll <= 4) return;
+      const curLeft = track.scrollLeft;
+
+      if (dir > 0) {
+        if (curLeft >= maxScroll - 12) {
+          state.programSlideIdx = 0;
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+          updateProgramDots();
+          return;
+        }
+        let nextIdx = cards.findIndex((c) => getCardLeftPos(track, c) > curLeft + 16);
+        if (nextIdx === -1) nextIdx = cards.length - 1;
+        state.programSlideIdx = nextIdx;
+        const targetLeft = Math.min(getCardLeftPos(track, cards[nextIdx]), maxScroll);
+        track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+        updateProgramDots();
+      } else {
+        if (curLeft <= 12) {
+          state.programSlideIdx = cards.length - 1;
+          track.scrollTo({ left: maxScroll, behavior: 'smooth' });
+          updateProgramDots();
+          return;
+        }
+        let prevIdx = 0;
+        for (let i = cards.length - 1; i >= 0; i--) {
+          if (getCardLeftPos(track, cards[i]) < curLeft - 16) {
+            prevIdx = i;
+            break;
+          }
+        }
+        state.programSlideIdx = prevIdx;
+        const targetLeft = Math.max(0, getCardLeftPos(track, cards[prevIdx]));
+        track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+        updateProgramDots();
+      }
+    }
+
+    function syncCarouselDotsFromScroll() {
+      const track = document.getElementById('program-carousel');
+      const cards = Array.from(track.querySelectorAll('article'));
+      if (!cards.length) return;
+      const curLeft = track.scrollLeft;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (maxScroll > 4 && curLeft >= maxScroll - 12) {
+        state.programSlideIdx = cards.length - 1;
+        updateProgramDots();
+        return;
+      }
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      cards.forEach((c, idx) => {
+        const dist = Math.abs(getCardLeftPos(track, c) - curLeft);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      });
+      state.programSlideIdx = bestIdx;
       updateProgramDots();
     }
 
     function startAutoSlide() {
+      isManualPaused = false;
       if (autoSlideTimer) clearInterval(autoSlideTimer);
+      if (pauseResumeTimer) clearTimeout(pauseResumeTimer);
       const pill = document.getElementById('slider-status-pill');
       if (pill) pill.textContent = 'Auto-slide aktif';
       autoSlideTimer = setInterval(() => {
-        scrollToProgramSlide(state.programSlideIdx + 1);
+        if (isHoveringCarousel || document.hidden) return;
+        stepProgramSlide(1);
       }, 3800);
     }
 
     function pauseAutoSlide(ms) {
+      isManualPaused = true;
       if (autoSlideTimer) clearInterval(autoSlideTimer);
       if (pauseResumeTimer) clearTimeout(pauseResumeTimer);
       const pill = document.getElementById('slider-status-pill');
@@ -1635,14 +1717,22 @@
 
     document.getElementById('btn-prog-prev').addEventListener('click', () => {
       pauseAutoSlide(60000);
-      scrollToProgramSlide(state.programSlideIdx - 1);
+      stepProgramSlide(-1);
     });
     document.getElementById('btn-prog-next').addEventListener('click', () => {
       pauseAutoSlide(60000);
-      scrollToProgramSlide(state.programSlideIdx + 1);
+      stepProgramSlide(1);
     });
-    document.getElementById('program-carousel').addEventListener('touchstart', () => pauseAutoSlide(60000), { passive: true });
-    document.getElementById('program-carousel').addEventListener('mousedown', () => pauseAutoSlide(60000));
+    const progWrap = document.getElementById('program-carousel-wrap');
+    const progTrack = document.getElementById('program-carousel');
+    progWrap.addEventListener('mouseenter', () => { isHoveringCarousel = true; });
+    progWrap.addEventListener('mouseleave', () => { isHoveringCarousel = false; });
+    progTrack.addEventListener('touchstart', () => pauseAutoSlide(60000), { passive: true });
+    progTrack.addEventListener('pointerdown', () => pauseAutoSlide(60000));
+    progTrack.addEventListener('scroll', () => {
+      clearTimeout(carouselScrollSyncTimer);
+      carouselScrollSyncTimer = setTimeout(syncCarouselDotsFromScroll, 120);
+    }, { passive: true });
 
     ['sim-mhs', 'sim-duka', 'sim-umkm'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderSimulator);
