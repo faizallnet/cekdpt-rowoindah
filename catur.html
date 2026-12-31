@@ -10810,28 +10810,37 @@
       // ---- Stockfish Worker Adapter with Automatic Local Engine Fallback ----
       let sfWorker = null;
       let sfReady = false;
-      let sfFailed = false;
+      let sfFailedAt = 0;
+      let sfInitPromise = null;
 
       function initStockfishWorker() {
-        return new Promise((resolve) => {
-          if (sfReady && sfWorker) { resolve(true); return; }
-          if (sfFailed || typeof Worker === 'undefined') { resolve(false); return; }
+        if (sfReady && sfWorker) return Promise.resolve(true);
+        if (typeof Worker === 'undefined') return Promise.resolve(false);
+        if (sfFailedAt && (Date.now() - sfFailedAt) < 15000) return Promise.resolve(false);
+        if (sfInitPromise) return sfInitPromise;
+        sfInitPromise = new Promise((resolve) => {
           let settled = false;
+          let blobUrl = '';
           const finish = (ok) => {
             if (settled) return;
             settled = true;
+            sfInitPromise = null;
+            if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }
             if (!ok) {
-              sfFailed = true;
+              sfReady = false;
+              sfFailedAt = Date.now();
               if (sfWorker) { try { sfWorker.terminate(); } catch (e) {} sfWorker = null; }
+            } else {
+              sfFailedAt = 0;
             }
             resolve(ok);
           };
-          const timer = setTimeout(() => finish(false), 2600);
+          const timer = setTimeout(() => finish(false), 3500);
           try {
             const blobCode = "importScripts('https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js');";
             const blob = new Blob([blobCode], { type: 'application/javascript' });
-            const url = URL.createObjectURL(blob);
-            sfWorker = new Worker(url);
+            blobUrl = URL.createObjectURL(blob);
+            sfWorker = new Worker(blobUrl);
             sfWorker.onmessage = (e) => {
               const line = String(e.data || '');
               if (line.indexOf('uciok') !== -1) {
@@ -10850,6 +10859,7 @@
             finish(false);
           }
         });
+        return sfInitPromise;
       }
 
       const BRIDGE_CHESS_API = 'https://irc.rowoindah.web.id';
@@ -10923,8 +10933,10 @@
           }
           return { ok: true, engine: engineName, depth: usedDepth, results: allResults };
         } catch (e) {
-          bridgeSfAvailable = false;
-          bridgeSfCheckedAt = Date.now();
+          if (!(typeof shouldCancel === 'function' && shouldCancel())) {
+            bridgeSfAvailable = false;
+            bridgeSfCheckedAt = Date.now();
+          }
         }
         return null;
       }
@@ -10933,7 +10945,7 @@
         if (bridgeSfAvailable === false && (Date.now() - bridgeSfCheckedAt) < 45000) return [];
         try {
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = ctrl ? setTimeout(() => ctrl.abort(), 500) : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 900) : null;
           const resp = await fetch(BRIDGE_CHESS_API + '/api/chess-book', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -10999,6 +11011,8 @@
                 if (!isBound) { exactCp = cpW; hasExact = true; }
                 else if (!hasExact) { fallbackCp = cpW; }
               }
+              const mPv = line.match(/\bpv\s+([a-h][1-8][a-h][1-8][qrbn]?)/);
+              if (mPv && (!isBound || !bestUci)) bestUci = mPv[1];
             }
             if (line.startsWith('bestmove ')) {
               clearTimeout(timer);
@@ -11065,29 +11079,47 @@
 
         const bestUci = await new Promise((resolve) => {
           let done = false;
+          let phase = 'sync';
+          let pvFallback = '';
           const finish = (u) => {
             if (done) return;
             done = true;
-            resolve(u || '');
+            resolve(u || pvFallback || '');
           };
           const timer = setTimeout(() => {
             try { sfWorker.postMessage('stop'); } catch (e) {}
-            finish('');
-          }, movetime + 900);
+            finish(pvFallback);
+          }, movetime + 1100);
 
           sfWorker.onmessage = (e) => {
-            const line = String(e.data || '');
+            const line = String(e.data || '').trim();
+            if (phase === 'sync') {
+              if (line === 'readyok') {
+                phase = 'go';
+                try {
+                  sfWorker.postMessage('setoption name Skill Level value ' + skill);
+                  sfWorker.postMessage('position fen ' + fen);
+                  sfWorker.postMessage('go depth ' + depth + ' movetime ' + movetime);
+                } catch (err) {
+                  clearTimeout(timer);
+                  finish('');
+                }
+              }
+              return;
+            }
+            if (line.startsWith('info ')) {
+              const mPv = line.match(/\bpv\s+([a-h][1-8][a-h][1-8][qrbn]?)/);
+              if (mPv) pvFallback = mPv[1];
+            }
             if (line.startsWith('bestmove ')) {
               clearTimeout(timer);
               const parts = line.split(/\s+/);
-              finish(parts[1] || '');
+              finish((parts[1] && parts[1] !== '(none)') ? parts[1] : pvFallback);
             }
           };
           try {
             sfWorker.postMessage('stop');
-            sfWorker.postMessage('setoption name Skill Level value ' + skill);
-            sfWorker.postMessage('position fen ' + fen);
-            sfWorker.postMessage('go depth ' + depth + ' movetime ' + movetime);
+            sfWorker.postMessage('isready');
           } catch (e) {
             clearTimeout(timer);
             finish('');
