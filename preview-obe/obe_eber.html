@@ -216,13 +216,13 @@
       <div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
         <div class="lux-card-gold rounded-[28px] p-5 flex flex-col justify-between">
           <div class="flex items-center justify-between mb-3">
-            <span class="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">Calon Kepala Desa</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">Tokoh Masyarakat</span>
             <span class="text-[11px] font-bold text-slate-400">Rowoindah</span>
           </div>
           <button type="button" id="btn-profil-calon-zoom" class="group relative w-full aspect-square rounded-2xl overflow-hidden border-2 border-amber-400/70 shadow-lg bg-slate-950 block text-left" aria-label="Perbesar poster profil Haryono, S.Pd.I.">
             <img
               src="assets/profil-haryono.webp"
-              alt="Haryono, S.Pd.I. — Calon Kepala Desa Rowoindah"
+              alt="Haryono, S.Pd.I. — Tokoh Masyarakat Desa Rowoindah"
               class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
             />
             <span class="absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/75 text-white/90 inline-flex items-center gap-1 border border-white/15">
@@ -232,7 +232,7 @@
           <div class="mt-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <h2 class="text-base sm:text-lg font-extrabold gold-gradient-text tracking-tight leading-snug">HARYONO, S.Pd.I.</h2>
-              <p class="text-xs text-slate-300 font-medium">Calon Kepala Desa Rowoindah</p>
+              <p class="text-xs text-slate-300 font-medium">Tokoh Masyarakat Desa Rowoindah</p>
             </div>
           </div>
           <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
@@ -1721,7 +1721,7 @@
     if (btnProfilZoom) {
       btnProfilZoom.addEventListener('click', () => {
         document.getElementById('lightbox-img').src = 'assets/profil-haryono.webp';
-        document.getElementById('lightbox-dusun').textContent = 'Calon Kepala Desa Rowoindah';
+        document.getElementById('lightbox-dusun').textContent = 'Tokoh Masyarakat Desa Rowoindah';
         document.getElementById('lightbox-title').textContent = 'Haryono, S.Pd.I.';
         document.getElementById('lightbox-desc').textContent = 'Bersama Membangun Desa, Menuju Rowoindah Lebih Baik — Komunitas OBE-EBER Desa Rowoindah.';
         document.getElementById('lightbox-modal').classList.remove('hidden');
