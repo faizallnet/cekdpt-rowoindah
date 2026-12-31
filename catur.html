@@ -8456,7 +8456,10 @@
 
           aiThinking = false;
           jarwoDotEl.classList.remove('thinking');
-          engineStatusEl.textContent = 'Siap';
+          if (res && res.fromBook) engineStatusEl.textContent = '📖 Buku GM';
+          else if (res && res.engineTag) engineStatusEl.textContent = res.engineTag;
+          else if (res && res.viaStockfish) engineStatusEl.textContent = '⚡ SF-Web';
+          else engineStatusEl.textContent = useSfTier ? '🧠 Lokal (Offline)' : 'Siap';
 
           if (!res || !res.move) {
             renderBoard();
@@ -11503,7 +11506,7 @@
             }
             resolve(ok);
           };
-          const timer = setTimeout(() => finish(false), 3500);
+          const timer = setTimeout(() => finish(false), 6000);
           try {
             const blobCode = "importScripts('https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js');";
             const blob = new Blob([blobCode], { type: 'application/javascript' });
@@ -11554,7 +11557,13 @@
           if (data && data.ok && typeof data.cpWhite === 'number') {
             bridgeSfAvailable = true;
             bridgeSfCheckedAt = Date.now();
-            return { cpWhite: data.cpWhite, bestUci: data.bestUci || '', engine: data.engine || 'Stockfish NNUE' };
+            return {
+              cpWhite: data.cpWhite,
+              bestUci: data.bestUci || '',
+              secondUci: data.secondUci || '',
+              secondCpWhite: typeof data.secondCpWhite === 'number' ? data.secondCpWhite : null,
+              engine: data.engine || 'Stockfish NNUE'
+            };
           }
         } catch (e) {
           bridgeSfAvailable = false;
@@ -11736,14 +11745,34 @@
           }
         }
 
+        const lvN = Number(levelNum) || 7;
+        const fen = gameObj.toFEN();
+
+        // Prioritas #2: Native Stockfish NNUE dari Bridge (Ryzen PC lokal — jauh lebih akurat & satset!)
+        if (typeof evalFenViaBridge === 'function') {
+          const bridgeDepth = lvN >= 9 ? 20 : (lvN === 8 ? 15 : 12);
+          const bridgeTime = lvN >= 9 ? 800 : (lvN === 8 ? 360 : 220);
+          const brRes = await evalFenViaBridge(fen, gameObj.turn, bridgeDepth, bridgeTime);
+          if (brRes && brRes.bestUci && brRes.bestUci !== '(none)') {
+            let chosenUci = brRes.bestUci;
+            // Lv.7 Grandong sesekali pilih kandidat #2 bila selisih sangat tipis (<= 35cp) agar berjenjang wajar
+            if (lvN === 7 && brRes.secondUci && typeof brRes.secondCpWhite === 'number' && Math.abs(brRes.cpWhite - brRes.secondCpWhite) <= 35 && Math.random() < 0.28) {
+              chosenUci = brRes.secondUci;
+            }
+            const brMove = legal.find(m => moveToUci(m) === chosenUci) || legal.find(m => moveToUci(m) === brRes.bestUci);
+            if (brMove) {
+              return { move: brMove, score: brRes.cpWhite, viaStockfish: true, engineTag: '⚡ NNUE' };
+            }
+          }
+        }
+
+        // Prioritas #3 (Fallback jika Bridge offline): Stockfish WASM di Browser
         const ok = await initStockfishWorker();
         if (!ok || !sfReady || !sfWorker) return null;
 
-        const lvN = Number(levelNum) || 7;
         const skill = lvN >= 9 ? 20 : (lvN === 8 ? 16 : 11);
         const depth = lvN >= 9 ? 15 : (lvN === 8 ? 12 : 10);
         const movetime = lvN >= 9 ? 700 : (lvN === 8 ? 480 : 300);
-        const fen = gameObj.toFEN();
 
         const bestUci = await new Promise((resolve) => {
           let done = false;
