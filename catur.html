@@ -2833,11 +2833,13 @@
 
     /* View Visibility Rules */
     .side-panel[data-view="setup"] #aiRoomCard,
+    .side-panel[data-view="setup"] #spectateRoomCard,
     .side-panel[data-view="setup"] #reviewCard,
     .side-panel[data-view="setup"] #movesCard {
       display: none !important;
     }
 
+    .side-panel[data-view="playing"] #spectateRoomCard,
     .side-panel[data-view="playing"] #rekorCard,
     .side-panel[data-view="playing"] #historyCard,
     .side-panel[data-view="playing"] #leaderboardCard,
@@ -2853,17 +2855,269 @@
     .side-panel[data-view="playing"][data-mode="pvp"] #setupCard .mode-switch {
       display: none !important;
     }
-    .side-panel[data-view="playing"] #movesBox {
-      height: 230px;
-      max-height: 230px;
+    .side-panel[data-view="playing"] #movesBox,
+    .side-panel[data-view="spectating"] #movesBox {
+      height: 215px;
+      max-height: 215px;
+    }
+
+    .side-panel[data-view="spectating"] #setupCard,
+    .side-panel[data-view="spectating"] #aiRoomCard,
+    .side-panel[data-view="spectating"] #rekorCard,
+    .side-panel[data-view="spectating"] #historyCard,
+    .side-panel[data-view="spectating"] #leaderboardCard,
+    .side-panel[data-view="spectating"] #reviewCard {
+      display: none !important;
     }
 
     .side-panel[data-view="review"] #setupCard,
     .side-panel[data-view="review"] #aiRoomCard,
+    .side-panel[data-view="review"] #spectateRoomCard,
     .side-panel[data-view="review"] #rekorCard,
     .side-panel[data-view="review"] #historyCard,
     .side-panel[data-view="review"] #leaderboardCard {
       display: none !important;
+    }
+    .side-panel[data-view="review"] .moves-tab-bar {
+      display: none !important;
+    }
+
+    /* Clock infinite indicator when spectating untimed match */
+    .chess-clock.clock-inf {
+      background: rgba(15, 38, 28, 0.72);
+      border-color: rgba(148, 210, 173, 0.25);
+      color: rgba(209, 250, 229, 0.78);
+      font-size: 0.88rem;
+      min-width: 44px;
+    }
+
+    /* Moves + Live Table Chat 2-Tab Switcher */
+    .moves-tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(5, 16, 12, 0.74);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .moves-tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .moves-tab-btn:hover { color: var(--text-main); }
+    .moves-tab-btn.active {
+      background: rgba(16, 185, 129, 0.22);
+      color: #d1fae5;
+      box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.36);
+    }
+    .moves-tab-unread {
+      display: none;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: #ef4444;
+      color: #fff;
+      line-height: 1.3;
+    }
+    .moves-tab-unread.has-unread { display: inline-flex; }
+    .moves-tab-pane { display: none; }
+    .moves-tab-pane.active { display: block; }
+
+    /* Live Table Chat Box */
+    .match-chat-list {
+      height: 190px;
+      max-height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(4, 15, 11, 0.72);
+      border: 1px solid var(--border);
+      font-size: 0.77rem;
+      line-height: 1.35;
+    }
+    .match-chat-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 14px 8px;
+    }
+    .match-chat-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(16, 42, 30, 0.62);
+      border: 1px solid rgba(110, 231, 183, 0.12);
+    }
+    .match-chat-msg.is-player {
+      background: rgba(16, 62, 42, 0.68);
+      border-color: rgba(52, 211, 153, 0.26);
+    }
+    .match-chat-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+    .match-chat-name {
+      font-weight: 700;
+      color: #ecfdf5;
+    }
+    .match-chat-role {
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 99px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+    }
+    .match-chat-msg.is-player .match-chat-role {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+    }
+    .match-chat-time {
+      margin-left: auto;
+      opacity: 0.65;
+      font-size: 0.63rem;
+    }
+    .match-chat-text {
+      color: #f0fdf4;
+      word-break: break-word;
+    }
+    .match-chat-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 7px 0;
+    }
+    .match-chat-chip {
+      border: 1px solid var(--border);
+      background: rgba(12, 34, 24, 0.78);
+      color: #d1fae5;
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .match-chat-chip:hover {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .match-chat-form {
+      display: flex;
+      gap: 6px;
+    }
+    .match-chat-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(5, 18, 13, 0.85);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      outline: none;
+    }
+    .match-chat-input:focus {
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+    .match-chat-send {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.24);
+      color: #ecfdf5;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .match-chat-send:hover {
+      background: rgba(16, 185, 129, 0.38);
+    }
+
+    /* Desktop / PC Viewport Fit: pas 100dvh tanpa scroll vertikal mengganggu */
+    @media (min-width: 1024px) {
+      .app-shell {
+        padding: 8px 14px 10px;
+      }
+      .topbar {
+        padding: 6px 12px;
+        margin-bottom: 8px;
+      }
+      .board-column {
+        gap: 6px;
+        align-items: center;
+        --pc-board-w: clamp(320px, calc(100dvh - 222px), 560px);
+      }
+      .board-column.is-spectating {
+        --pc-board-w: clamp(300px, calc(100dvh - 262px), 525px);
+      }
+      .board-column > .jarwo-bar,
+      .board-column > .review-top-card,
+      .board-column > .spectate-banner,
+      .board-column > .player-strip,
+      .board-column > .board-stage {
+        width: 100%;
+        max-width: var(--pc-board-w);
+      }
+      .jarwo-bar {
+        padding: 7px 11px;
+        min-height: 0;
+      }
+      .spectate-banner {
+        padding: 5px 10px;
+      }
+      .player-strip {
+        padding: 5px 10px;
+        min-height: 34px;
+      }
+      .panel-card {
+        padding: 11px 12px;
+      }
+      .side-panel,
+      .left-panel {
+        max-height: calc(100dvh - 76px);
+      }
+      .left-panel .hub-card {
+        max-height: calc(100dvh - 76px);
+        overflow: hidden;
+      }
+      .left-panel .hub-pane {
+        max-height: calc(100dvh - 140px);
+        overflow-y: auto;
+      }
+      .side-panel[data-view="playing"] #movesBox,
+      .side-panel[data-view="spectating"] #movesBox {
+        height: clamp(145px, calc(100dvh - 420px), 240px);
+        max-height: clamp(145px, calc(100dvh - 420px), 240px);
+      }
+      .match-chat-list {
+        height: clamp(145px, calc(100dvh - 435px), 235px);
+        max-height: clamp(145px, calc(100dvh - 435px), 235px);
+      }
     }
     /* Top Review Coach Card (Mbah Jarwo jadi Coach di Mode Review — rapi, tanpa scrollbar) */
     .review-top-card {
@@ -4072,6 +4326,26 @@
           </button>
         </div>
 
+        <!-- Ruang Penonton Live (Spectator Mode) -->
+        <div id="spectateRoomCard" class="panel-card">
+          <div class="match-room-head">
+            <div style="min-width:0;">
+              <div id="spectateRoomTitle" class="match-room-title">🔴 LIVE • Pertandingan</div>
+              <div id="spectateRoomMeta" class="match-room-sub">Format ∞ • 👁️ 1 penonton</div>
+            </div>
+            <span id="spectateRoomStatusPill" class="match-room-pill">LIVE</span>
+          </div>
+          <div class="controls-grid" style="grid-template-columns:1fr 1fr;margin-top:8px;">
+            <button id="btnSpectateRoomFlip" class="ctrl-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <span>Balik Papan</span>
+            </button>
+            <button id="btnSpectateRoomExit" class="ctrl-btn danger" type="button">
+              <span>Keluar Live</span>
+            </button>
+          </div>
+        </div>
+
         <div id="rekorCard" class="panel-card">
           <div class="panel-title">
             <span>Rekor Pos Kamling</span>
@@ -4140,34 +4414,66 @@
         </div>
 
         <div id="movesCard" class="panel-card">
-          <div class="panel-title">
-            <span>Catatan Langkah</span>
-            <span style="display:inline-flex;align-items:center;gap:8px;">
-              <button id="btnCopyPgn" class="mini-link-btn" type="button" title="Salin notasi PGN pertandingan">📋 PGN</button>
-              <span id="moveCountBadge" style="text-transform:none;letter-spacing:0;color:#a7f3d0;">0 langkah</span>
-            </span>
-          </div>
-          <div id="movesBox" class="moves-box">
-            <div class="moves-empty">Belum ada langkah. Sentuh atau geser bidak.</div>
-          </div>
-          <div class="replay-bar" role="group" aria-label="Navigasi Histori Langkah">
-            <button id="btnStepFirst" class="replay-btn" type="button" title="Ke Awal (Home)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+          <div class="moves-tab-bar" role="tablist" aria-label="Tab Langkah dan Obrolan Meja">
+            <button id="btnMovesTabMoves" class="moves-tab-btn active" type="button" role="tab" aria-selected="true" data-mtab="moves">
+              <span>📜 Langkah</span>
             </button>
-            <button id="btnStepPrev" class="replay-btn" type="button" title="Langkah Sebelumnya (←)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <button id="btnStepNext" class="replay-btn" type="button" title="Langkah Berikutnya (→)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-            <button id="btnStepLast" class="replay-btn" type="button" title="Ke Terkini (End)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+            <button id="btnMovesTabChat" class="moves-tab-btn" type="button" role="tab" aria-selected="false" data-mtab="chat">
+              <span>💬 Obrolan</span>
+              <span id="matchChatUnread" class="moves-tab-unread">0</span>
             </button>
           </div>
-          <button id="btnRunReview" class="ctrl-btn review-launch-btn" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>Review &amp; Analisis Engine</span>
-          </button>
+
+          <div id="movesTabPaneMoves" class="moves-tab-pane active">
+            <div class="panel-title">
+              <span>Catatan Langkah</span>
+              <span style="display:inline-flex;align-items:center;gap:8px;">
+                <button id="btnCopyPgn" class="mini-link-btn" type="button" title="Salin notasi PGN pertandingan">📋 PGN</button>
+                <span id="moveCountBadge" style="text-transform:none;letter-spacing:0;color:#a7f3d0;">0 langkah</span>
+              </span>
+            </div>
+            <div id="movesBox" class="moves-box">
+              <div class="moves-empty">Belum ada langkah. Sentuh atau geser bidak.</div>
+            </div>
+            <div class="replay-bar" role="group" aria-label="Navigasi Histori Langkah">
+              <button id="btnStepFirst" class="replay-btn" type="button" title="Ke Awal (Home)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+              </button>
+              <button id="btnStepPrev" class="replay-btn" type="button" title="Langkah Sebelumnya (←)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button id="btnStepNext" class="replay-btn" type="button" title="Langkah Berikutnya (→)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+              <button id="btnStepLast" class="replay-btn" type="button" title="Ke Terkini (End)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+              </button>
+            </div>
+            <button id="btnRunReview" class="ctrl-btn review-launch-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Review &amp; Analisis Engine</span>
+            </button>
+          </div>
+
+          <div id="movesTabPaneChat" class="moves-tab-pane">
+            <div class="panel-title">
+              <span>Obrolan Meja Live</span>
+              <span id="matchChatSub" style="text-transform:none;letter-spacing:0;color:#a7f3d0;font-size:0.7rem;">Pemain &amp; Penonton</span>
+            </div>
+            <div id="matchChatList" class="match-chat-list" aria-live="polite">
+              <div class="match-chat-empty">Belum ada obrolan di meja ini. Sapa pemain atau penonton dulu lur!</div>
+            </div>
+            <div class="match-chat-quick" id="matchChatQuick">
+              <button class="match-chat-chip" type="button" data-quick-chat="👏 Keren langkahnya!">👏 Keren!</button>
+              <button class="match-chat-chip" type="button" data-quick-chat="☕ Ngopi dulu lur">☕ Ngopi</button>
+              <button class="match-chat-chip" type="button" data-quick-chat="🔥 Seru nih!">🔥 Seru!</button>
+              <button class="match-chat-chip" type="button" data-quick-chat="GG! Mantap 👍">GG 👍</button>
+            </div>
+            <form id="matchChatForm" class="match-chat-form" autocomplete="off">
+              <input id="matchChatInput" class="match-chat-input" type="text" maxlength="200" placeholder="Tulis pesan ke pemain..." />
+              <button id="btnMatchChatSend" class="match-chat-send" type="submit">Kirim</button>
+            </form>
+          </div>
         </div>
 
         <div id="premoveNotice" class="premove-notice" role="status">
@@ -5480,10 +5786,13 @@
 
       function setSidebarView(view) {
         if (mainGridEl) mainGridEl.dataset.view = view;
+        const boardColEl = document.querySelector('.board-column');
+        if (boardColEl) boardColEl.classList.toggle('is-spectating', view === 'spectating');
         if (!sidePanelEl) return;
         sidePanelEl.dataset.view = view;
         sidePanelEl.dataset.mode = gameMode;
         if (view === 'playing' && gameMode === 'ai') updateAiRoomHeader();
+        if (view === 'review' && typeof setMovesCardTab === 'function') setMovesCardTab('moves');
       }
 
       function returnToSetupLobby() {
@@ -5811,11 +6120,12 @@
       }
 
       function computeCaptured() {
+        const srcGame = (typeof getActiveHistorySource === 'function') ? getActiveHistorySource() : game;
         const initial = { P:8, N:2, B:2, R:2, Q:1, p:8, n:2, b:2, r:2, q:1 };
         const current = { P:0, N:0, B:0, R:0, Q:0, p:0, n:0, b:0, r:0, q:0 };
         for (let r = 0; r < 8; r++) {
           for (let c = 0; c < 8; c++) {
-            const p = game.board[r][c];
+            const p = srcGame.board[r][c];
             if (p && current[p] !== undefined) current[p]++;
           }
         }
@@ -5889,15 +6199,17 @@
       }
 
       function renderMoves() {
-        const hist = (reviewState && reviewState.active && reviewState.sourceGame)
-          ? reviewState.sourceGame.history
-          : game.history;
+        const srcGame = (typeof getActiveHistorySource === 'function') ? getActiveHistorySource() : game;
+        const hist = (srcGame && Array.isArray(srcGame.history)) ? srcGame.history : game.history;
         const activePly = getDisplayPly(hist.length);
         moveCountBadgeEl.textContent = `${hist.length} langkah`;
         updateReplayButtons(hist.length, activePly);
 
         if (hist.length === 0) {
-          movesBoxEl.innerHTML = '<div class="moves-empty">Belum ada langkah. Sentuh atau geser bidak untuk mulai main.</div>';
+          const isSpec = typeof spectateState !== 'undefined' && spectateState.active;
+          movesBoxEl.innerHTML = isSpec
+            ? '<div class="moves-empty">Menunggu langkah pertama dari meja live...</div>'
+            : '<div class="moves-empty">Belum ada langkah. Sentuh atau geser bidak untuk mulai main.</div>';
           return;
         }
 
@@ -6876,6 +7188,9 @@
         legalForSelected = [];
         detectOpeningName();
         renderBoard();
+        if (gameMode === 'ai' && typeof notifyAiMatchSync === 'function') {
+          notifyAiMatchSync();
+        }
         setJarwoSpeech(pickRand(BANTER.undo));
         if (game.turn !== playerColor) scheduleAIMove();
       });
@@ -7498,6 +7813,11 @@
               return;
             }
 
+            if (msg.type === 'chess_ai_started') {
+              aiLiveMatchId = msg.matchId || '';
+              resetMatchChat(aiLiveMatchId, []);
+              return;
+            }
             if (msg.type === 'chess_watch_state') {
               enterSpectateMode(msg);
               return;
@@ -7506,18 +7826,34 @@
               applySpectateMove(msg);
               return;
             }
+            if (msg.type === 'chess_watch_sync') {
+              applySpectateSync(msg);
+              return;
+            }
             if (msg.type === 'chess_watch_count') {
               if (spectateState.active && spectateState.matchId === msg.matchId) {
                 spectateState.spectators = Number(msg.spectators) || 1;
                 updateSpectateBanner();
+              } else if ((pvp.roomCode && pvp.roomCode === msg.matchId) || (aiLiveMatchId && aiLiveMatchId === msg.matchId)) {
+                if (Number(msg.spectators) > 0) {
+                  showToast(`👁️ ${msg.spectators} warga sedang menonton mejamu live!`);
+                }
               }
               return;
             }
             if (msg.type === 'chess_watch_end') {
               if (spectateState.active && spectateState.matchId === msg.matchId) {
+                spectateState.ended = true;
+                stopClockTimer();
+                updateSpectateBanner();
+                renderClocks();
                 showToast('🔴 Live berakhir: ' + (msg.reason || 'Pertandingan selesai.'));
                 setJarwoSpeech('Pertandingan live selesai lur! ' + (msg.reason || ''));
               }
+              return;
+            }
+            if (msg.type === 'chess_match_chat') {
+              handleIncomingMatchChat(msg);
               return;
             }
 
@@ -7545,6 +7881,7 @@
 
             if (msg.type === 'chess_start') {
               hideIncomingChallenge();
+              if (typeof resetMatchChat === 'function') resetMatchChat(msg.code || pvp.roomCode || '', []);
               if (typeof exitSpectateMode === 'function') exitSpectateMode(true);
               if (gameMode !== 'pvp') {
                 gameMode = 'pvp';
@@ -7623,6 +7960,7 @@
               pvp.state = 'playing';
               setSidebarView('playing');
               pvp.roomCode = msg.code || pvp.roomCode;
+              if (typeof resetMatchChat === 'function') resetMatchChat(pvp.roomCode, []);
               playerColor = msg.yourColor === 'b' ? 'b' : 'w';
               flipped = playerColor === 'b';
               pvp.opponentName = playerColor === 'w' ? (msg.black || 'Lawan') : (msg.white || 'Lawan');
@@ -8023,11 +8361,26 @@
 
       function renderClocks() {
         if (!topClockEl || !bottomClockEl) return;
-        const show = clockState.baseMs > 0;
+        const isSpec = typeof spectateState !== 'undefined' && spectateState.active && spectateState.game;
+        const hasTimer = clockState.baseMs > 0;
+        const show = hasTimer || isSpec;
         topClockEl.classList.toggle('visible', show);
         bottomClockEl.classList.toggle('visible', show);
         if (!show) return;
 
+        if (!hasTimer && isSpec) {
+          topClockEl.textContent = '∞';
+          bottomClockEl.textContent = '∞';
+          topClockEl.classList.add('clock-inf');
+          bottomClockEl.classList.add('clock-inf');
+          topClockEl.classList.remove('clock-active', 'clock-low');
+          bottomClockEl.classList.remove('clock-active', 'clock-low');
+          return;
+        }
+        topClockEl.classList.remove('clock-inf');
+        bottomClockEl.classList.remove('clock-inf');
+
+        const activeGame = isSpec ? spectateState.game : game;
         const topColor = flipped ? 'w' : 'b';
         const botColor = flipped ? 'b' : 'w';
         const topMs = topColor === 'w' ? clockState.wMs : clockState.bMs;
@@ -8036,12 +8389,13 @@
         topClockEl.textContent = formatClockMs(topMs);
         bottomClockEl.textContent = formatClockMs(botMs);
 
-        const status = game.getGameStatus();
-        const isLive = clockState.running && !matchEnded && !status.over;
+        const status = activeGame.getGameStatus();
+        const isEnded = isSpec ? Boolean(spectateState.ended) : matchEnded;
+        const isLive = clockState.running && !isEnded && !status.over;
         const lowThreshold = clockState.baseMs <= 120000 ? 15000 : 30000;
 
-        topClockEl.classList.toggle('clock-active', isLive && game.turn === topColor);
-        bottomClockEl.classList.toggle('clock-active', isLive && game.turn === botColor);
+        topClockEl.classList.toggle('clock-active', isLive && activeGame.turn === topColor);
+        bottomClockEl.classList.toggle('clock-active', isLive && activeGame.turn === botColor);
         topClockEl.classList.toggle('clock-low', topMs > 0 && topMs <= lowThreshold);
         bottomClockEl.classList.toggle('clock-low', botMs > 0 && botMs <= lowThreshold);
       }
@@ -8052,6 +8406,26 @@
           stopClockTimer();
           return;
         }
+        const isSpec = typeof spectateState !== 'undefined' && spectateState.active && spectateState.game;
+        if (isSpec) {
+          const stSpec = spectateState.game.getGameStatus();
+          if (spectateState.ended || stSpec.over) {
+            stopClockTimer();
+            renderClocks();
+            return;
+          }
+          const nowSpec = Date.now();
+          const dtSpec = Math.max(0, nowSpec - clockState.lastTickAt);
+          clockState.lastTickAt = nowSpec;
+          if (spectateState.game.turn === 'w') {
+            clockState.wMs = Math.max(0, clockState.wMs - dtSpec);
+          } else {
+            clockState.bMs = Math.max(0, clockState.bMs - dtSpec);
+          }
+          renderClocks();
+          return;
+        }
+
         const status = game.getGameStatus();
         if (matchEnded || status.over || (gameMode === 'pvp' && pvp.state !== 'playing')) {
           stopClockTimer();
@@ -10086,6 +10460,12 @@
         });
       }
 
+      let aiLiveMatchId = '';
+
+      function getCurrentGameUciList() {
+        return game.history.map(h => moveToUci(h.move));
+      }
+
       function notifyAiMatchMove(uci, san, gameOver, resultText) {
         if (!pvp.connected || !uci) return;
         pvpSend({
@@ -10094,12 +10474,24 @@
           san: san || '',
           turn: game.turn,
           clocks: { w: clockState.wMs || 0, b: clockState.bMs || 0 },
+          moves: getCurrentGameUciList(),
           gameOver: Boolean(gameOver),
           resultText: resultText || '',
         });
       }
 
+      function notifyAiMatchSync() {
+        if (!pvp.connected || gameMode !== 'ai') return;
+        pvpSend({
+          type: 'chess_ai_sync',
+          moves: getCurrentGameUciList(),
+          turn: game.turn,
+          clocks: { w: clockState.wMs || 0, b: clockState.bMs || 0 },
+        });
+      }
+
       function notifyAiMatchEnd(resultText) {
+        aiLiveMatchId = '';
         if (!pvp.connected) return;
         pvpSend({ type: 'chess_ai_end', resultText: resultText || 'Pertandingan selesai.' });
       }
@@ -10281,35 +10673,61 @@
         pvpSend({ type: 'chess_watch', matchId });
       }
 
+      const spectateRoomTitleEl = document.getElementById('spectateRoomTitle');
+      const spectateRoomMetaEl = document.getElementById('spectateRoomMeta');
+      const spectateRoomStatusPillEl = document.getElementById('spectateRoomStatusPill');
+      const btnSpectateRoomFlip = document.getElementById('btnSpectateRoomFlip');
+      const btnSpectateRoomExit = document.getElementById('btnSpectateRoomExit');
+
       function updateSpectateBanner() {
-        if (!spectateBannerEl) return;
-        spectateBannerEl.classList.toggle('active', spectateState.active);
+        if (spectateBannerEl) {
+          spectateBannerEl.classList.toggle('active', spectateState.active);
+        }
         if (spectateMatchLabelEl) {
           spectateMatchLabelEl.textContent = `${spectateState.white} vs ${spectateState.black} (${spectateState.tcShort})`;
         }
         if (spectateCountLabelEl) {
           spectateCountLabelEl.textContent = `👁️ ${spectateState.spectators || 1}`;
         }
+        if (spectateRoomTitleEl) {
+          spectateRoomTitleEl.textContent = `${spectateState.white} vs ${spectateState.black}`;
+        }
+        if (spectateRoomMetaEl) {
+          const kindLbl = spectateState.kind === 'pvp' ? 'Duel 1v1' : 'VS Mbah Jarwo';
+          spectateRoomMetaEl.textContent = `${kindLbl} • ${spectateState.tcShort || '∞'} • 👁️ ${spectateState.spectators || 1} penonton`;
+        }
+        if (spectateRoomStatusPillEl) {
+          spectateRoomStatusPillEl.textContent = spectateState.ended ? 'Selesai' : 'LIVE';
+          spectateRoomStatusPillEl.classList.toggle('finished', Boolean(spectateState.ended));
+        }
       }
 
       function enterSpectateMode(msg) {
         exitReviewMode(true);
         spectateState.active = true;
+        spectateState.ended = false;
         spectateState.matchId = msg.matchId || '';
         spectateState.kind = msg.kind || 'pvp';
         spectateState.white = msg.white || 'Putih';
         spectateState.black = msg.black || 'Hitam';
         spectateState.tcShort = msg.tcShort || '∞';
         spectateState.spectators = Number(msg.spectators) || 1;
-        spectateState.game = buildGameFromUcis(Array.isArray(msg.moves) ? msg.moves : [], (msg.moves || []).length);
+        const initMoves = Array.isArray(msg.moves) ? msg.moves : [];
+        spectateState.game = buildGameFromUcis(initMoves, initMoves.length);
         flipped = false;
         viewPly = null;
         selectedSq = null;
         legalForSelected = [];
-        resetClockForTC('custom', msg.clocks, msg.baseMs || 0, msg.incMs || 0, msg.tcShort || '∞');
+        const baseMs = Math.max(0, Number(msg.baseMs) || 0);
+        const incMs = Math.max(0, Number(msg.incMs) || 0);
+        resetClockForTC(baseMs > 0 ? 'custom' : 'none', msg.clocks, baseMs, incMs, msg.tcShort || '∞');
+        if (baseMs > 0 && !spectateState.game.getGameStatus().over && (msg.clockRunning || initMoves.length > 0)) {
+          startClockTimer();
+        }
         resultBannerEl.classList.remove('show');
-        setSidebarView('playing');
+        setSidebarView('spectating');
         updateSpectateBanner();
+        resetMatchChat(spectateState.matchId, Array.isArray(msg.chatHistory) ? msg.chatHistory : []);
         renderBoard();
         renderLiveHub();
         setJarwoSpeech(`🔴 Sampean lagi nonton live ${spectateState.white} vs ${spectateState.black}! Kopi disiapkan lur.`);
@@ -10319,18 +10737,39 @@
       function applySpectateMove(msg) {
         if (!spectateState.active || spectateState.matchId !== msg.matchId || !spectateState.game) return;
         const sg = spectateState.game;
+        const expectedPly = Number(msg.ply) || (sg.history.length + 1);
         const legal = sg.generateLegalMoves(false);
-        const match = legal.find(m => moveToUci(m) === msg.uci);
+        const match = (sg.history.length === expectedPly - 1) ? legal.find(m => moveToUci(m) === msg.uci) : null;
         if (match) {
           const snap = sg.commitMove(match);
           if (snap.gaveCheck) SoundFX.play('check');
           else if (match.captured) SoundFX.play('capture');
           else if (match.castle) SoundFX.play('castle');
           else SoundFX.play('move');
+        } else if (Array.isArray(msg.fullMoves) && msg.fullMoves.length > 0) {
+          spectateState.game = buildGameFromUcis(msg.fullMoves, msg.fullMoves.length);
+          SoundFX.play('move');
         }
         if (msg.clocks && typeof msg.clocks.w === 'number') {
           clockState.wMs = Math.max(0, msg.clocks.w);
           clockState.bMs = Math.max(0, msg.clocks.b);
+          clockState.lastTickAt = Date.now();
+        }
+        if (clockState.baseMs > 0 && !spectateState.ended && !spectateState.game.getGameStatus().over && !clockState.running) {
+          startClockTimer();
+        }
+        viewPly = null;
+        renderBoard();
+      }
+
+      function applySpectateSync(msg) {
+        if (!spectateState.active || spectateState.matchId !== msg.matchId) return;
+        const mvList = Array.isArray(msg.moves) ? msg.moves : [];
+        spectateState.game = buildGameFromUcis(mvList, mvList.length);
+        if (msg.clocks && typeof msg.clocks.w === 'number') {
+          clockState.wMs = Math.max(0, msg.clocks.w);
+          clockState.bMs = Math.max(0, msg.clocks.b);
+          clockState.lastTickAt = Date.now();
         }
         viewPly = null;
         renderBoard();
@@ -10338,17 +10777,158 @@
 
       function exitSpectateMode(silent) {
         if (!spectateState.active) return;
+        stopClockTimer();
         spectateState.active = false;
+        spectateState.ended = false;
         spectateState.matchId = '';
         spectateState.game = null;
         if (spectateBannerEl) spectateBannerEl.classList.remove('active');
         pvpSend({ type: 'chess_unwatch' });
         if (!silent) {
           setSidebarView('setup');
+          resetClockForTC(aiTcConfig.key, null, aiTcConfig.mins * 60000, aiTcConfig.inc * 1000, aiTcConfig.short);
           renderBoard();
           renderLiveHub();
           showToast('Keluar dari mode penonton.');
         }
+      }
+
+      if (btnSpectateRoomFlip) {
+        btnSpectateRoomFlip.addEventListener('click', () => {
+          flipped = !flipped;
+          renderBoard();
+        });
+      }
+      if (btnSpectateRoomExit) {
+        btnSpectateRoomExit.addEventListener('click', () => exitSpectateMode(false));
+      }
+
+      // ---- LIVE TABLE CHAT (PEMAIN & PENONTON) ----
+      const btnMovesTabMoves = document.getElementById('btnMovesTabMoves');
+      const btnMovesTabChat = document.getElementById('btnMovesTabChat');
+      const movesTabPaneMoves = document.getElementById('movesTabPaneMoves');
+      const movesTabPaneChat = document.getElementById('movesTabPaneChat');
+      const matchChatUnreadEl = document.getElementById('matchChatUnread');
+      const matchChatListEl = document.getElementById('matchChatList');
+      const matchChatQuickEl = document.getElementById('matchChatQuick');
+      const matchChatFormEl = document.getElementById('matchChatForm');
+      const matchChatInputEl = document.getElementById('matchChatInput');
+
+      const matchChatState = {
+        activeTab: 'moves',
+        matchId: '',
+        messages: [],
+        unread: 0,
+      };
+
+      function getActiveMatchChatId() {
+        if (spectateState.active && spectateState.matchId) return spectateState.matchId;
+        if (gameMode === 'pvp' && pvp.roomCode) return pvp.roomCode;
+        if (gameMode === 'ai' && aiLiveMatchId) return aiLiveMatchId;
+        return matchChatState.matchId || '';
+      }
+
+      function updateMatchChatUnreadBadge() {
+        if (!matchChatUnreadEl) return;
+        matchChatUnreadEl.textContent = matchChatState.unread > 99 ? '99+' : String(matchChatState.unread);
+        matchChatUnreadEl.classList.toggle('has-unread', matchChatState.unread > 0);
+      }
+
+      function setMovesCardTab(tabName) {
+        const next = tabName === 'chat' ? 'chat' : 'moves';
+        matchChatState.activeTab = next;
+        if (btnMovesTabMoves) {
+          btnMovesTabMoves.classList.toggle('active', next === 'moves');
+          btnMovesTabMoves.setAttribute('aria-selected', String(next === 'moves'));
+        }
+        if (btnMovesTabChat) {
+          btnMovesTabChat.classList.toggle('active', next === 'chat');
+          btnMovesTabChat.setAttribute('aria-selected', String(next === 'chat'));
+        }
+        if (movesTabPaneMoves) movesTabPaneMoves.classList.toggle('active', next === 'moves');
+        if (movesTabPaneChat) movesTabPaneChat.classList.toggle('active', next === 'chat');
+        if (next === 'chat') {
+          matchChatState.unread = 0;
+          updateMatchChatUnreadBadge();
+          if (matchChatListEl) matchChatListEl.scrollTop = matchChatListEl.scrollHeight;
+          if (matchChatInputEl) matchChatInputEl.focus();
+        }
+      }
+
+      function renderMatchChatList() {
+        if (!matchChatListEl) return;
+        if (!matchChatState.messages.length) {
+          matchChatListEl.innerHTML = '<div class="match-chat-empty">Belum ada obrolan di meja ini. Sapa pemain atau penonton dulu lur!</div>';
+          return;
+        }
+        matchChatListEl.innerHTML = matchChatState.messages.map(m => {
+          const isPlayer = m.role === 'player';
+          const roleTxt = isPlayer ? (m.color === 'w' ? 'Putih' : (m.color === 'b' ? 'Hitam' : 'Pemain')) : 'Penonton';
+          const d = new Date(Number(m.ts) || Date.now());
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          return `<div class="match-chat-msg${isPlayer ? ' is-player' : ''}">
+            <div class="match-chat-meta">
+              <span class="match-chat-name">${escHubHtml(m.name || 'Warga')}</span>
+              <span class="match-chat-role">${roleTxt}</span>
+              <span class="match-chat-time">${hh}:${mm}</span>
+            </div>
+            <div class="match-chat-text">${escHubHtml(m.text || '')}</div>
+          </div>`;
+        }).join('');
+        matchChatListEl.scrollTop = matchChatListEl.scrollHeight;
+      }
+
+      function resetMatchChat(matchId, historyArr) {
+        matchChatState.matchId = matchId || '';
+        matchChatState.messages = Array.isArray(historyArr) ? historyArr.slice(-40) : [];
+        matchChatState.unread = 0;
+        updateMatchChatUnreadBadge();
+        renderMatchChatList();
+      }
+
+      function handleIncomingMatchChat(payload) {
+        if (!payload || !payload.message) return;
+        const activeId = getActiveMatchChatId();
+        if (activeId && payload.matchId && payload.matchId !== activeId) return;
+        matchChatState.messages.push(payload.message);
+        if (matchChatState.messages.length > 40) matchChatState.messages.shift();
+        renderMatchChatList();
+        if (matchChatState.activeTab !== 'chat') {
+          matchChatState.unread++;
+          updateMatchChatUnreadBadge();
+        }
+      }
+
+      function sendMatchChatText(rawText) {
+        const text = String(rawText || '').trim().slice(0, 200);
+        if (!text) return;
+        const mId = getActiveMatchChatId();
+        if (!pvp.connected || !mId) {
+          showToast('Obrolan meja aktif saat terhubung ke pertandingan live.');
+          return;
+        }
+        pvpSend({ type: 'chess_match_chat', matchId: mId, text });
+      }
+
+      if (btnMovesTabMoves) btnMovesTabMoves.addEventListener('click', () => setMovesCardTab('moves'));
+      if (btnMovesTabChat) btnMovesTabChat.addEventListener('click', () => setMovesCardTab('chat'));
+      if (matchChatQuickEl) {
+        matchChatQuickEl.addEventListener('click', (e) => {
+          const chip = e.target.closest('[data-quick-chat]');
+          if (!chip) return;
+          sendMatchChatText(chip.dataset.quickChat);
+        });
+      }
+      if (matchChatFormEl) {
+        matchChatFormEl.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!matchChatInputEl) return;
+          const val = matchChatInputEl.value.trim();
+          if (!val) return;
+          sendMatchChatText(val);
+          matchChatInputEl.value = '';
+        });
       }
 
       if (btnSpectateFlip) {
