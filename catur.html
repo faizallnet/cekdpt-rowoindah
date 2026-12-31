@@ -4144,6 +4144,45 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
+    /* Sub-tab Riwayat: Personal vs Semua Permainan */
+    .history-subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9px;
+      background: rgba(5, 16, 12, 0.72);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .history-subtab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .history-subtab-btn:hover { color: var(--text-main); }
+    .history-subtab-btn.active {
+      background: rgba(16, 185, 129, 0.22);
+      color: #d1fae5;
+      box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.36);
+    }
+    .history-player-vs {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      color: #ecfdf5;
+    }
   </style>
 </head>
 <body>
@@ -4733,7 +4772,11 @@
             <div id="historyCard">
               <div class="panel-title">
                 <span>Riwayat Pertandingan</span>
-                <button id="btnRefreshHistory" class="mini-link-btn" type="button" title="Muat ulang riwayat akun">↻ Muat</button>
+                <button id="btnRefreshHistory" class="mini-link-btn" type="button" title="Muat ulang riwayat pertandingan">↻ Muat</button>
+              </div>
+              <div class="history-subtabs" role="tablist" aria-label="Filter Riwayat Pertandingan">
+                <button id="btnHistPersonal" class="history-subtab-btn active" type="button" role="tab" aria-selected="true" data-hscope="personal">👤 Personal</button>
+                <button id="btnHistAll" class="history-subtab-btn" type="button" role="tab" aria-selected="false" data-hscope="all">🌍 Semua</button>
               </div>
               <div id="matchHistoryList" class="history-list">
                 <div class="lb-empty">Belum ada pertandingan tersimpan. Selesaikan 1 game untuk bisa di-review!</div>
@@ -10235,10 +10278,39 @@
         } catch (e) {}
       }
 
+      let historyScope = 'personal';
+      let globalMatches = [];
+      let globalHistoryLoaded = false;
+      const btnHistPersonal = document.getElementById('btnHistPersonal');
+      const btnHistAll = document.getElementById('btnHistAll');
+
+      function setHistoryScope(scope) {
+        historyScope = scope === 'all' ? 'all' : 'personal';
+        if (btnHistPersonal) {
+          btnHistPersonal.classList.toggle('active', historyScope === 'personal');
+          btnHistPersonal.setAttribute('aria-selected', String(historyScope === 'personal'));
+        }
+        if (btnHistAll) {
+          btnHistAll.classList.toggle('active', historyScope === 'all');
+          btnHistAll.setAttribute('aria-selected', String(historyScope === 'all'));
+        }
+        renderMatchHistory();
+        if (historyScope === 'all' && !globalHistoryLoaded) {
+          loadGlobalMatchHistory();
+        }
+      }
+
+      if (btnHistPersonal) btnHistPersonal.addEventListener('click', () => setHistoryScope('personal'));
+      if (btnHistAll) btnHistAll.addEventListener('click', () => setHistoryScope('all'));
+
       function renderMatchHistory() {
         if (!matchHistoryListEl) return;
-        if (!savedMatches.length) {
-          matchHistoryListEl.innerHTML = '<div class="lb-empty">Belum ada pertandingan tersimpan. Selesaikan 1 game untuk bisa di-review!</div>';
+        const isAll = historyScope === 'all';
+        const list = isAll ? globalMatches : savedMatches;
+        if (!list.length) {
+          matchHistoryListEl.innerHTML = isAll
+            ? '<div class="lb-empty">Belum ada riwayat permainan global di log Pos Kamling.</div>'
+            : '<div class="lb-empty">Belum ada pertandingan tersimpan. Selesaikan 1 game untuk bisa di-review!</div>';
           return;
         }
         function formatHistoryDate(raw) {
@@ -10257,21 +10329,38 @@
           return str;
         }
         const resLabel = { win: 'Menang', draw: 'Seri', loss: 'Kalah' };
-        matchHistoryListEl.innerHTML = savedMatches.map((m, idx) => {
+        matchHistoryListEl.innerHTML = list.map((m, idx) => {
           const movesCnt = m.uci ? m.uci.split(' ').filter(Boolean).length : 0;
           const rKey = ['win', 'draw', 'loss'].includes(m.result) ? m.result : 'draw';
           const dateTxt = formatHistoryDate(m.date || '');
+          const titleTxt = isAll
+            ? `${escapeHtml(m.player || 'Tamu')} vs ${escapeHtml(m.opponent || 'Mbah Jarwo')}`
+            : `vs ${escapeHtml(m.opponent || 'Mbah Jarwo')}`;
           return `<div class="history-item">
             <div class="history-left">
               <div class="history-top">
                 <span class="history-res ${rKey}">${resLabel[rKey]}</span>
-                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">vs ${escapeHtml(m.opponent || 'Mbah Jarwo')}</span>
+                <span class="history-player-vs" title="${titleTxt}">${titleTxt}</span>
               </div>
               <div class="history-sub">${escapeHtml(m.mode || 'AI')} • ${escapeHtml(m.tcShort || '∞')} • ${movesCnt} langkah${dateTxt ? ' • ' + escapeHtml(dateTxt) : ''}</div>
             </div>
-            <button class="history-rev-btn" data-hidx="${idx}" type="button">Review</button>
+            <button class="history-rev-btn" data-hidx="${idx}" data-hscope="${historyScope}" type="button">Review</button>
           </div>`;
         }).join('');
+      }
+
+      function loadGlobalMatchHistory() {
+        try {
+          fetch(PORTAL_LOG_ENDPOINT + '?action=catur_history&scope=all')
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+              if (!data || !data.ok || !Array.isArray(data.matches)) return;
+              globalMatches = data.matches.slice(0, 40);
+              globalHistoryLoaded = true;
+              if (historyScope === 'all') renderMatchHistory();
+            })
+            .catch(() => {});
+        } catch (e) {}
       }
 
       function loadMatchHistory() {
@@ -10285,19 +10374,22 @@
         renderMatchHistory();
 
         if (onlineUser && onlineUser.username) {
-          fetch(PORTAL_LOG_ENDPOINT + '?action=catur_history&user=' + encodeURIComponent(onlineUser.username))
-            .then(r => r.ok ? r.json() : null)
-            .then(data => {
-              if (!data || !data.ok || !Array.isArray(data.matches)) return;
-              const byId = new Map();
-              data.matches.forEach(m => { if (m && m.id) byId.set(m.id, m); });
-              savedMatches.forEach(m => { if (m && m.id && !byId.has(m.id)) byId.set(m.id, m); });
-              savedMatches = Array.from(byId.values()).slice(0, 25);
-              saveLocalHistory();
-              renderMatchHistory();
-            })
-            .catch(() => {});
+          try {
+            fetch(PORTAL_LOG_ENDPOINT + '?action=catur_history&user=' + encodeURIComponent(onlineUser.username))
+              .then(r => r.ok ? r.json() : null)
+              .then(data => {
+                if (!data || !data.ok || !Array.isArray(data.matches)) return;
+                const byId = new Map();
+                data.matches.forEach(m => { if (m && m.id) byId.set(m.id, m); });
+                savedMatches.forEach(m => { if (m && m.id && !byId.has(m.id)) byId.set(m.id, m); });
+                savedMatches = Array.from(byId.values()).slice(0, 25);
+                saveLocalHistory();
+                if (historyScope === 'personal') renderMatchHistory();
+              })
+              .catch(() => {});
+          } catch (e) {}
         }
+        loadGlobalMatchHistory();
       }
 
       function saveFinishedMatchToHistory(resKey, reasonType, oppName) {
@@ -10307,8 +10399,14 @@
         const now = new Date();
         const pad = n => String(n).padStart(2, '0');
         const dateStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+        const isLoggedIn = Boolean(onlineUser && onlineUser.username && onlineUser.pin);
+        const playerLabel = isLoggedIn ? onlineUser.username : (typeof getPvpPlayerName === 'function' ? getPvpPlayerName() : 'Tamu');
+        const deterministicId = (gameMode === 'pvp' && pvp && pvp.roomCode)
+          ? ('PVP_' + pvp.roomCode + '_' + game.history.length)
+          : ('M' + Date.now());
         const rec = {
-          id: 'M' + Date.now(),
+          id: deterministicId,
+          player: isLoggedIn ? onlineUser.username : (playerLabel + ' (Tamu)'),
           date: dateStr,
           mode: gameMode === 'pvp' ? '1v1 Online' : ('AI ' + level),
           opponent: oppName || 'Mbah Jarwo',
@@ -10324,26 +10422,34 @@
         saveLocalHistory();
         renderMatchHistory();
 
-        if (onlineUser && onlineUser.username && onlineUser.pin) {
+        // Catat SEMUA permainan (baik punya akun maupun tamu) ke Google Sheet CATUR_RIWAYAT
+        try {
+          const payload = {
+            action: 'catur_save_match',
+            isGuest: !isLoggedIn,
+            playerName: playerLabel,
+            matchId: rec.id,
+            mode: rec.mode,
+            opponent: rec.opponent,
+            playerColor: rec.playerColor,
+            tcShort: rec.tcShort,
+            result: rec.result,
+            reason: rec.reason,
+            uci: rec.uci,
+            san: rec.san
+          };
+          if (isLoggedIn) {
+            payload.username = onlineUser.username;
+            payload.pin = onlineUser.pin;
+          }
           fetch(PORTAL_LOG_ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'catur_save_match',
-              username: onlineUser.username,
-              pin: onlineUser.pin,
-              matchId: rec.id,
-              mode: rec.mode,
-              opponent: rec.opponent,
-              playerColor: rec.playerColor,
-              tcShort: rec.tcShort,
-              result: rec.result,
-              reason: rec.reason,
-              uci: rec.uci,
-              san: rec.san
-            })
-          }).catch(() => {});
-        }
+            body: JSON.stringify(payload)
+          })
+            .then(() => { setTimeout(loadGlobalMatchHistory, 1200); })
+            .catch(() => {});
+        } catch (e) {}
       }
 
       // ---- Event Listeners for Replay, Review & History ----
@@ -10411,7 +10517,8 @@
             showToast('🔒 Tidak bisa membuka Review riwayat saat pertandingan aktif berjalan!');
             return;
           }
-          const rec = savedMatches[Number(btn.dataset.hidx)];
+          const srcList = btn.dataset.hscope === 'all' ? globalMatches : savedMatches;
+          const rec = srcList[Number(btn.dataset.hidx)];
           if (!rec || !rec.uci) return;
           const ucis = rec.uci.split(' ').filter(Boolean);
           if (ucis.length < 2) {
