@@ -1022,7 +1022,7 @@
 
     .chess-board {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(9, 1fr);
       grid-template-rows: repeat(8, 1fr);
       width: 100%;
       height: 100%;
@@ -1646,7 +1646,7 @@
 
     .level-ticks {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(9, 1fr);
       gap: 2px;
       margin-top: 2px;
     }
@@ -4183,10 +4183,715 @@
       font-weight: 600;
       color: #ecfdf5;
     }
+
+    /* ============================================================
+       BERANDA ARENA DASHBOARD (HOME) vs RUANG PAPAN FOKUS (ARENA)
+       ============================================================ */
+    .app-shell[data-screen="home"] #mainGrid {
+      display: none !important;
+    }
+    .app-shell[data-screen="home"] #btnBackToHome {
+      display: none !important;
+    }
+    .app-shell[data-screen="arena"] #homeDashboard {
+      display: none !important;
+    }
+    /* Di Ruang Papan Fokus (Arena), sembunyikan kolom kiri Lobby agar papan lega 2 kolom */
+    .app-shell[data-screen="arena"] .left-panel {
+      display: none !important;
+    }
+    @media (min-width: 1024px) {
+      .app-shell[data-screen="arena"] .main-grid {
+        grid-template-columns: minmax(0, 1fr) 368px;
+        grid-template-areas: "board right";
+        max-width: 1040px;
+        margin: 0 auto;
+        gap: 18px;
+      }
+    }
+
+    .home-dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1.72fr) minmax(300px, 1fr);
+      gap: 14px;
+      align-items: start;
+      margin-top: 2px;
+    }
+    .home-main,
+    .home-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .home-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .home-sec-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a7f3d0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .home-sec-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .home-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .home-right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .home-right-stack > .home-card:last-child {
+      flex: 1;
+    }
+    .home-guest-elo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #a7f3d0;
+    }
+    .home-card {
+      background: linear-gradient(160deg, rgba(13, 36, 25, 0.94), rgba(7, 22, 15, 0.96));
+      border: 1px solid rgba(110, 231, 183, 0.18);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .home-card.is-gold {
+      border-color: rgba(230, 192, 92, 0.34);
+    }
+    .home-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .home-card-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .home-card-ico.is-pvp {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.38);
+    }
+    .home-card-h {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #ecfdf5;
+      line-height: 1.2;
+    }
+    .home-card-p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Bot Gentayangan Spotlight & 9-Bot Picker */
+    .ghost-spotlight {
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(4, 15, 11, 0.76);
+      border: 1px solid rgba(110, 231, 183, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ghost-spot-ico {
+      font-size: 1.65rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .ghost-spot-body {
+      min-width: 0;
+      flex: 1;
+    }
+    .ghost-spot-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ghost-spot-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #fef08a;
+    }
+    .ghost-spot-elo {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+    }
+    .ghost-spot-cap {
+      font-size: 0.72rem;
+      color: rgba(214, 236, 225, 0.84);
+      font-style: italic;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .ghost-grid {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(110, 231, 183, 0.16);
+      border-radius: 10px;
+      background: rgba(4, 15, 11, 0.72);
+      overflow: hidden;
+    }
+    .ghost-row {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid rgba(110, 231, 183, 0.12);
+      background: transparent;
+      color: #d1fae5;
+      padding: 8.5px 12px;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 20px 10px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .ghost-row:last-child {
+      border-bottom: none;
+    }
+    .ghost-row:hover {
+      background: rgba(16, 185, 129, 0.11);
+    }
+    .ghost-row.active {
+      background: rgba(251, 191, 36, 0.13);
+      color: #fef08a;
+      box-shadow: inset 3px 0 0 #fbbf24;
+    }
+    .ghost-row-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: rgba(167, 243, 208, 0.55);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .ghost-row.active .ghost-row-num {
+      color: #fde68a;
+    }
+    .ghost-row-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #22c55e;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.75);
+      justify-self: center;
+    }
+    .ghost-row-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.01em;
+    }
+    .ghost-row-elo {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: rgba(167, 243, 208, 0.68);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .ghost-row.active .ghost-row-elo {
+      color: #fde68a;
+    }
+
+    .home-opt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .uni-tc-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      background: rgba(5, 20, 15, 0.86);
+      color: #ecfdf5;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .uni-tc-trigger:hover {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.62);
+    }
+    .uni-tc-trigger.is-full {
+      width: 100%;
+      padding: 8px 11px;
+    }
+    .uni-tc-trigger.is-flex {
+      flex: 1;
+      min-width: 120px;
+    }
+    .uni-tc-caret {
+      font-size: 0.68rem;
+      color: #6ee7b7;
+      opacity: 0.85;
+    }
+    .home-level-meter-wrap {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(110, 231, 183, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .home-level-meter-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #fde68a;
+    }
+    .home-level-meter-tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fef08a;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    #homeLevelMeterCard .level-meter-top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    #homeLevelMeterCard .level-meter-left {
+      width: 100%;
+    }
+    #homeLevelMeterCard .level-name {
+      white-space: nowrap;
+      overflow: visible;
+    }
+    #homeLevelMeterCard .level-desc {
+      max-width: 100%;
+      width: 100%;
+      text-align: left;
+      white-space: normal;
+      line-height: 1.38;
+      min-height: 2.76em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      opacity: 0.84;
+    }
+    .uni-tc-modal-box {
+      width: min(440px, 94vw);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, rgba(10, 32, 24, 0.98), rgba(6, 20, 15, 0.99));
+      border: 1px solid rgba(110, 231, 183, 0.28);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .uni-tc-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(110, 231, 183, 0.14);
+    }
+    .uni-tc-modal-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ecfdf5;
+    }
+    .uni-tc-modal-sub {
+      font-size: 0.72rem;
+      color: rgba(167, 243, 208, 0.72);
+      margin-top: 1px;
+    }
+    .uni-tc-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .uni-tc-group-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #a7f3d0;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .uni-tc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .uni-tc-btn {
+      border: 1px solid rgba(110, 231, 183, 0.18);
+      background: rgba(5, 18, 13, 0.8);
+      color: #d1fae5;
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .uni-tc-btn:hover {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .uni-tc-btn.active {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #34d399;
+      color: #ecfdf5;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35);
+    }
+    .uni-tc-btn strong {
+      font-size: 0.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .uni-tc-btn span {
+      font-size: 0.62rem;
+      color: rgba(167, 243, 208, 0.7);
+    }
+    .uni-tc-custom-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      background: rgba(4, 15, 11, 0.72);
+      border: 1px solid rgba(110, 231, 183, 0.14);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    @media (max-width: 480px) {
+      .uni-tc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .home-chip-btn {
+      border: 1px solid rgba(110, 231, 183, 0.2);
+      background: rgba(5, 18, 13, 0.78);
+      color: #a7c2b5;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .home-chip-btn.active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #ecfdf5;
+    }
+    .home-cta-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(251, 191, 36, 0.52);
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.26), rgba(251, 191, 36, 0.18));
+      color: #fef08a;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: filter 0.14s ease, transform 0.1s ease;
+    }
+    .home-cta-btn:hover { filter: brightness(1.12); }
+    .home-cta-btn.is-emerald {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #042116;
+    }
+    .home-pvp-banner {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(5, 18, 13, 0.78);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      font-size: 0.75rem;
+      color: #d1fae5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .home-join-row {
+      display: flex;
+      gap: 6px;
+    }
+    .home-join-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(4, 15, 11, 0.84);
+      color: #ecfdf5;
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      outline: none;
+    }
+    .home-join-input:focus { border-color: rgba(52, 211, 153, 0.55); }
+    .home-open-rooms {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+    .home-open-room-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: rgba(16, 48, 34, 0.62);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      font-size: 0.73rem;
+      color: #ecfdf5;
+    }
+
+    /* Meja Live Grid */
+    .home-live-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .home-live-card {
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(5, 18, 13, 0.82);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .home-live-mini-board {
+      width: 54px;
+      height: 54px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      background:
+        repeating-conic-gradient(#d7e6d5 0% 25%, #4d7d5f 0% 50%) 50% / 13.5px 13.5px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    .home-live-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .home-live-names {
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: #ecfdf5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .home-live-meta {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .home-live-watch-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 113, 113, 0.48);
+      background: rgba(239, 68, 68, 0.18);
+      color: #fee2e2;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .home-live-watch-btn:hover { background: rgba(239, 68, 68, 0.34); }
+
+    /* Warga Online Strip on Home */
+    .home-online-search {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(4, 15, 11, 0.8);
+      color: #ecfdf5;
+      font-size: 0.72rem;
+      width: 148px;
+      outline: none;
+    }
+    .home-online-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 7px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    /* Right Side: Juara Ronda & Statistik + Tabbed Top 10 / Riwayat */
+    .home-champ-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .home-champ-av {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #fffbeb;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .home-champ-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .home-stat-mini {
+      padding: 6px 4px;
+      border-radius: 8px;
+      background: rgba(4, 15, 11, 0.76);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .home-stat-mini strong {
+      display: block;
+      font-size: 0.86rem;
+      color: #ecfdf5;
+    }
+    .home-stat-mini span {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+    }
+    .home-side-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(4, 15, 11, 0.78);
+      border: 1px solid var(--border);
+    }
+    .home-side-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .home-side-tab.active {
+      background: rgba(16, 185, 129, 0.22);
+      color: #d1fae5;
+      box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.36);
+    }
+    .home-side-pane { display: none; }
+    .home-side-pane.active { display: block; }
+    .home-side-list {
+      max-height: 295px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (max-width: 980px) {
+      .home-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .home-quick-grid,
+      .home-live-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      .ghost-row {
+        padding: 7px 10px;
+      }
+      .home-online-search {
+        width: 118px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div id="appShell" class="app-shell" data-screen="home">
     <!-- Topbar (Symmetric 3-Column Glass) -->
     <header class="topbar">
       <div class="brand">
@@ -4220,6 +4925,12 @@
       </div>
 
       <div class="topbar-actions">
+        <button id="btnBackToHome" class="icon-btn" type="button" title="Kembali ke Beranda Arena Catur">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span class="btn-label">Lobby</span>
+        </button>
         <a href="https://rowoindah.my.id/" class="icon-btn" title="Kembali ke Beranda Rowoindah">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>
@@ -4253,6 +4964,173 @@
         </button>
       </div>
     </header>
+
+    <!-- BERANDA ARENA CATUR POS KAMLING (HOME DASHBOARD) -->
+    <section id="homeDashboard" class="home-dashboard" aria-label="Beranda Arena Catur Pos Kamling">
+      <div class="home-main">
+        <div class="home-quick-grid">
+          <!-- Kolom Kiri: Lawan Bot Gentayangan (Tabel 1-9 + Level Meter Mbah Jarwo menyatu) -->
+          <div class="home-card is-gold">
+            <div class="home-card-head">
+              <div class="home-card-ico" aria-hidden="true">👻</div>
+              <div>
+                <div class="home-card-h">Lawan Bot Gentayangan</div>
+                <div class="home-card-p">9 Level ELO • Tuyul sampai Final Boss Mbah Jarwo</div>
+              </div>
+            </div>
+
+            <div id="homeGhostGrid" class="ghost-grid" role="group" aria-label="Pilih Bot Gentayangan Lv 1 sampai 9"></div>
+
+            <!-- Level Meter Mbah Jarwo (menyatu langsung dengan tabel Bot 1-9, tanpa teks dobel) -->
+            <div class="home-level-meter-wrap" style="margin-top:0;padding-top:6px;">
+              <div class="home-level-meter-title">
+                <span>☕ Level Meter Mbah Jarwo</span>
+                <span id="homeLevelMeterEngineTag" class="home-level-meter-tag">ELO 1150</span>
+              </div>
+              <div id="homeLevelMeterCard" class="level-meter-card">
+                <div class="level-meter-top">
+                  <div class="level-meter-left">
+                    <span id="homeAiLevelBadge" class="level-badge">Lv. 4</span>
+                    <span id="homeAiLevelName" class="level-name">Kuntilanak</span>
+                  </div>
+                  <span id="homeAiLevelDesc" class="level-desc">Tiap makan perwira langsung ketawa...</span>
+                </div>
+                <div class="level-slider-wrap">
+                  <input id="homeAiLevelSlider" class="level-slider" type="range" min="1" max="9" step="1" value="4" aria-label="Level Meter Mbah Jarwo 1 sampai 9" />
+                </div>
+                <div class="level-ticks" role="group" aria-label="Pintasan Level Meter 1 sampai 9">
+                  <button class="level-tick home-level-tick" data-hlvl="1" type="button">1</button>
+                  <button class="level-tick home-level-tick" data-hlvl="2" type="button">2</button>
+                  <button class="level-tick home-level-tick" data-hlvl="3" type="button">3</button>
+                  <button class="level-tick home-level-tick active" data-hlvl="4" type="button">4</button>
+                  <button class="level-tick home-level-tick" data-hlvl="5" type="button">5</button>
+                  <button class="level-tick home-level-tick" data-hlvl="6" type="button">6</button>
+                  <button class="level-tick home-level-tick" data-hlvl="7" type="button">7</button>
+                  <button class="level-tick home-level-tick" data-hlvl="8" type="button">8</button>
+                  <button class="level-tick home-level-tick" data-hlvl="9" type="button">9</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="home-opt-row">
+              <button id="homeSideW" class="home-chip-btn active" type="button" data-hside="w">♔ Putih</button>
+              <button id="homeSideB" class="home-chip-btn" type="button" data-hside="b">♚ Hitam</button>
+              <button id="btnHomeAiTimer" class="uni-tc-trigger is-flex" type="button" data-open-tc="ai" title="Pilih Mode Timer (Bullet, Blitz, Rapid, Klasik, Bebas)">
+                <span id="homeAiTimerLabel">⏱️ Bebas (∞)</span>
+                <span class="uni-tc-caret" aria-hidden="true">▾</span>
+              </button>
+            </div>
+
+            <button id="btnHomeFightBot" class="home-cta-btn" type="button">
+              <span>⚔️ Tantang Kuntilanak</span>
+            </button>
+          </div>
+
+          <!-- Kolom Kanan: 2 Kartu Bertumpuk Rapi (Duel 1 vs 1 Online + Meja Live Sekarang) -->
+          <div class="home-right-stack">
+            <div class="home-card">
+              <div class="home-card-head">
+                <div class="home-card-ico is-pvp" aria-hidden="true">⚡</div>
+                <div>
+                  <div class="home-card-h">Duel 1 vs 1 Online</div>
+                  <div class="home-card-p">Smart Match otomatis atau undang teman via link WA</div>
+                </div>
+              </div>
+
+              <div class="home-pvp-banner">
+                <span id="homePvpStatusTxt">🟢 Menghubungkan ke Arena...</span>
+                <span id="homeOpenRoomsBadge" style="font-weight:700;color:#fde68a;">0 meja</span>
+              </div>
+
+              <button id="btnHomePvpTimer" class="uni-tc-trigger is-full" type="button" data-open-tc="pvp" title="Pilih Mode Timer Duel (Bullet, Blitz, Rapid, Klasik, Bebas)">
+                <span id="homePvpTimerLabel">⏱️ Timer Duel: Kilat (3+2)</span>
+                <span class="uni-tc-caret" aria-hidden="true">Pilih Mode ▾</span>
+              </button>
+
+              <button id="btnHomeSmartPvp" class="home-cta-btn is-emerald" type="button">
+                <span>⚔️ Cari / Buat Meja Duel</span>
+              </button>
+
+              <div class="home-join-row">
+                <input id="homeJoinCodeInput" class="home-join-input" type="text" maxlength="8" placeholder="Kode meja (misal: AB12)" />
+                <button id="btnHomeJoinCode" class="ctrl-btn" type="button" style="padding:7px 12px;font-size:0.75rem;">Gabung</button>
+              </div>
+
+              <div id="homeOpenRoomsList" class="home-open-rooms"></div>
+            </div>
+
+            <!-- Meja Live Sekarang (langsung di bawah Duel 1v1 agar seimbang tanpa ruang kosong) -->
+            <div class="home-card">
+              <div class="home-sec-head" style="margin-bottom:0;">
+                <span class="home-sec-title">🔴 Meja Live Sekarang (<span id="homeLiveCountNum">0</span>)</span>
+                <button id="btnHomeRefreshLive" class="mini-link-btn" type="button">↻ Segarkan</button>
+              </div>
+              <div id="homeLiveGrid" class="home-live-grid" style="grid-template-columns:minmax(0,1fr);">
+                <div class="lb-empty">Belum ada meja live — mulai tantang Bot atau ajak duel warga online!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warga Online -->
+        <div class="home-card">
+          <div class="home-sec-head" style="margin-bottom:0;">
+            <span class="home-sec-title">👥 Warga Online (<span id="homeOnlineCountNum">0</span>)</span>
+            <input id="homeOnlineSearch" class="home-online-search" type="search" placeholder="Cari warga..." aria-label="Cari warga online" />
+          </div>
+          <div id="homeOnlineGrid" class="home-online-grid">
+            <div class="lb-empty" style="grid-column:1/-1;">Menghubungkan ke Pos Kamling Live...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar on Home: Juara Ronda & Statistik + Top 10 / Riwayat -->
+      <aside class="home-side">
+        <div id="homeChampCard" class="home-card is-gold">
+          <div class="home-sec-head" style="margin-bottom:0;">
+            <span id="homeChampHeading" class="home-sec-title">👑 Juara Ronda &amp; Statistik</span>
+            <button id="btnHomeChampAction" class="mini-link-btn" type="button">Masuk</button>
+          </div>
+          <div class="home-champ-row">
+            <div id="homeChampAv" class="home-champ-av">👑</div>
+            <div style="min-width:0;flex:1;">
+              <div id="homeChampName" style="font-size:0.94rem;font-weight:800;color:#fef08a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Memuat Juara...</div>
+              <div id="homeChampSub" style="font-size:0.72rem;color:var(--text-muted);">Masuk akun untuk catat poin &amp; naik peringkat</div>
+            </div>
+          </div>
+          <div class="home-champ-stats">
+            <div class="home-stat-mini"><strong id="homeStatPts">1000</strong><span>ELO</span></div>
+            <div class="home-stat-mini"><strong id="homeStatWin">0</strong><span>Menang</span></div>
+            <div class="home-stat-mini"><strong id="homeStatWr">0%</strong><span>Win Rate</span></div>
+            <div class="home-stat-mini"><strong id="homeStatTot">0</strong><span>Main</span></div>
+          </div>
+          <div id="homeGuestEloBadge" class="home-guest-elo-pill" style="display:none;"></div>
+        </div>
+
+        <div class="home-card">
+          <div class="home-side-tabs" role="tablist" aria-label="Klasemen dan Riwayat">
+            <button id="btnHomeTabRank" class="home-side-tab active" type="button" role="tab" aria-selected="true">🏆 Top 10</button>
+            <button id="btnHomeTabHist" class="home-side-tab" type="button" role="tab" aria-selected="false">📜 Riwayat</button>
+          </div>
+
+          <div id="homePaneRank" class="home-side-pane active">
+            <div id="homeLbList" class="home-side-list">
+              <div class="lb-empty">Memuat peringkat Pos Kamling...</div>
+            </div>
+          </div>
+
+          <div id="homePaneHist" class="home-side-pane">
+            <div class="history-subtabs" role="tablist" aria-label="Filter Riwayat Beranda">
+              <button id="btnHomeHistPersonal" class="history-subtab-btn active" type="button">👤 Personal</button>
+              <button id="btnHomeHistAll" class="history-subtab-btn" type="button">🌍 Semua</button>
+            </div>
+            <div id="homeHistList" class="home-side-list">
+              <div class="lb-empty">Belum ada riwayat pertandingan.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
 
     <main id="mainGrid" class="main-grid" data-view="setup">
       <!-- Left: Jarwo (or Review Commentary in Review Mode) + Board -->
@@ -4381,9 +5259,9 @@
                 <span id="aiLevelDesc" class="level-desc">Ronda malam santai</span>
               </div>
               <div class="level-slider-wrap">
-                <input id="aiLevelSlider" class="level-slider" type="range" min="1" max="8" step="1" value="4" aria-label="Pilih Level Mbah Jarwo 1 sampai 8" />
+                <input id="aiLevelSlider" class="level-slider" type="range" min="1" max="9" step="1" value="4" aria-label="Pilih Bot Gentayangan Lv 1 sampai 9" />
               </div>
-              <div class="level-ticks" role="group" aria-label="Pintasan Level 1 sampai 8">
+              <div class="level-ticks" role="group" aria-label="Pintasan Level 1 sampai 9">
                 <button class="level-tick" data-lvl="1" type="button">1</button>
                 <button class="level-tick" data-lvl="2" type="button">2</button>
                 <button class="level-tick" data-lvl="3" type="button">3</button>
@@ -4392,6 +5270,7 @@
                 <button class="level-tick" data-lvl="6" type="button">6</button>
                 <button class="level-tick" data-lvl="7" type="button">7</button>
                 <button class="level-tick" data-lvl="8" type="button">8</button>
+                <button class="level-tick" data-lvl="9" type="button">9</button>
               </div>
             </div>
 
@@ -4882,6 +5761,20 @@
   </div>
 
   <!-- Profile & Stats Modal -->
+  <!-- Universal Timer Picker Modal (Bullet, Blitz, Rapid, Klasik, Bebas, Kostum) -->
+  <div id="universalTcModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="uniTcModalTitle">
+    <div class="uni-tc-modal-box">
+      <div class="uni-tc-modal-head">
+        <div>
+          <div id="uniTcModalTitle" class="uni-tc-modal-title">⏱️ Pilih Mode Timer</div>
+          <div id="uniTcModalSub" class="uni-tc-modal-sub">Bullet, Blitz, Rapid, Klasik, atau Bebas</div>
+        </div>
+        <button id="btnCloseUniTcModal" class="ctrl-btn" type="button" style="padding:5px 10px;font-size:0.74rem;">✕ Tutup</button>
+      </div>
+      <div id="uniTcModalBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  </div>
+
   <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
     <div class="modal-card profile-card-pro">
       <button id="btnCloseProfileX" class="auth-close-x" type="button" aria-label="Tutup profil">
@@ -5874,21 +6767,22 @@
       }
 
       const AI_LEVEL_PROFILES = {
-        1: { num: 1, name: 'Sangat Mudah', short: 'Sangat Mudah', desc: 'Baru pegang bidak', tier: 'santai', color: '#34d399', glow: 'rgba(52,211,153,0.36)', bookProb: 0.25, depth: 1, quiesce: false, pool: 6, topProb: 0.35, cpBand: 160, delay: 290 },
-        2: { num: 2, name: 'Mudah', short: 'Mudah', desc: 'Santai sambil ngopi', tier: 'santai', color: '#2dd4bf', glow: 'rgba(45,212,191,0.36)', bookProb: 0.48, depth: 1, quiesce: false, pool: 4, topProb: 0.58, cpBand: 110, delay: 330 },
-        3: { num: 3, name: 'Cukup', short: 'Cukup', desc: 'Pemanasan sore', tier: 'ronda', color: '#38bdf8', glow: 'rgba(56,189,248,0.36)', bookProb: 0.68, depth: 2, quiesce: true, pool: 4, topProb: 0.62, cpBand: 75, delay: 370 },
-        4: { num: 4, name: 'Sedang', short: 'Sedang', desc: 'Ronda malam santai', tier: 'ronda', color: '#fbbf24', glow: 'rgba(251,191,36,0.36)', bookProb: 0.85, depth: 2, quiesce: true, pool: 3, topProb: 0.72, cpBand: 38, delay: 410 },
-        5: { num: 5, name: 'Lumayan', short: 'Lumayan', desc: 'Mulai baca taktik', tier: 'ronda', color: '#fb923c', glow: 'rgba(251,146,60,0.38)', bookProb: 0.92, depth: 2, quiesce: true, pool: 2, topProb: 0.82, cpBand: 18, delay: 440 },
-        6: { num: 6, name: 'Sulit', short: 'Sulit', desc: 'Jagoan pos kamling', tier: 'serius', color: '#f87171', glow: 'rgba(248,113,113,0.40)', bookProb: 0.96, depth: 3, quiesce: true, pool: 2, topProb: 0.88, cpBand: 22, delay: 470 },
-        7: { num: 7, name: 'Sangat Sulit', short: 'Sangat Sulit', desc: 'Master warung kopi', tier: 'serius', color: '#f43f5e', glow: 'rgba(244,63,94,0.44)', bookProb: 1.0, depth: 3, quiesce: true, pool: 2, topProb: 0.94, cpBand: 8, delay: 500 },
-        8: { num: 8, name: 'Mode Dukun 🔮', short: 'Mode Dukun', desc: 'Sakti mandraguna', tier: 'serius', color: '#c084fc', glow: 'rgba(192,132,252,0.52)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 1.0, cpBand: 0, delay: 520 }
+        1: { num: 1, icon: '👶', botName: 'Tuyul', elo: 400, name: 'Tuyul', short: 'Tuyul', desc: 'Cuma doyan nyolong pion, lupa jaga rajanya sendiri.', tier: 'santai', color: '#34d399', glow: 'rgba(52,211,153,0.36)', bookProb: 0.25, depth: 1, quiesce: false, pool: 6, topProb: 0.35, cpBand: 160, delay: 290 },
+        2: { num: 2, icon: '👻', botName: 'Pocong', elo: 650, name: 'Pocong', short: 'Pocong', desc: 'Hobinya main kuda lompat-lompat, sering kejengkang di tengah papan.', tier: 'santai', color: '#2dd4bf', glow: 'rgba(45,212,191,0.36)', bookProb: 0.45, depth: 1, quiesce: false, pool: 4, topProb: 0.56, cpBand: 115, delay: 330 },
+        3: { num: 3, icon: '🕯️', botName: 'Sundel Bolong', elo: 900, name: 'Sundel Bolong', short: 'Sundel Bolong', desc: 'Pertahanannya bolong di belakang, tapi kalau lengah bikin kaget.', tier: 'ronda', color: '#38bdf8', glow: 'rgba(56,189,248,0.36)', bookProb: 0.65, depth: 2, quiesce: true, pool: 4, topProb: 0.62, cpBand: 75, delay: 370 },
+        4: { num: 4, icon: '🌙', botName: 'Kuntilanak', elo: 1150, name: 'Kuntilanak', short: 'Kuntilanak', desc: 'Tiap makan perwira langsung ketawa... awas kena skak dadakan!', tier: 'ronda', color: '#fbbf24', glow: 'rgba(251,191,36,0.36)', bookProb: 0.82, depth: 2, quiesce: true, pool: 3, topProb: 0.72, cpBand: 40, delay: 400 },
+        5: { num: 5, icon: '👹', botName: 'Gendruwo', elo: 1400, name: 'Gendruwo', short: 'Gendruwo', desc: 'Penunggu beringin pos ronda, mainnya kasar suka dobrak tengah.', tier: 'ronda', color: '#fb923c', glow: 'rgba(251,146,60,0.38)', bookProb: 0.90, depth: 2, quiesce: true, pool: 2, topProb: 0.82, cpBand: 20, delay: 430 },
+        6: { num: 6, icon: '🦇', botName: 'Wewe Gombel', elo: 1650, name: 'Wewe Gombel', short: 'Wewe Gombel', desc: 'Bidakmu bakal diculik satu-satu kalau mainnya nggak rapi pas magrib.', tier: 'serius', color: '#f87171', glow: 'rgba(248,113,113,0.40)', bookProb: 0.95, depth: 3, quiesce: true, pool: 2, topProb: 0.88, cpBand: 22, delay: 460 },
+        7: { num: 7, icon: '🧌', botName: 'Grandong', elo: 1900, name: 'Grandong', short: 'Grandong', desc: 'Tampang sangar, langkahnya bikin merinding—sekali kejepit susah lolos.', tier: 'serius', color: '#f43f5e', glow: 'rgba(244,63,94,0.44)', bookProb: 0.98, depth: 3, quiesce: true, pool: 2, topProb: 0.93, cpBand: 10, delay: 480 },
+        8: { num: 8, icon: '🧙‍♀️', botName: 'Mak Lampir', elo: 2100, name: 'Mak Lampir', short: 'Mak Lampir', desc: 'Taktiknya licik penuh tipu daya, sekali blunder diketawain se-RT.', tier: 'serius', color: '#e879f9', glow: 'rgba(232,121,249,0.48)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 0.97, cpBand: 4, delay: 500 },
+        9: { num: 9, icon: '☕', botName: 'Mbah Jarwo', elo: 2350, name: 'Mbah Jarwo', short: 'Mbah Jarwo', desc: 'Penjaga Pos Kamling sejati. Kopi belum habis, rajamu sudah dikepung.', tier: 'serius', color: '#c084fc', glow: 'rgba(192,132,252,0.52)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 1.0, cpBand: 0, delay: 520 }
       };
 
       function pickAIMove(game, level, levelNum) {
         const legal = game.generateLegalMoves(false);
         if (legal.length === 0) return null;
 
-        const num = Math.max(1, Math.min(8, Number(levelNum) || (level === 'santai' ? 2 : (level === 'serius' ? 7 : 4))));
+        const num = Math.max(1, Math.min(9, Number(levelNum) || (level === 'santai' ? 2 : (level === 'serius' ? 7 : 4))));
         const prof = AI_LEVEL_PROFILES[num] || AI_LEVEL_PROFILES[4];
 
         // 1. Check Opening Book "Gaya Jarwo"
@@ -6038,6 +6932,111 @@
       let pendingPromo = null;
       let matchEnded = false;
       let scoreSubmittedThisMatch = false;
+      let usedUndoThisMatch = false;
+
+      // ============================================================
+      // SISTEM ELO RATING PRESISI & ANTI-FARMING (AKUN 1000 / TAMU 800)
+      // ============================================================
+      const GUEST_ELO_KEY = 'rowoindah_guest_elo_v1';
+      function loadGuestEloState() {
+        try {
+          const raw = localStorage.getItem(GUEST_ELO_KEY);
+          if (raw) {
+            const d = JSON.parse(raw);
+            if (d && typeof d.elo === 'number') {
+              return {
+                elo: Math.max(200, Math.round(d.elo)),
+                games: Math.max(0, Number(d.games) || 0),
+                botDaily: (d.botDaily && typeof d.botDaily === 'object') ? d.botDaily : {}
+              };
+            }
+          }
+        } catch (e) {}
+        return { elo: 800, games: 0, botDaily: {} };
+      }
+      let guestEloState = loadGuestEloState();
+      function saveGuestEloState() {
+        try { localStorage.setItem(GUEST_ELO_KEY, JSON.stringify(guestEloState)); } catch (e) {}
+      }
+      function getTodayEloDateKey() {
+        const d = new Date();
+        return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+      }
+      function calculateEloDelta(opts) {
+        const myElo = Math.max(200, parseInt(opts.myElo, 10) || 1000);
+        const oppElo = Math.max(200, parseInt(opts.oppElo, 10) || 1000);
+        const gamesPlayed = Math.max(0, parseInt(opts.gamesPlayed, 10) || 0);
+        const plyCount = Math.max(0, parseInt(opts.plyCount, 10) || 0);
+        const result = String(opts.result || 'loss').toLowerCase();
+        const mode = String(opts.mode || 'ai').toLowerCase();
+        const usedUndo = !!opts.usedUndo;
+        const oppIsGuest = !!opts.oppIsGuest;
+        const botDailyWins = Math.max(0, parseInt(opts.botDailyWins, 10) || 0);
+
+        if (plyCount < 12) {
+          return { rated: false, delta: 0, newElo: myElo, reason: 'Unrated (< 6 langkah)' };
+        }
+        if (mode === 'ai' && usedUndo) {
+          return { rated: false, delta: 0, newElo: myElo, reason: 'Unrated (pakai Undo)' };
+        }
+        const s = result === 'win' ? 1 : (result === 'draw' ? 0.5 : 0);
+        const expected = 1 / (1 + Math.pow(10, (oppElo - myElo) / 400));
+        const kBase = gamesPlayed < 10 ? 40 : (myElo >= 2000 ? 16 : 24);
+        const weight = (mode === 'pvp' && !oppIsGuest) ? 1.0 : 0.5;
+        let rawDelta = Math.round(kBase * weight * (s - expected));
+        let reason = '';
+
+        if (mode === 'ai' && result === 'win') {
+          if ((myElo - oppElo) > 250) {
+            return { rated: false, delta: 0, newElo: myElo, reason: 'Bot terlalu mudah (>250 ELO di bawah)' };
+          }
+          if (botDailyWins >= 3) {
+            return { rated: false, delta: 0, newElo: myElo, reason: 'Batas 3x rated/hari untuk bot ini' };
+          }
+          const botCap = Math.max(myElo, oppElo + 100);
+          if ((myElo + rawDelta) > botCap) {
+            rawDelta = Math.max(0, botCap - myElo);
+            if (rawDelta === 0) reason = 'Batas ELO bot tercapai (naikkan level)';
+          }
+        }
+        const newElo = Math.max(200, myElo + rawDelta);
+        return { rated: true, delta: newElo - myElo, newElo, reason };
+      }
+      function formatEloDisplay(eloVal, isProvisional) {
+        const val = Math.max(200, Math.round(Number(eloVal) || 1000));
+        return isProvisional ? (val + '?') : String(val);
+      }
+      function applyGuestEloMatchResult(resKey, isPvP) {
+        const prof = getActiveBotProfile();
+        const mode = isPvP ? 'pvp' : 'ai';
+        const oppElo = isPvP ? 900 : (prof ? prof.elo : 1150);
+        const dKey = getTodayEloDateKey() + '_lv' + aiLevelNum;
+        const dailyWins = Number(guestEloState.botDaily[dKey] || 0);
+        const calc = calculateEloDelta({
+          myElo: guestEloState.elo,
+          oppElo: oppElo,
+          gamesPlayed: guestEloState.games,
+          plyCount: game.history.length,
+          result: resKey,
+          mode: mode,
+          usedUndo: usedUndoThisMatch,
+          oppIsGuest: true,
+          botDailyWins: dailyWins
+        });
+        if (calc.rated) {
+          guestEloState.elo = calc.newElo;
+          guestEloState.games += 1;
+          if (mode === 'ai' && resKey === 'win' && calc.delta > 0) {
+            guestEloState.botDaily[dKey] = dailyWins + 1;
+          }
+          saveGuestEloState();
+          const sign = calc.delta >= 0 ? '+' : '';
+          showToast(`Tamu ELO ${sign}${calc.delta} → ${formatEloDisplay(guestEloState.elo, guestEloState.games < 10)}`);
+        } else if (calc.reason) {
+          showToast(`ELO ${calc.reason}`);
+        }
+        if (typeof renderHomeChampCard === 'function') renderHomeChampCard();
+      }
       let gameStage = 'setup'; // 'setup' | 'playing' | 'finished'
       let reviewReturnView = 'setup';
       const sidePanelEl = document.getElementById('sidePanel');
@@ -6047,9 +7046,17 @@
       const aiRoomMetaEl = document.getElementById('aiRoomMeta');
       const aiRoomStatusPillEl = document.getElementById('aiRoomStatusPill');
 
+      function getActiveBotProfile() {
+        return AI_LEVEL_PROFILES[aiLevelNum] || AI_LEVEL_PROFILES[4];
+      }
+
       function updateAiRoomHeader() {
-        const prof = AI_LEVEL_PROFILES[aiLevelNum] || AI_LEVEL_PROFILES[4];
-        if (aiRoomTitleEl) aiRoomTitleEl.textContent = 'VS Mbah Jarwo • Lv.' + prof.num + ' ' + prof.short;
+        const prof = getActiveBotProfile();
+        if (aiRoomTitleEl) aiRoomTitleEl.textContent = `${prof.icon || '👻'} VS ${prof.botName} • Lv.${prof.num}`;
+        const jNameEl = document.getElementById('jarwoNameLabel');
+        if (jNameEl && gameMode === 'ai' && !(spectateState && spectateState.active)) {
+          jNameEl.textContent = `${prof.icon || '☕'} ${prof.botName} • Lv.${prof.num} (ELO ${prof.elo})`;
+        }
         if (aiRoomMetaEl) {
           const sideLabel = playerColor === 'w' ? 'Putih' : 'Hitam';
           const tcLabel = aiTcConfig.key === 'none' ? 'Bebas (∞)' : ((TC_CATEGORIES[aiTcConfig.key]?.label || 'Kostum') + ' ' + aiTcConfig.short);
@@ -6067,8 +7074,48 @@
 
       const mainGridEl = document.getElementById('mainGrid');
 
+      const appShellEl = document.getElementById('appShell');
+      const btnBackToHome = document.getElementById('btnBackToHome');
+
+      function setAppScreen(screen) {
+        const next = screen === 'arena' ? 'arena' : 'home';
+        if (appShellEl) appShellEl.dataset.screen = next;
+        if (next === 'home' && typeof renderHomeDashboard === 'function') {
+          renderHomeDashboard();
+        }
+      }
+
+      if (btnBackToHome) {
+        btnBackToHome.addEventListener('click', () => {
+          if (typeof spectateState !== 'undefined' && spectateState.active) {
+            exitSpectateMode(false);
+            setAppScreen('home');
+            return;
+          }
+          if (reviewState && reviewState.active) {
+            exitReviewMode(false);
+            setAppScreen('home');
+            return;
+          }
+          if (gameMode === 'pvp' && pvp.state === 'playing' && !matchEnded) {
+            showToast('Selesaikan atau Menyerah dulu dari duel 1v1 sebelum ke Lobby.');
+            return;
+          }
+          if (gameMode === 'pvp' && pvp.state === 'waiting') {
+            pvpSend({ type: 'chess_leave' });
+            pvp.state = 'idle';
+            pvp.roomCode = '';
+          }
+          returnToSetupLobby();
+          setAppScreen('home');
+        });
+      }
+
       function setSidebarView(view) {
         if (mainGridEl) mainGridEl.dataset.view = view;
+        if (view === 'playing' || view === 'spectating' || view === 'review') {
+          setAppScreen('arena');
+        }
         const boardColEl = document.querySelector('.board-column');
         if (boardColEl) {
           boardColEl.classList.toggle('is-spectating', view === 'spectating');
@@ -6093,6 +7140,7 @@
         gameStage = 'setup';
         matchEnded = false;
         scoreSubmittedThisMatch = false;
+        usedUndoThisMatch = false;
         game.reset();
         flipped = playerColor === 'b';
         selectedSq = null;
@@ -6101,7 +7149,8 @@
         openingBadgeEl.style.display = 'none';
         resetClockForTC(aiTcConfig.key, null, aiTcConfig.mins * 60000, aiTcConfig.inc * 1000, aiTcConfig.short);
         setSidebarView('setup');
-        setJarwoSpeech('Pilih level, warna bidak, dan format waktu di panel kanan — lalu klik Mulai Main kalau sudah siap!');
+        setAppScreen('home');
+        setJarwoSpeech('Pilih Bot Gentayangan atau ajak duel warga online di Beranda!');
         renderBoard();
       }
 
@@ -6460,7 +7509,7 @@
             : 'Sampean';
           const oppLabel = (gameMode === 'pvp')
             ? (pvp.opponentName || 'Menunggu Lawan')
-            : 'Mbah Jarwo';
+            : (getActiveBotProfile().botName + ' (Lv.' + getActiveBotProfile().num + ')');
           topNameEl.textContent = (isTopPlayer ? humanLabel : oppLabel) + (topColor === 'w' ? ' (Putih)' : ' (Hitam)');
           bottomNameEl.textContent = (isBotPlayer ? humanLabel : oppLabel) + (botColor === 'w' ? ' (Putih)' : ' (Hitam)');
 
@@ -6723,7 +7772,7 @@
         if (!isPvP && typeof notifyAiMatchEnd === 'function') {
           notifyAiMatchEnd(opts.title || 'Pertandingan selesai.');
         }
-        const oppName = isPvP ? (pvp.opponentName || 'Lawan') : 'Mbah Jarwo';
+        const oppName = isPvP ? (pvp.opponentName || 'Lawan') : `${getActiveBotProfile().botName} (Lv.${getActiveBotProfile().num})`;
 
         let resKey = 'draw';
         stopClockTimer();
@@ -6794,7 +7843,17 @@
         saveScore();
         if (!scoreSubmittedThisMatch) {
           scoreSubmittedThisMatch = true;
-          submitOnlineScore(resKey, isPvP ? 'pvp' : level);
+          if (onlineUser) {
+            submitOnlineScore(resKey, isPvP ? 'pvp' : level, {
+              mode: isPvP ? 'pvp' : 'ai',
+              plyCount: game.history.length,
+              usedUndo: usedUndoThisMatch,
+              botLevel: aiLevelNum,
+              opponentUsername: isPvP ? String(pvp.opponentName || '').replace(/^@/, '').trim() : ''
+            });
+          } else {
+            applyGuestEloMatchResult(resKey, isPvP);
+          }
           saveFinishedMatchToHistory(resKey, status.type, oppName);
         }
         renderBoard();
@@ -6872,7 +7931,7 @@
         const useSfTier = aiLevelNum >= 7;
         aiThinking = true;
         jarwoDotEl.classList.add('thinking');
-        engineStatusEl.textContent = aiLevelNum === 8 ? 'Merapal...' : (useSfTier ? 'Stockfish...' : 'Mikir...');
+        engineStatusEl.textContent = aiLevelNum >= 8 ? 'Merapal...' : (useSfTier ? 'Stockfish...' : 'Mikir...');
         btnUndo.disabled = true;
 
         const profNow = AI_LEVEL_PROFILES[aiLevelNum] || AI_LEVEL_PROFILES[4];
@@ -6975,6 +8034,7 @@
         gameLoggedThisMatch = false;
         matchEnded = false;
         scoreSubmittedThisMatch = false;
+        usedUndoThisMatch = false;
         gameStage = 'playing';
         clearTimeout(aiTimer);
         aiThinking = false;
@@ -7369,7 +8429,7 @@
       const levelTickBtns = document.querySelectorAll('.level-tick');
 
       function applyAiLevel(lvlNum, announce) {
-        const num = Math.max(1, Math.min(8, Number(lvlNum) || 4));
+        const num = Math.max(1, Math.min(9, Number(lvlNum) || 4));
         const prof = AI_LEVEL_PROFILES[num] || AI_LEVEL_PROFILES[4];
         aiLevelNum = num;
         level = prof.tier;
@@ -7377,14 +8437,32 @@
         if (aiLevelBadgeEl) aiLevelBadgeEl.textContent = 'Lv. ' + num;
         if (aiLevelNameEl) aiLevelNameEl.textContent = prof.name;
         if (aiLevelDescEl) aiLevelDescEl.textContent = prof.desc;
+        const pct = ((num - 1) / 8) * 100;
         if (levelMeterCardEl) {
-          const pct = ((num - 1) / 7) * 100;
           levelMeterCardEl.style.setProperty('--lvl-color', prof.color);
           levelMeterCardEl.style.setProperty('--lvl-glow', prof.glow);
           levelMeterCardEl.style.setProperty('--lvl-pct', pct.toFixed(2) + '%');
-          levelMeterCardEl.classList.toggle('dukun-mode', num === 8);
+          levelMeterCardEl.classList.toggle('dukun-mode', num >= 8);
         }
         levelTickBtns.forEach(t => t.classList.toggle('active', Number(t.dataset.lvl) === num));
+        const hCard = document.getElementById('homeLevelMeterCard');
+        const hSlider = document.getElementById('homeAiLevelSlider');
+        const hBadge = document.getElementById('homeAiLevelBadge');
+        const hName = document.getElementById('homeAiLevelName');
+        const hDesc = document.getElementById('homeAiLevelDesc');
+        const hTag = document.getElementById('homeLevelMeterEngineTag');
+        if (hSlider && Number(hSlider.value) !== num) hSlider.value = String(num);
+        if (hBadge) hBadge.textContent = 'Lv. ' + num;
+        if (hName) hName.textContent = prof.botName || prof.name;
+        if (hDesc) hDesc.textContent = prof.desc;
+        if (hTag) hTag.textContent = `ELO ${num === 9 ? prof.elo + '+' : prof.elo}${num >= 7 ? ' • ⚡ Stockfish' : ''}`;
+        if (hCard) {
+          hCard.style.setProperty('--lvl-color', prof.color);
+          hCard.style.setProperty('--lvl-glow', prof.glow);
+          hCard.style.setProperty('--lvl-pct', pct.toFixed(2) + '%');
+          hCard.classList.toggle('dukun-mode', num >= 8);
+        }
+        document.querySelectorAll('.home-level-tick').forEach(t => t.classList.toggle('active', Number(t.dataset.hlvl) === num));
         if (num >= 7 && typeof initStockfishWorker === 'function') {
           initStockfishWorker();
         }
@@ -7479,6 +8557,7 @@
 
       btnUndo.addEventListener('click', () => {
         if (matchEnded || gameMode === 'pvp' || aiThinking || game.history.length === 0) return;
+        usedUndoThisMatch = true;
         clearPremoves(true);
         resultBannerEl.classList.remove('show');
         // Undo back to player's turn (usually 2 plies, or 1 if player moved last)
@@ -7671,7 +8750,7 @@
               <span class="lb-name">@${escapeHtml(item.displayName || item.username)}</span>
               <span class="lb-rec">Menang ${item.win} · Seri ${item.draw} · Kalah ${item.loss}</span>
             </div>
-            <span class="lb-pts">${item.points} Poin</span>
+            <span class="lb-pts">${formatEloDisplay(item.elo || 1000, !!item.provisional)} ELO</span>
           </div>`;
         }).join('');
       }
@@ -7701,8 +8780,9 @@
           });
       }
 
-      function submitOnlineScore(result, lvl) {
+      function submitOnlineScore(result, lvl, meta) {
         if (!onlineUser) return;
+        const m = meta || {};
         fetch(PORTAL_LOG_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -7711,7 +8791,12 @@
             username: onlineUser.username,
             pin: onlineUser.pin,
             result: result,
-            level: lvl
+            level: lvl,
+            mode: m.mode || (lvl === 'pvp' ? 'pvp' : 'ai'),
+            plyCount: typeof m.plyCount === 'number' ? m.plyCount : game.history.length,
+            usedUndo: !!m.usedUndo,
+            botLevel: m.botLevel || aiLevelNum,
+            opponentUsername: m.opponentUsername || ''
           })
         })
           .then(r => r.ok ? r.json() : null)
@@ -7720,6 +8805,8 @@
             if (data.user) {
               onlineUser.rank = data.user.rank;
               onlineUser.points = data.user.points;
+              onlineUser.elo = data.user.elo || 1000;
+              onlineUser.provisional = !!data.user.provisional;
               onlineUser.win = data.user.win;
               onlineUser.draw = data.user.draw;
               onlineUser.loss = data.user.loss;
@@ -7728,7 +8815,17 @@
               saveAuth();
             }
             if (data.leaderboard) renderLeaderboard(data.leaderboard);
-            if (data.delta > 0) showToast('+' + data.delta + ' Poin masuk Peringkat Pos Kamling!');
+            if (typeof renderHomeChampCard === 'function') renderHomeChampCard();
+            if (data.eloRated) {
+              const ed = Number(data.eloDelta || 0);
+              const sign = ed >= 0 ? '+' : '';
+              const eDisp = formatEloDisplay(data.elo || (data.user && data.user.elo) || 1000, !!(data.user && data.user.provisional));
+              showToast(`ELO ${sign}${ed} → ${eDisp}`);
+            } else if (data.eloReason) {
+              showToast(`ELO ${data.eloReason}`);
+            } else if (data.delta > 0) {
+              showToast('+' + data.delta + ' Poin masuk Peringkat Pos Kamling!');
+            }
           })
           .catch(() => {});
       }
@@ -8982,6 +10079,7 @@
         } else if (gameMode === 'pvp' && pvp.state === 'lobby') {
           resetClockForTC(cfg.key, null, cfg.mins * 60000, cfg.inc * 1000, cfg.short);
         }
+        if (typeof syncUniversalTcButtons === 'function') syncUniversalTcButtons();
       }
 
       function openTcSubpanel(scope, key) {
@@ -9909,10 +11007,10 @@
         const ok = await initStockfishWorker();
         if (!ok || !sfReady || !sfWorker) return null;
 
-        const isDukun = Number(levelNum) >= 8;
-        const skill = isDukun ? 20 : 12;
-        const depth = isDukun ? 14 : 10;
-        const movetime = isDukun ? 650 : 320;
+        const lvN = Number(levelNum) || 7;
+        const skill = lvN >= 9 ? 20 : (lvN === 8 ? 16 : 11);
+        const depth = lvN >= 9 ? 15 : (lvN === 8 ? 12 : 10);
+        const movetime = lvN >= 9 ? 700 : (lvN === 8 ? 480 : 300);
         const fen = gameObj.toFEN();
 
         const bestUci = await new Promise((resolve) => {
@@ -10914,11 +12012,9 @@
 
       function notifyAiMatchStart() {
         if (!pvp.connected) return;
-        const lvMeta = (typeof AI_LEVEL_PROFILES !== 'undefined' && AI_LEVEL_PROFILES[aiLevelNum])
-          ? AI_LEVEL_PROFILES[aiLevelNum]
-          : { name: 'Lv.' + aiLevelNum };
+        const lvMeta = getActiveBotProfile();
         const humanName = getPvpPlayerName();
-        const jarwoLabel = 'Mbah Jarwo (Lv.' + aiLevelNum + ')';
+        const jarwoLabel = `${lvMeta.botName} (Lv.${aiLevelNum})`;
         pvpSend({
           type: 'chess_ai_start',
           white: playerColor === 'w' ? humanName : jarwoLabel,
@@ -11419,6 +12515,538 @@
       }
       window.addEventListener('pagehide', sendCleanChessBye);
       window.addEventListener('beforeunload', sendCleanChessBye);
+
+      // ============================================================
+      // BERANDA ARENA DASHBOARD CONTROLLER (HOME SCREEN)
+      // ============================================================
+
+      const homeGhostGridEl = document.getElementById('homeGhostGrid');
+      const btnHomeFightBot = document.getElementById('btnHomeFightBot');
+      const homeSideWBtn = document.getElementById('homeSideW');
+      const homeSideBBtn = document.getElementById('homeSideB');
+      const homePvpStatusTxtEl = document.getElementById('homePvpStatusTxt');
+      const homeOpenRoomsBadgeEl = document.getElementById('homeOpenRoomsBadge');
+      const homeOpenRoomsListEl = document.getElementById('homeOpenRoomsList');
+      const btnHomeSmartPvp = document.getElementById('btnHomeSmartPvp');
+      const homeJoinCodeInputEl = document.getElementById('homeJoinCodeInput');
+      const btnHomeJoinCode = document.getElementById('btnHomeJoinCode');
+      const homeLiveCountNumEl = document.getElementById('homeLiveCountNum');
+      const homeLiveGridEl = document.getElementById('homeLiveGrid');
+      const homeOnlineCountNumEl = document.getElementById('homeOnlineCountNum');
+      const homeOnlineSearchEl = document.getElementById('homeOnlineSearch');
+      const homeOnlineGridEl = document.getElementById('homeOnlineGrid');
+      const btnHomeRefreshLive = document.getElementById('btnHomeRefreshLive');
+      const homeChampHeadingEl = document.getElementById('homeChampHeading');
+      const btnHomeChampAction = document.getElementById('btnHomeChampAction');
+      const homeChampAvEl = document.getElementById('homeChampAv');
+      const homeChampNameEl = document.getElementById('homeChampName');
+      const homeChampSubEl = document.getElementById('homeChampSub');
+      const homeStatPtsEl = document.getElementById('homeStatPts');
+      const homeStatWinEl = document.getElementById('homeStatWin');
+      const homeStatWrEl = document.getElementById('homeStatWr');
+      const homeStatTotEl = document.getElementById('homeStatTot');
+      const btnHomeTabRank = document.getElementById('btnHomeTabRank');
+      const btnHomeTabHist = document.getElementById('btnHomeTabHist');
+      const homePaneRankEl = document.getElementById('homePaneRank');
+      const homePaneHistEl = document.getElementById('homePaneHist');
+      const homeLbListEl = document.getElementById('homeLbList');
+      const homeHistListEl = document.getElementById('homeHistList');
+      const btnHomeHistPersonal = document.getElementById('btnHomeHistPersonal');
+      const btnHomeHistAll = document.getElementById('btnHomeHistAll');
+
+      let homePvpTcKey = 'rapid';
+
+      function renderHomeGhostPicker() {
+        const prof = getActiveBotProfile();
+
+        if (btnHomeFightBot) btnHomeFightBot.innerHTML = `<span>⚔️ Tantang ${escapeHtml(prof.botName)}</span>`;
+        if (homeGhostGridEl) {
+          const tierNames = { 1: 'Easy', 2: 'Santai', 3: 'Lumayan', 4: 'Menengah', 5: 'Tangguh', 6: 'Berat', 7: 'Ngeri', 8: 'Expert', 9: 'Boss' };
+          homeGhostGridEl.innerHTML = Object.keys(AI_LEVEL_PROFILES).map(k => {
+            const p = AI_LEVEL_PROFILES[k];
+            const act = Number(k) === aiLevelNum;
+            const eloTxt = p.num === 9 ? `${p.elo}+` : String(p.elo);
+            const tLabel = tierNames[p.num] || '';
+            return `<button class="ghost-row${act ? ' active' : ''}" type="button" data-ghost-lv="${p.num}" title="${escapeHtml(p.botName)} • ${escapeHtml(p.desc)}">
+              <span class="ghost-row-num">${p.num}.</span>
+              <span class="ghost-row-dot" aria-hidden="true"></span>
+              <span class="ghost-row-name">${escapeHtml(p.botName)}</span>
+              <span class="ghost-row-elo">${tLabel} • ${eloTxt}</span>
+            </button>`;
+          }).join('');
+        }
+        if (homeSideWBtn) homeSideWBtn.classList.toggle('active', playerColor === 'w');
+        if (homeSideBBtn) homeSideBBtn.classList.toggle('active', playerColor === 'b');
+        document.querySelectorAll('[data-htc]').forEach(b => {
+          b.classList.toggle('active', b.dataset.htc === (aiTcConfig ? aiTcConfig.key : 'none'));
+        });
+      }
+
+      function renderHomeChampCard() {
+        const guestBadgeEl = document.getElementById('homeGuestEloBadge');
+        if (onlineUser && onlineUser.username) {
+          const disp = onlineUser.displayName || onlineUser.username;
+          const uLow = String(onlineUser.username).toLowerCase();
+          const row = cachedLeaderboardList.find(it => String(it.username || '').toLowerCase() === uLow);
+          const eloVal = row ? Number(row.elo || 1000) : Number(onlineUser.elo || 1000);
+          const w = row ? Number(row.wins ?? row.win ?? 0) : Number(score.win || 0);
+          const d = row ? Number(row.draws ?? row.draw ?? 0) : Number(score.draw || 0);
+          const l = row ? Number(row.losses ?? row.loss ?? 0) : Number(score.loss || 0);
+          const tot = w + d + l;
+          const wr = tot > 0 ? Math.round((w / tot) * 100) : 0;
+          if (homeChampHeadingEl) homeChampHeadingEl.textContent = '🏅 Statistik Akun Saya';
+          if (btnHomeChampAction) btnHomeChampAction.textContent = 'Profil';
+          if (homeChampAvEl) homeChampAvEl.textContent = String(disp).charAt(0).toUpperCase() || 'W';
+          if (homeChampNameEl) homeChampNameEl.textContent = '@' + disp;
+          if (homeChampSubEl) homeChampSubEl.textContent = (row && row.rank) ? `Peringkat #${row.rank} Pos Kamling` : 'Warga Aktif Pos Kamling';
+          if (homeStatPtsEl) homeStatPtsEl.textContent = formatEloDisplay(eloVal, tot < 10);
+          if (homeStatWinEl) homeStatWinEl.textContent = String(w);
+          if (homeStatWrEl) homeStatWrEl.textContent = wr + '%';
+          if (homeStatTotEl) homeStatTotEl.textContent = String(tot);
+          if (guestBadgeEl) guestBadgeEl.style.display = 'none';
+        } else {
+          const top = cachedLeaderboardList[0];
+          if (homeChampHeadingEl) homeChampHeadingEl.textContent = '👑 Juara Ronda Pos Kamling';
+          if (btnHomeChampAction) btnHomeChampAction.textContent = 'Masuk';
+          if (homeChampAvEl) homeChampAvEl.textContent = '👑';
+          if (top) {
+            const w = Number(top.wins ?? top.win ?? 0);
+            const d = Number(top.draws ?? top.draw ?? 0);
+            const l = Number(top.losses ?? top.loss ?? 0);
+            const tot = w + d + l;
+            const wr = tot > 0 ? Math.round((w / tot) * 100) : 0;
+            if (homeChampNameEl) homeChampNameEl.textContent = '@' + (top.displayName || top.username || 'Juara');
+            if (homeChampSubEl) homeChampSubEl.textContent = 'Peringkat #1 • Masuk akun untuk menantang klasemen';
+            if (homeStatPtsEl) homeStatPtsEl.textContent = formatEloDisplay(top.elo || 1000, tot < 10);
+            if (homeStatWinEl) homeStatWinEl.textContent = String(w);
+            if (homeStatWrEl) homeStatWrEl.textContent = wr + '%';
+            if (homeStatTotEl) homeStatTotEl.textContent = String(tot);
+          } else {
+            if (homeChampNameEl) homeChampNameEl.textContent = 'Belum ada juara #1';
+            if (homeChampSubEl) homeChampSubEl.textContent = 'Daftar akun sekarang dan rebut peringkat pertama!';
+            if (homeStatPtsEl) homeStatPtsEl.textContent = '1000?';
+          }
+          if (guestBadgeEl) {
+            guestBadgeEl.style.display = 'inline-flex';
+            guestBadgeEl.textContent = `👤 Status Tamu • ELO ${formatEloDisplay(guestEloState.elo, guestEloState.games < 10)} (${guestEloState.games} main)`;
+          }
+        }
+      }
+
+      function renderHomeLiveAndOnline() {
+        const openRooms = Array.isArray(pvp.openRooms) ? pvp.openRooms : [];
+        const onlineList = Array.isArray(liveHub.onlineUsers) ? liveHub.onlineUsers : [];
+        const liveList = Array.isArray(liveHub.liveMatches) ? liveHub.liveMatches : [];
+
+        if (homePvpStatusTxtEl) {
+          homePvpStatusTxtEl.textContent = pvp.connected
+            ? `🟢 ${onlineList.length} warga di arena`
+            : '🟡 Menyambungkan ke server arena...';
+        }
+        if (homeOpenRoomsBadgeEl) {
+          homeOpenRoomsBadgeEl.textContent = `${openRooms.length} meja terbuka`;
+        }
+        if (homeOpenRoomsListEl) {
+          if (!openRooms.length) {
+            homeOpenRoomsListEl.innerHTML = '';
+          } else {
+            homeOpenRoomsListEl.innerHTML = openRooms.slice(0, 4).map(r => `
+              <div class="home-open-room-row">
+                <span><strong>${escHubHtml(r.host || 'Warga')}</strong> • ${escHubHtml(r.tcShort || '∞')} (${escHubHtml(r.code)})</span>
+                <button class="home-chip-btn active" type="button" data-home-join="${escHubHtml(r.code)}" style="padding:3px 8px;">Gabung</button>
+              </div>
+            `).join('');
+          }
+        }
+
+        if (homeLiveCountNumEl) homeLiveCountNumEl.textContent = String(liveList.length);
+        if (homeLiveGridEl) {
+          if (!liveList.length) {
+            homeLiveGridEl.innerHTML = '<div class="lb-empty" style="grid-column:1/-1;">Belum ada meja live — mulai tantang Bot Gentayangan atau duel 1v1!</div>';
+          } else {
+            homeLiveGridEl.innerHTML = liveList.map(m => `
+              <div class="home-live-card">
+                <div class="home-live-mini-board" aria-hidden="true">${m.kind === 'pvp' ? '⚔️' : '👻'}</div>
+                <div class="home-live-info">
+                  <div class="home-live-names" title="${escHubHtml(m.white)} vs ${escHubHtml(m.black)}">${escHubHtml(m.white)} vs ${escHubHtml(m.black)}</div>
+                  <div class="home-live-meta">
+                    <span class="spectate-live-tag" style="padding:1px 5px;font-size:0.6rem;">LIVE</span>
+                    <span>Langkah ${m.ply || 0}</span>
+                    <span>• ${escHubHtml(m.tcShort || '∞')}</span>
+                    <span>• 👁️ ${m.spectators || 0}</span>
+                  </div>
+                </div>
+                <button class="home-live-watch-btn" type="button" data-watch-id="${escHubHtml(m.id)}">👁️ Tonton</button>
+              </div>
+            `).join('');
+          }
+        }
+
+        const q = homeOnlineSearchEl ? homeOnlineSearchEl.value.trim().toLowerCase() : '';
+        const filtered = q ? onlineList.filter(u => String(u.name || '').toLowerCase().includes(q)) : onlineList;
+        if (homeOnlineCountNumEl) homeOnlineCountNumEl.textContent = String(onlineList.length);
+        if (homeOnlineGridEl) {
+          if (!filtered.length) {
+            homeOnlineGridEl.innerHTML = `<div class="lb-empty" style="grid-column:1/-1;">${q ? 'Tidak ada warga cocok dengan pencarian.' : 'Belum ada warga online lainnya.'}</div>`;
+          } else {
+            homeOnlineGridEl.innerHTML = filtered.map(u => {
+              const isMe = u.id === liveHub.myClientId;
+              const isExp = !isMe && liveHub.expandedUserId === u.id;
+              const stLabel = u.status === 'playing_pvp' ? '⚔️ PvP' : (u.status === 'playing_ai' ? '👻 VS Bot' : (u.status === 'watching' ? '👁️ Live' : '🟢 Siap'));
+              const canWatch = Boolean(u.watchId);
+              return `<div class="online-user-row${isExp ? ' expanded' : ''}">
+                <button class="online-user-btn${isMe ? ' is-me' : ''}" type="button" data-user-toggle="${escHubHtml(u.id)}">
+                  <span class="online-user-main">
+                    <span class="online-dot"></span>
+                    <span class="online-user-name">${escHubHtml(u.name)}${isMe ? ' (Kamu)' : ''}</span>
+                  </span>
+                  <span class="online-user-status">${stLabel}</span>
+                </button>
+                ${!isMe ? `<div class="online-user-actions">
+                  ${u.status !== 'playing_pvp' ? `<button class="online-act-btn duel" type="button" data-challenge-id="${escHubHtml(u.id)}">⚔️ Ajak Duel</button>` : ''}
+                  ${canWatch ? `<button class="online-act-btn watch" type="button" data-watch-id="${escHubHtml(u.watchId)}">👁️ Live</button>` : ''}
+                </div>` : ''}
+              </div>`;
+            }).join('');
+          }
+        }
+      }
+
+      function renderHomeRankAndHistory() {
+        if (homeLbListEl && lbListEl) {
+          homeLbListEl.innerHTML = lbListEl.innerHTML;
+        }
+        if (homeHistListEl && matchHistoryListEl) {
+          homeHistListEl.innerHTML = matchHistoryListEl.innerHTML;
+        }
+        if (btnHomeHistPersonal) btnHomeHistPersonal.classList.toggle('active', historyScope === 'personal');
+        if (btnHomeHistAll) btnHomeHistAll.classList.toggle('active', historyScope === 'all');
+      }
+
+      function renderHomeDashboard() {
+        renderHomeGhostPicker();
+        renderHomeChampCard();
+        renderHomeLiveAndOnline();
+        renderHomeRankAndHistory();
+      }
+
+      // Hook existing renderers to keep Home Dashboard always synced
+      const _origRenderLiveHub = renderLiveHub;
+      renderLiveHub = function () {
+        _origRenderLiveHub();
+        renderHomeLiveAndOnline();
+      };
+      const _origRenderLeaderboard = renderLeaderboard;
+      renderLeaderboard = function (list) {
+        _origRenderLeaderboard(list);
+        renderHomeChampCard();
+        renderHomeRankAndHistory();
+      };
+      const _origRenderMatchHistory = renderMatchHistory;
+      renderMatchHistory = function () {
+        _origRenderMatchHistory();
+        renderHomeRankAndHistory();
+      };
+
+      // Home Dashboard Interactive Listeners
+      if (homeGhostGridEl) {
+        homeGhostGridEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-ghost-lv]');
+          if (!btn) return;
+          const lv = Math.max(1, Math.min(9, Number(btn.dataset.ghostLv) || 4));
+          if (typeof applyAiLevel === 'function') applyAiLevel(lv);
+          else aiLevelNum = lv;
+          renderHomeGhostPicker();
+        });
+      }
+      if (homeSideWBtn) homeSideWBtn.addEventListener('click', () => {
+        playerColor = 'w';
+        if (btnPlayWhite) btnPlayWhite.click();
+        renderHomeGhostPicker();
+      });
+      if (homeSideBBtn) homeSideBBtn.addEventListener('click', () => {
+        playerColor = 'b';
+        if (btnPlayBlack) btnPlayBlack.click();
+        renderHomeGhostPicker();
+      });
+      // Level Meter Mbah Jarwo (Home Dashboard) two-way sync
+      const homeAiLevelSliderEl = document.getElementById('homeAiLevelSlider');
+      if (homeAiLevelSliderEl) {
+        homeAiLevelSliderEl.addEventListener('input', () => {
+          applyAiLevel(homeAiLevelSliderEl.value, false);
+          renderHomeGhostPicker();
+        });
+        homeAiLevelSliderEl.addEventListener('change', () => {
+          applyAiLevel(homeAiLevelSliderEl.value, true);
+          renderHomeGhostPicker();
+        });
+      }
+      document.querySelectorAll('.home-level-tick').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyAiLevel(btn.dataset.hlvl, true);
+          if (typeof applyAiLevel === 'function') applyAiLevel(aiLevelNum, false);
+      syncUniversalTcButtons();
+      renderHomeGhostPicker();
+        });
+      });
+
+      // Universal Timer Picker Modal (Bullet, Blitz, Rapid, Klasik, Bebas, Kostum)
+      const universalTcModalEl = document.getElementById('universalTcModal');
+      const uniTcModalTitleEl = document.getElementById('uniTcModalTitle');
+      const uniTcModalSubEl = document.getElementById('uniTcModalSub');
+      const uniTcModalBodyEl = document.getElementById('uniTcModalBody');
+      const btnCloseUniTcModal = document.getElementById('btnCloseUniTcModal');
+      let activeUniTcScope = 'ai';
+
+      const UNI_TC_ICONS = {
+        bullet: '⚡',
+        blitz: '🔥',
+        rapid: '⏱️',
+        classic: '🏛️',
+        none: '♾️',
+        custom: '⚙️'
+      };
+
+      function formatUniTcBadge(cfg) {
+        const c = cfg || { key: 'none', mins: 0, inc: 0, short: '∞' };
+        const icon = UNI_TC_ICONS[c.key] || '⏱️';
+        const cat = TC_CATEGORIES[c.key] || { label: 'Kostum' };
+        if (c.key === 'none') return `${icon} Bebas (∞)`;
+        return `${icon} ${cat.label} (${c.short || (c.mins + '+' + c.inc)})`;
+      }
+
+      function syncUniversalTcButtons() {
+        const aiLbl = document.getElementById('homeAiTimerLabel');
+        const pvpLbl = document.getElementById('homePvpTimerLabel');
+        if (aiLbl) aiLbl.textContent = formatUniTcBadge(aiTcConfig);
+        if (pvpLbl) pvpLbl.textContent = 'Timer Duel: ' + formatUniTcBadge(pvpTcConfig);
+        homePvpTcKey = (pvpTcConfig && pvpTcConfig.key) ? pvpTcConfig.key : 'blitz';
+      }
+
+      function closeUniversalTcModal() {
+        if (universalTcModalEl) universalTcModalEl.classList.remove('open');
+      }
+
+      function openUniversalTcModal(scope) {
+        activeUniTcScope = scope === 'pvp' ? 'pvp' : 'ai';
+        const cur = activeUniTcScope === 'pvp' ? pvpTcConfig : aiTcConfig;
+        if (uniTcModalTitleEl) {
+          uniTcModalTitleEl.textContent = activeUniTcScope === 'pvp'
+            ? '⏱️ Mode Timer — Duel 1 vs 1 Online'
+            : '⏱️ Mode Timer — Lawan Bot Gentayangan';
+        }
+        if (uniTcModalSubEl) {
+          uniTcModalSubEl.textContent = 'Pilih jenis waktu: Bullet, Blitz, Rapid, Klasik, Bebas, atau Kostum';
+        }
+        if (uniTcModalBodyEl) {
+          const groups = [
+            { key: 'bullet', title: '⚡ Bullet (Peluru)' },
+            { key: 'blitz', title: '🔥 Blitz (Kilat)' },
+            { key: 'rapid', title: '⏱️ Rapid (Cepat)' },
+            { key: 'classic', title: '🏛️ Klasik (Standar)' }
+          ];
+          const grpHtml = groups.map(g => {
+            const cat = TC_CATEGORIES[g.key];
+            if (!cat) return '';
+            const btns = cat.presets.map(pr => {
+              const prShort = pr.mins + '+' + pr.inc;
+              const isAct = cur.key === g.key && cur.mins === pr.mins && cur.inc === pr.inc;
+              return `<button class="uni-tc-btn${isAct ? ' active' : ''}" type="button" data-unitc-key="${g.key}" data-unitc-mins="${pr.mins}" data-unitc-inc="${pr.inc}">
+                <strong>${prShort}</strong>
+                <span>${escapeHtml(pr.desc)}</span>
+              </button>`;
+            }).join('');
+            return `<div class="uni-tc-group">
+              <div class="uni-tc-group-label">${g.title}</div>
+              <div class="uni-tc-grid">${btns}</div>
+            </div>`;
+          }).join('');
+
+          const isNoneAct = cur.key === 'none';
+          const d = customDraft[activeUniTcScope] || { mins: 10, inc: 5 };
+          uniTcModalBodyEl.innerHTML = grpHtml + `
+            <div class="uni-tc-group">
+              <div class="uni-tc-group-label">♾️ Bebas (Tanpa Timer)</div>
+              <button class="uni-tc-btn${isNoneAct ? ' active' : ''}" type="button" data-unitc-key="none" data-unitc-mins="0" data-unitc-inc="0" style="width:100%;flex-direction:row;justify-content:center;gap:8px;padding:9px 12px;">
+                <strong>∞ Tanpa Timer</strong>
+                <span>Main santai tanpa batas waktu</span>
+              </button>
+            </div>
+            <div class="uni-tc-group">
+              <div class="uni-tc-group-label">⚙️ Kostum (Manual)</div>
+              <div class="uni-tc-custom-row">
+                <div class="tc-custom-field" style="flex:1;">
+                  <label for="uniCustMin">Menit (1-180)</label>
+                  <input id="uniCustMin" class="tc-custom-input" type="number" min="1" max="180" value="${d.mins}" />
+                </div>
+                <div class="tc-custom-field" style="flex:1;">
+                  <label for="uniCustInc">+Detik (0-60)</label>
+                  <input id="uniCustInc" class="tc-custom-input" type="number" min="0" max="60" value="${d.inc}" />
+                </div>
+                <button id="btnUniApplyCustom" class="ctrl-btn primary" type="button" style="padding:8px 14px;">Pakai</button>
+              </div>
+            </div>
+          `;
+        }
+        if (universalTcModalEl) universalTcModalEl.classList.add('open');
+      }
+
+      document.querySelectorAll('[data-open-tc]').forEach(btn => {
+        btn.addEventListener('click', () => openUniversalTcModal(btn.dataset.openTc));
+      });
+      if (btnCloseUniTcModal) btnCloseUniTcModal.addEventListener('click', closeUniversalTcModal);
+      if (universalTcModalEl) {
+        universalTcModalEl.addEventListener('click', (e) => {
+          if (e.target === universalTcModalEl) closeUniversalTcModal();
+        });
+      }
+      if (uniTcModalBodyEl) {
+        uniTcModalBodyEl.addEventListener('click', (e) => {
+          const presetBtn = e.target.closest('[data-unitc-key]');
+          if (presetBtn) {
+            const key = presetBtn.dataset.unitcKey;
+            const mins = Number(presetBtn.dataset.unitcMins) || 0;
+            const inc = Number(presetBtn.dataset.unitcInc) || 0;
+            applyTcSelection(activeUniTcScope, key, mins, inc, false);
+            closeUniversalTcModal();
+            return;
+          }
+          if (e.target.closest('#btnUniApplyCustom')) {
+            const mEl = document.getElementById('uniCustMin');
+            const iEl = document.getElementById('uniCustInc');
+            const mins = Math.max(1, Math.min(180, parseInt(mEl ? mEl.value : '10', 10) || 10));
+            const inc = Math.max(0, Math.min(60, parseInt(iEl ? iEl.value : '0', 10) || 0));
+            customDraft[activeUniTcScope] = { mins, inc };
+            applyTcSelection(activeUniTcScope, 'custom', mins, inc, false);
+            closeUniversalTcModal();
+          }
+        });
+      }
+
+      if (btnHomeFightBot) {
+        btnHomeFightBot.addEventListener('click', () => {
+          gameMode = 'ai';
+          setAppScreen('arena');
+          if (btnStartAiMatch) btnStartAiMatch.click();
+        });
+      }
+      if (btnHomeSmartPvp) {
+        btnHomeSmartPvp.addEventListener('click', () => {
+          const openRooms = Array.isArray(pvp.openRooms) ? pvp.openRooms : [];
+          gameMode = 'pvp';
+          if (typeof setGameMode === 'function') setGameMode('pvp', true);
+          setAppScreen('arena');
+          if (openRooms.length > 0) {
+            pvpSend({ type: 'chess_join', code: openRooms[0].code, name: getPvpPlayerName() });
+            showToast(`⚡ Gabung meja terbuka ${openRooms[0].host}...`);
+          } else {
+            const btnCreate = document.getElementById('btnPvpCreate');
+            if (btnCreate) btnCreate.click();
+            else pvpSend({ type: 'chess_create', name: getPvpPlayerName(), tc: pvpTcConfig.key, baseMin: pvpTcConfig.mins, incSec: pvpTcConfig.inc });
+          }
+        });
+      }
+      if (btnHomeJoinCode && homeJoinCodeInputEl) {
+        btnHomeJoinCode.addEventListener('click', () => {
+          const code = homeJoinCodeInputEl.value.trim().toUpperCase();
+          if (!code) { showToast('Masukkan kode meja dulu!'); return; }
+          gameMode = 'pvp';
+          if (typeof setGameMode === 'function') setGameMode('pvp', true);
+          setAppScreen('arena');
+          pvpSend({ type: 'chess_join', code, name: getPvpPlayerName() });
+        });
+      }
+      if (homeOpenRoomsListEl) {
+        homeOpenRoomsListEl.addEventListener('click', (e) => {
+          const jBtn = e.target.closest('[data-home-join]');
+          if (!jBtn) return;
+          gameMode = 'pvp';
+          if (typeof setGameMode === 'function') setGameMode('pvp', true);
+          setAppScreen('arena');
+          pvpSend({ type: 'chess_join', code: jBtn.dataset.homeJoin, name: getPvpPlayerName() });
+        });
+      }
+      if (homeLiveGridEl) {
+        homeLiveGridEl.addEventListener('click', (e) => {
+          const wBtn = e.target.closest('[data-watch-id]');
+          if (!wBtn) return;
+          requestWatchMatch(wBtn.dataset.watchId);
+        });
+      }
+      if (btnHomeRefreshLive) {
+        btnHomeRefreshLive.addEventListener('click', () => {
+          pvpSend({ type: 'chess_list' });
+          showToast('Menyegarkan Meja Live...');
+        });
+      }
+      if (homeOnlineSearchEl) {
+        homeOnlineSearchEl.addEventListener('input', renderHomeLiveAndOnline);
+      }
+      if (homeOnlineGridEl) {
+        homeOnlineGridEl.addEventListener('click', (e) => {
+          const chBtn = e.target.closest('[data-challenge-id]');
+          if (chBtn) {
+            const tcKey = pvpTcConfig.key === 'none' ? 'unlimited' : pvpTcConfig.key;
+            pvpSend({ type: 'chess_challenge', targetId: chBtn.dataset.challengeId, tc: tcKey, baseMin: pvpTcConfig.mins, incSec: pvpTcConfig.inc });
+            liveHub.expandedUserId = '';
+            renderHomeLiveAndOnline();
+            showToast('⚔️ Tantangan duel dikirim!');
+            return;
+          }
+          const wBtn = e.target.closest('[data-watch-id]');
+          if (wBtn) {
+            requestWatchMatch(wBtn.dataset.watchId);
+            return;
+          }
+          const row = e.target.closest('[data-user-toggle]');
+          if (row && !row.classList.contains('is-me')) {
+            liveHub.expandedUserId = (liveHub.expandedUserId === row.dataset.userToggle) ? '' : row.dataset.userToggle;
+            renderHomeLiveAndOnline();
+          }
+        });
+      }
+      if (btnHomeChampAction) {
+        btnHomeChampAction.addEventListener('click', () => handleAuthBtnClick());
+      }
+      if (btnHomeTabRank && btnHomeTabHist) {
+        btnHomeTabRank.addEventListener('click', () => {
+          btnHomeTabRank.classList.add('active');
+          btnHomeTabHist.classList.remove('active');
+          if (homePaneRankEl) homePaneRankEl.classList.add('active');
+          if (homePaneHistEl) homePaneHistEl.classList.remove('active');
+        });
+        btnHomeTabHist.addEventListener('click', () => {
+          btnHomeTabHist.classList.add('active');
+          btnHomeTabRank.classList.remove('active');
+          if (homePaneHistEl) homePaneHistEl.classList.add('active');
+          if (homePaneRankEl) homePaneRankEl.classList.remove('active');
+          loadMatchHistory();
+        });
+      }
+      if (btnHomeHistPersonal) btnHomeHistPersonal.addEventListener('click', () => setHistoryScope('personal'));
+      if (btnHomeHistAll) btnHomeHistAll.addEventListener('click', () => setHistoryScope('all'));
+      if (homeHistListEl) {
+        homeHistListEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.history-rev-btn');
+          if (!btn) return;
+          const srcList = btn.dataset.hscope === 'all' ? globalMatches : savedMatches;
+          const rec = srcList[Number(btn.dataset.hidx)];
+          if (!rec || !rec.uci) return;
+          setAppScreen('arena');
+          if (typeof startGameReview === 'function') {
+            const ucis = rec.uci.split(' ').filter(Boolean);
+            const built = buildGameFromUcis(ucis, ucis.length);
+            startGameReview(built, rec);
+          }
+        });
+      }
+
+      // Auto-render Home Dashboard on load (unless deep-linked to a PvP room)
+      renderHomeDashboard();
+      try {
+        const up = new URLSearchParams(location.search);
+        if (up.get('room')) setAppScreen('arena');
+      } catch (e) {}
 
       if (btnExitSpectate) {
         btnExitSpectate.addEventListener('click', () => exitSpectateMode(false));
