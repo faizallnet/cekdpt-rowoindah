@@ -4519,14 +4519,24 @@
       max-width: 100%;
       width: 100%;
       text-align: left;
+      font-size: 0.79rem;
+      font-weight: 400;
+      color: rgba(206, 228, 217, 0.78);
+      text-shadow: none;
+      animation: none;
       white-space: normal;
-      line-height: 1.38;
-      min-height: 2.76em;
+      line-height: 1.42;
+      min-height: 2.84em;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      opacity: 0.84;
+      opacity: 1;
+    }
+    #homeLevelMeterCard.dukun-mode .level-desc {
+      color: rgba(226, 214, 243, 0.8);
+      text-shadow: none;
+      animation: none;
     }
     .uni-tc-modal-box {
       width: min(440px, 94vw);
@@ -5703,7 +5713,7 @@
         <div class="about-sec">
           <div class="about-sec-title">Fitur &amp; Aturan Terpasang</div>
           <ul>
-            <li><strong>2 Mode Arena:</strong> <em>VS Mbah Jarwo</em> (8 level kesulitan hingga <strong>Mode Dukun</strong> bertenaga Stockfish + tombol Menyerah) &amp; <em>Duel 1 vs 1 Online</em> (kode meja, Tawar Seri / Draw Offer, tanding ulang tukar warna, dan <strong>Reconnect Grace Period 30 detik</strong> jika sinyal HP terputus).</li>
+            <li><strong>2 Mode Arena:</strong> <em>VS Mbah Jarwo</em> (9 level Bot Gentayangan hingga <strong>Mbah Jarwo Mode Dukun</strong> bertenaga Stockfish + tombol Menyerah) &amp; <em>Duel 1 vs 1 Online</em> (kode meja, Tawar Seri / Draw Offer, tanding ulang tukar warna, dan <strong>Reconnect Grace Period 30 detik</strong> jika sinyal HP terputus).</li>
             <li><strong>Format Waktu Lengkap:</strong> Bebas (∞), Peluru (<code>1+0</code> s/d <code>2+1</code>), Kilat (<code>3+0</code> s/d <code>5+5</code>), Cepat (<code>10+0</code> s/d <code>30+0</code>), Klasik (<code>30+20</code> s/d <code>90+30</code>), dan <strong>Kostum Manual</strong> (1–180 mnt + 0–60 dtk <em>Fischer Increment</em>) dengan timeout FIDE otomatis &amp; detak audio 10 detik terakhir.</li>
             <li><strong>Multi Pre-Move &amp; Kontrol Pro:</strong> Antre hingga <strong>3 langkah pre-move</strong> (validasi legal FIDE ketat, batal lewat klik-kanan / Esc / Batal), dukung klik maupun geser, panah &amp; lingkaran analisis (klik-kanan), serta salin notasi <strong>PGN</strong> 1-klik.</li>
             <li><strong>Review Engine &amp; Anti-Curang:</strong> Navigasi histori (<code>⏮ ◀ ▶ ⏭</code>), akurasi Putih/Hitam, bar keunggulan &amp; poin <code>+/-</code>, ikon klasifikasi (<code>!!</code> Brilian s/d <code>??</code> Blunder), otomatis terkunci selama pertandingan aktif.</li>
@@ -6767,15 +6777,15 @@
       }
 
       const AI_LEVEL_PROFILES = {
-        1: { num: 1, icon: '👶', botName: 'Tuyul', elo: 400, name: 'Tuyul', short: 'Tuyul', desc: 'Cuma doyan nyolong pion, lupa jaga rajanya sendiri.', tier: 'santai', color: '#34d399', glow: 'rgba(52,211,153,0.36)', bookProb: 0.25, depth: 1, quiesce: false, pool: 6, topProb: 0.35, cpBand: 160, delay: 290 },
-        2: { num: 2, icon: '👻', botName: 'Pocong', elo: 650, name: 'Pocong', short: 'Pocong', desc: 'Hobinya main kuda lompat-lompat, sering kejengkang di tengah papan.', tier: 'santai', color: '#2dd4bf', glow: 'rgba(45,212,191,0.36)', bookProb: 0.45, depth: 1, quiesce: false, pool: 4, topProb: 0.56, cpBand: 115, delay: 330 },
-        3: { num: 3, icon: '🕯️', botName: 'Sundel Bolong', elo: 900, name: 'Sundel Bolong', short: 'Sundel Bolong', desc: 'Pertahanannya bolong di belakang, tapi kalau lengah bikin kaget.', tier: 'ronda', color: '#38bdf8', glow: 'rgba(56,189,248,0.36)', bookProb: 0.65, depth: 2, quiesce: true, pool: 4, topProb: 0.62, cpBand: 75, delay: 370 },
-        4: { num: 4, icon: '🌙', botName: 'Kuntilanak', elo: 1150, name: 'Kuntilanak', short: 'Kuntilanak', desc: 'Tiap makan perwira langsung ketawa... awas kena skak dadakan!', tier: 'ronda', color: '#fbbf24', glow: 'rgba(251,191,36,0.36)', bookProb: 0.82, depth: 2, quiesce: true, pool: 3, topProb: 0.72, cpBand: 40, delay: 400 },
-        5: { num: 5, icon: '👹', botName: 'Gendruwo', elo: 1400, name: 'Gendruwo', short: 'Gendruwo', desc: 'Penunggu beringin pos ronda, mainnya kasar suka dobrak tengah.', tier: 'ronda', color: '#fb923c', glow: 'rgba(251,146,60,0.38)', bookProb: 0.90, depth: 2, quiesce: true, pool: 2, topProb: 0.82, cpBand: 20, delay: 430 },
-        6: { num: 6, icon: '🦇', botName: 'Wewe Gombel', elo: 1650, name: 'Wewe Gombel', short: 'Wewe Gombel', desc: 'Bidakmu bakal diculik satu-satu kalau mainnya nggak rapi pas magrib.', tier: 'serius', color: '#f87171', glow: 'rgba(248,113,113,0.40)', bookProb: 0.95, depth: 3, quiesce: true, pool: 2, topProb: 0.88, cpBand: 22, delay: 460 },
-        7: { num: 7, icon: '🧌', botName: 'Grandong', elo: 1900, name: 'Grandong', short: 'Grandong', desc: 'Tampang sangar, langkahnya bikin merinding—sekali kejepit susah lolos.', tier: 'serius', color: '#f43f5e', glow: 'rgba(244,63,94,0.44)', bookProb: 0.98, depth: 3, quiesce: true, pool: 2, topProb: 0.93, cpBand: 10, delay: 480 },
-        8: { num: 8, icon: '🧙‍♀️', botName: 'Mak Lampir', elo: 2100, name: 'Mak Lampir', short: 'Mak Lampir', desc: 'Taktiknya licik penuh tipu daya, sekali blunder diketawain se-RT.', tier: 'serius', color: '#e879f9', glow: 'rgba(232,121,249,0.48)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 0.97, cpBand: 4, delay: 500 },
-        9: { num: 9, icon: '☕', botName: 'Mbah Jarwo', elo: 2350, name: 'Mbah Jarwo', short: 'Mbah Jarwo', desc: 'Penjaga Pos Kamling sejati. Kopi belum habis, rajamu sudah dikepung.', tier: 'serius', color: '#c084fc', glow: 'rgba(192,132,252,0.52)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 1.0, cpBand: 0, delay: 520 }
+        1: { num: 1, icon: '👶', botName: 'Tuyul', elo: 400, name: 'Tuyul • Pemula Santai', short: 'Tuyul', desc: 'Ngantuk sambil ngopi—cuma doyan nyolong pion, lupa jaga rajanya sendiri.', tier: 'santai', color: '#34d399', glow: 'rgba(52,211,153,0.36)', bookProb: 0.25, depth: 1, quiesce: false, pool: 6, topProb: 0.35, cpBand: 160, delay: 290 },
+        2: { num: 2, icon: '👻', botName: 'Pocong', elo: 650, name: 'Pocong • Pemanasan', short: 'Pocong', desc: 'Ronda malam santai—hobinya main kuda lompat-lompat, sering kejengkang di tengah papan.', tier: 'santai', color: '#2dd4bf', glow: 'rgba(45,212,191,0.36)', bookProb: 0.45, depth: 1, quiesce: false, pool: 4, topProb: 0.56, cpBand: 115, delay: 330 },
+        3: { num: 3, icon: '🕯️', botName: 'Sundel Bolong', elo: 900, name: 'Sundel Bolong • Lumayan', short: 'Sundel Bolong', desc: 'Pertahanannya bolong di belakang, tapi kalau kamu lengah bikin kaget se-pos kamling!', tier: 'ronda', color: '#38bdf8', glow: 'rgba(56,189,248,0.36)', bookProb: 0.65, depth: 2, quiesce: true, pool: 4, topProb: 0.62, cpBand: 75, delay: 370 },
+        4: { num: 4, icon: '🌙', botName: 'Kuntilanak', elo: 1150, name: 'Kuntilanak • Ronda Malam', short: 'Kuntilanak', desc: 'Tiap makan perwira langsung ketawa... awas kena skak dadakan pas lagi santai!', tier: 'ronda', color: '#fbbf24', glow: 'rgba(251,191,36,0.36)', bookProb: 0.82, depth: 2, quiesce: true, pool: 3, topProb: 0.72, cpBand: 40, delay: 400 },
+        5: { num: 5, icon: '👹', botName: 'Gendruwo', elo: 1400, name: 'Gendruwo • Jagoan Kampung', short: 'Gendruwo', desc: 'Penunggu beringin pos ronda—mainnya kasar, suka dobrak tengah tanpa ampun.', tier: 'ronda', color: '#fb923c', glow: 'rgba(251,146,60,0.38)', bookProb: 0.90, depth: 2, quiesce: true, pool: 2, topProb: 0.82, cpBand: 20, delay: 430 },
+        6: { num: 6, icon: '🦇', botName: 'Wewe Gombel', elo: 1650, name: 'Wewe Gombel • Jawara RT', short: 'Wewe Gombel', desc: 'Bidakmu bakal diculik satu-satu kalau mainnya nggak rapi pas magrib!', tier: 'serius', color: '#f87171', glow: 'rgba(248,113,113,0.40)', bookProb: 0.95, depth: 3, quiesce: true, pool: 2, topProb: 0.88, cpBand: 22, delay: 460 },
+        7: { num: 7, icon: '🧌', botName: 'Grandong', elo: 1900, name: 'Grandong • Sesepuh Galak', short: 'Grandong', desc: 'Tampang sangar bertenaga Stockfish—langkahnya bikin merinding, sekali kejepit susah lolos.', tier: 'serius', color: '#f43f5e', glow: 'rgba(244,63,94,0.44)', bookProb: 0.98, depth: 3, quiesce: true, pool: 2, topProb: 0.93, cpBand: 10, delay: 480 },
+        8: { num: 8, icon: '🧙‍♀️', botName: 'Mak Lampir', elo: 2100, name: 'Mak Lampir • Ilmu Hitam', short: 'Mak Lampir', desc: 'Taktiknya licik penuh tipu daya—sekali blunder langsung diketawain se-RT!', tier: 'serius', color: '#e879f9', glow: 'rgba(232,121,249,0.48)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 0.97, cpBand: 4, delay: 500 },
+        9: { num: 9, icon: '☕', botName: 'Mbah Jarwo', elo: 2350, name: 'Mbah Jarwo • Mode Dukun', short: 'Mbah Jarwo', desc: 'Sakti mandraguna penjaga Pos Kamling! Kopi belum habis, rajamu sudah dikepung.', tier: 'serius', color: '#c084fc', glow: 'rgba(192,132,252,0.52)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 1.0, cpBand: 0, delay: 520 }
       };
 
       function pickAIMove(game, level, levelNum) {
@@ -8453,7 +8463,7 @@
         const hTag = document.getElementById('homeLevelMeterEngineTag');
         if (hSlider && Number(hSlider.value) !== num) hSlider.value = String(num);
         if (hBadge) hBadge.textContent = 'Lv. ' + num;
-        if (hName) hName.textContent = prof.botName || prof.name;
+        if (hName) hName.textContent = prof.name || prof.botName;
         if (hDesc) hDesc.textContent = prof.desc;
         if (hTag) hTag.textContent = `ELO ${num === 9 ? prof.elo + '+' : prof.elo}${num >= 7 ? ' • ⚡ Stockfish' : ''}`;
         if (hCard) {
