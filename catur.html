@@ -4934,6 +4934,68 @@
         min-width: 132px;
       }
     }
+
+    /* Situation-Aware Exit Confirmation Modal */
+    .exit-confirm-box {
+      width: min(410px, 92vw);
+      background: linear-gradient(180deg, rgba(13, 44, 30, 0.99), rgba(7, 25, 17, 0.99));
+      border: 1px solid rgba(217, 164, 65, 0.34);
+      border-radius: 18px;
+      padding: 20px 20px 18px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .exit-confirm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+    .exit-confirm-badge.is-safe {
+      border-color: rgba(52, 211, 153, 0.42);
+      background: rgba(16, 185, 129, 0.14);
+      color: #a7f3d0;
+    }
+    .exit-confirm-badge.is-danger {
+      border-color: rgba(248, 113, 113, 0.48);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+    }
+    .exit-confirm-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+    .exit-confirm-msg {
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: rgba(226, 232, 240, 0.88);
+    }
+    .exit-confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .exit-confirm-actions .ctrl-btn {
+      flex: 1 1 140px;
+      justify-content: center;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+    }
   </style>
 </head>
 <body>
@@ -4977,7 +5039,7 @@
           </svg>
           <span class="btn-label">Lobby</span>
         </button>
-        <a href="https://rowoindah.my.id/" class="icon-btn" title="Kembali ke Beranda Rowoindah">
+        <a id="btnTopbarPortal" href="https://rowoindah.my.id/" class="icon-btn" title="Kembali ke Beranda Rowoindah">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>
           </svg>
@@ -5818,6 +5880,19 @@
         <button id="btnCloseUniTcModal" class="ctrl-btn" type="button" style="padding:5px 10px;font-size:0.74rem;">✕ Tutup</button>
       </div>
       <div id="uniTcModalBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Situation-Aware Exit Confirmation Modal -->
+  <div id="exitConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exitConfirmTitle">
+    <div class="exit-confirm-box">
+      <div id="exitConfirmBadge" class="exit-confirm-badge">PERINGATAN</div>
+      <div id="exitConfirmTitle" class="exit-confirm-title">Keluar dari Pertandingan?</div>
+      <div id="exitConfirmMsg" class="exit-confirm-msg">Pertandingan sedang berlangsung.</div>
+      <div class="exit-confirm-actions">
+        <button id="btnExitStay" class="ctrl-btn primary" type="button">Tetap di Papan</button>
+        <button id="btnExitProceed" class="ctrl-btn danger" type="button">Ya, Keluar</button>
+      </div>
     </div>
   </div>
 
@@ -7132,6 +7207,193 @@
         }
       }
 
+      // ---- Situation-Aware Exit Confirmation System ----
+      const exitConfirmModalEl = document.getElementById('exitConfirmModal');
+      const exitConfirmBadgeEl = document.getElementById('exitConfirmBadge');
+      const exitConfirmTitleEl = document.getElementById('exitConfirmTitle');
+      const exitConfirmMsgEl = document.getElementById('exitConfirmMsg');
+      const btnExitStayEl = document.getElementById('btnExitStay');
+      const btnExitProceedEl = document.getElementById('btnExitProceed');
+      let pendingExitConfirmCb = null;
+
+      function getActiveMatchExitContext() {
+        const ply = (game && Array.isArray(game.history)) ? game.history.length : 0;
+        const fullMoves = Math.max(1, Math.ceil(ply / 2));
+
+        // 1. Duel 1v1 Online sedang berjalan
+        if (gameMode === 'pvp' && typeof pvp !== 'undefined' && pvp && pvp.state === 'playing' && !matchEnded) {
+          const opp = pvp.opponentName || 'Lawan';
+          if (ply < 2) {
+            return {
+              kind: 'pvp_abort',
+              isAbort: true,
+              badge: 'BATAL (ABORT) • AMAN',
+              badgeClass: 'is-safe',
+              title: 'Batalkan Duel 1v1?',
+              message: `Duel melawan ${opp} belum mencapai 1 langkah penuh. Jika keluar sekarang, pertandingan otomatis dibatalkan (Abort) tanpa dicatat ke riwayat, statistik, maupun ELO.`,
+              confirmLabel: 'Ya, Batalkan & Keluar',
+              danger: false
+            };
+          }
+          if (ply < 12) {
+            return {
+              kind: 'pvp_unrated_forfeit',
+              isAbort: false,
+              badge: 'KALAH WO • UNRATED (< 6 LANGKAH)',
+              badgeClass: '',
+              title: 'Tinggalkan Duel 1v1?',
+              message: `Duel melawan ${opp} sudah berjalan ${fullMoves} langkah. Jika keluar sekarang, sampean dianggap menyerah (kalah WO) dan tercatat di riwayat, namun ELO tidak berkurang karena belum 6 langkah penuh.`,
+              confirmLabel: 'Ya, Menyerah & Keluar',
+              danger: true
+            };
+          }
+          return {
+            kind: 'pvp_rated_forfeit',
+            isAbort: false,
+            badge: 'KALAH WO • ELO BERKURANG',
+            badgeClass: 'is-danger',
+            title: 'Tinggalkan Duel Rated?',
+            message: `Duel 1v1 Rated melawan ${opp} sedang berlangsung (${fullMoves} langkah)! Jika keluar sekarang, sampean otomatis dianggap menyerah (kalah WO), tercatat di riwayat, dan poin ELO akan berkurang.`,
+            confirmLabel: 'Ya, Menyerah & Keluar',
+            danger: true
+          };
+        }
+
+        // 2. Duel 1v1 sedang menunggu lawan di meja
+        if (gameMode === 'pvp' && typeof pvp !== 'undefined' && pvp && pvp.state === 'waiting' && pvp.roomCode) {
+          return {
+            kind: 'pvp_waiting',
+            isAbort: true,
+            badge: 'MEJA MENUNGGU LAWAN',
+            badgeClass: '',
+            title: 'Batalkan Meja Duel #' + pvp.roomCode + '?',
+            message: `Meja #${pvp.roomCode} sedang terbuka menunggu lawan bergabung. Jika keluar sekarang, meja akan otomatis ditutup dan kode tidak lagi berlaku.`,
+            confirmLabel: 'Ya, Tutup Meja',
+            danger: false
+          };
+        }
+
+        // 3. Pertandingan Lawan Bot (AI) sedang berlangsung
+        if (gameMode === 'ai' && gameStage === 'playing' && !matchEnded) {
+          const prof = (typeof getActiveBotProfile === 'function') ? getActiveBotProfile() : { botName: 'Mbah Jarwo', num: aiLevelNum };
+          const botLabel = `${prof.botName} (Lv.${prof.num})`;
+          if (ply < 2) {
+            return {
+              kind: 'ai_abort',
+              isAbort: true,
+              badge: 'BATAL (ABORT) • AMAN',
+              badgeClass: 'is-safe',
+              title: 'Batalkan Pertandingan Bot?',
+              message: `Pertandingan melawan ${botLabel} belum mencapai 1 langkah penuh. Keluar sekarang akan membatalkan papan tanpa dicatat ke riwayat atau mengubah ELO.`,
+              confirmLabel: 'Ya, Keluar',
+              danger: false
+            };
+          }
+          return {
+            kind: 'ai_leave',
+            isAbort: false,
+            badge: 'PROGRES BATAL • ELO AMAN',
+            badgeClass: '',
+            title: 'Keluar dari Pertandingan Bot?',
+            message: `Pertandingan melawan ${botLabel} sudah berjalan ${fullMoves} langkah. Jika keluar sekarang, progres papan akan dibatalkan (tidak mengurangi ELO dan tidak dicatat sebagai kekalahan).`,
+            confirmLabel: 'Ya, Keluar Papan',
+            danger: false
+          };
+        }
+
+        return null;
+      }
+
+      function closeExitConfirmModal() {
+        pendingExitConfirmCb = null;
+        if (exitConfirmModalEl) exitConfirmModalEl.classList.remove('open');
+      }
+
+      function openExitConfirmModal(ctx, onConfirm) {
+        if (!exitConfirmModalEl || !ctx) {
+          if (typeof onConfirm === 'function') onConfirm(ctx);
+          return;
+        }
+        pendingExitConfirmCb = onConfirm;
+        if (exitConfirmBadgeEl) {
+          exitConfirmBadgeEl.textContent = ctx.badge || 'PERINGATAN';
+          exitConfirmBadgeEl.className = 'exit-confirm-badge' + (ctx.badgeClass ? (' ' + ctx.badgeClass) : '');
+        }
+        if (exitConfirmTitleEl) exitConfirmTitleEl.textContent = ctx.title || 'Keluar dari Pertandingan?';
+        if (exitConfirmMsgEl) exitConfirmMsgEl.textContent = ctx.message || 'Pertandingan sedang berlangsung.';
+        if (btnExitProceedEl) {
+          btnExitProceedEl.textContent = ctx.confirmLabel || 'Ya, Keluar';
+          btnExitProceedEl.classList.toggle('danger', !!ctx.danger);
+        }
+        exitConfirmModalEl.classList.add('open');
+      }
+
+      function requestGuardedExit(onConfirm) {
+        const ctx = getActiveMatchExitContext();
+        if (!ctx) {
+          if (typeof onConfirm === 'function') onConfirm(null);
+          return;
+        }
+        openExitConfirmModal(ctx, onConfirm);
+      }
+
+      function settleActiveExit(ctx) {
+        if (gameMode === 'pvp' && typeof pvp !== 'undefined' && pvp) {
+          const wasPlaying = pvp.state === 'playing' && !matchEnded;
+          if (wasPlaying && game && game.history.length >= 2) {
+            const oppColor = playerColor === 'w' ? 'b' : 'w';
+            handleGameOver({ over: true, type: 'resign', winner: oppColor });
+            pvpSend({ type: 'chess_resign' });
+            pvpSend({ type: 'chess_leave' });
+          } else if (pvp.roomCode || pvp.state === 'waiting' || pvp.state === 'finished' || wasPlaying) {
+            pvpSend({ type: 'chess_leave' });
+          }
+          pvp.state = 'lobby';
+          pvp.roomCode = '';
+          pvp.opponentName = '';
+          pvp.rematchRequested = false;
+          if (typeof drawOfferBannerEl !== 'undefined' && drawOfferBannerEl) drawOfferBannerEl.classList.remove('show');
+          if (typeof updatePvpUI === 'function') updatePvpUI();
+        }
+      }
+
+      if (btnExitStayEl) {
+        btnExitStayEl.addEventListener('click', closeExitConfirmModal);
+      }
+      if (btnExitProceedEl) {
+        btnExitProceedEl.addEventListener('click', () => {
+          const cb = pendingExitConfirmCb;
+          const ctx = getActiveMatchExitContext();
+          closeExitConfirmModal();
+          if (typeof cb === 'function') cb(ctx);
+        });
+      }
+      if (exitConfirmModalEl) {
+        exitConfirmModalEl.addEventListener('click', (e) => {
+          if (e.target === exitConfirmModalEl) closeExitConfirmModal();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && exitConfirmModalEl && exitConfirmModalEl.classList.contains('open')) {
+          closeExitConfirmModal();
+        }
+      });
+
+      const btnTopbarPortalEl = document.getElementById('btnTopbarPortal');
+      if (btnTopbarPortalEl) {
+        btnTopbarPortalEl.addEventListener('click', (e) => {
+          const ctx = getActiveMatchExitContext();
+          if (!ctx) return;
+          e.preventDefault();
+          const targetHref = btnTopbarPortalEl.getAttribute('href');
+          openExitConfirmModal(ctx, (confirmedCtx) => {
+            settleActiveExit(confirmedCtx);
+            returnToSetupLobby();
+            if (targetHref) window.location.href = targetHref;
+          });
+        });
+      }
+
       if (btnBackToHome) {
         btnBackToHome.addEventListener('click', () => {
           if (typeof spectateState !== 'undefined' && spectateState.active) {
@@ -7144,20 +7406,10 @@
             setAppScreen('home');
             return;
           }
-          if (gameMode === 'pvp' && pvp.state === 'playing' && !matchEnded) {
-            showToast('Selesaikan atau Menyerah dulu dari duel 1v1 sebelum ke Lobby.');
-            return;
-          }
-          if (gameMode === 'pvp' && (pvp.roomCode || pvp.state === 'waiting' || pvp.state === 'finished')) {
-            pvpSend({ type: 'chess_leave' });
-            pvp.state = 'lobby';
-            pvp.roomCode = '';
-            pvp.opponentName = '';
-            pvp.rematchRequested = false;
-            if (drawOfferBannerEl) drawOfferBannerEl.classList.remove('show');
-            if (typeof updatePvpUI === 'function') updatePvpUI();
-          }
-          returnToSetupLobby();
+          requestGuardedExit((ctx) => {
+            settleActiveExit(ctx);
+            returnToSetupLobby();
+          });
         });
       }
 
@@ -7833,6 +8085,24 @@
 
         let resKey = 'draw';
         stopClockTimer();
+        const isAbortedEarly = (game.history.length < 2) && (
+          status.type === 'abort' || status.type === 'resign' || status.type === 'forfeit' || status.type === 'timeout'
+        );
+        if (isAbortedEarly) {
+          resultTitleEl.textContent = '🚫 Pertandingan Dibatalkan (Abort)';
+          resultSubEl.textContent = opts.sub || 'Belum mencapai 1 langkah penuh — tidak dicatat ke riwayat, statistik, maupun ELO.';
+          setJarwoSpeech('Pertandingan dibatalkan karena belum ada 1 langkah penuh. Aman lur, tidak memengaruhi ELO atau statistik!');
+          SoundFX.play('move');
+          if (typeof hideDrawOfferBanner === 'function') hideDrawOfferBanner();
+          if (typeof pvp !== 'undefined') pvp.lastSession = null;
+          if (isPvP && pvp.state === 'playing') {
+            pvp.state = 'finished';
+            updatePvpUI();
+          }
+          scoreSubmittedThisMatch = true;
+          renderBoard();
+          return;
+        }
         if (status.type === 'checkmate' || status.type === 'resign' || status.type === 'forfeit' || status.type === 'timeout') {
           const playerWon = status.winner === playerColor;
           resKey = playerWon ? 'win' : 'loss';
@@ -8573,25 +8843,10 @@
       const btnNewEl = document.getElementById('btnNew');
       if (btnNewEl) {
         btnNewEl.addEventListener('click', () => {
-          if (gameStage === 'playing' && !matchEnded && game.history.length > 0) {
-            if (!aiExitArmed) {
-              aiExitArmed = true;
-              const sp = btnNewEl.querySelector('span');
-              if (sp) sp.textContent = 'Yakin?';
-              clearTimeout(aiExitTimer);
-              aiExitTimer = setTimeout(() => {
-                aiExitArmed = false;
-                const s2 = btnNewEl.querySelector('span');
-                if (s2) s2.textContent = 'Menu';
-              }, 3000);
-              return;
-            }
-            aiExitArmed = false;
-            clearTimeout(aiExitTimer);
-            const sp = btnNewEl.querySelector('span');
-            if (sp) sp.textContent = 'Menu';
-          }
-          returnToSetupLobby();
+          requestGuardedExit((ctx) => {
+            settleActiveExit(ctx);
+            returnToSetupLobby();
+          });
         });
       }
       document.getElementById('btnRematch').addEventListener('click', () => {
@@ -8980,7 +9235,10 @@
         btnProfileLogoutAsk.addEventListener('click', () => {
           const uname = onlineUser ? ('@' + (onlineUser.displayName || onlineUser.username)) : 'akun ini';
           if (profileConfirmTextEl) {
-            profileConfirmTextEl.textContent = `Yakin ingin keluar dari ${uname}?`;
+            const activeCtx = (typeof getActiveMatchExitContext === 'function') ? getActiveMatchExitContext() : null;
+            profileConfirmTextEl.textContent = activeCtx
+              ? `Pertandingan sedang berlangsung! Yakin ingin keluar dari akun ${uname}?`
+              : `Yakin ingin keluar dari ${uname}?`;
           }
           if (profileActionsRowEl) profileActionsRowEl.style.display = 'none';
           if (profileLogoutConfirmEl) profileLogoutConfirmEl.classList.add('show');
@@ -9695,8 +9953,20 @@
         showToast('Permintaan tanding ulang dikirim!');
       }
 
-      btnModeAI.addEventListener('click', () => setGameMode('ai'));
-      btnModePvP.addEventListener('click', () => setGameMode('pvp'));
+      btnModeAI.addEventListener('click', () => {
+        if (gameMode === 'ai') return;
+        requestGuardedExit((ctx) => {
+          settleActiveExit(ctx);
+          setGameMode('ai');
+        });
+      });
+      btnModePvP.addEventListener('click', () => {
+        if (gameMode === 'pvp') return;
+        requestGuardedExit((ctx) => {
+          settleActiveExit(ctx);
+          setGameMode('pvp');
+        });
+      });
       btnPvpReconnect.addEventListener('click', () => connectPvpWS());
 
       btnPvpCreate.addEventListener('click', () => {
@@ -9794,25 +10064,26 @@
       });
 
       btnPvpLeave.addEventListener('click', () => {
-        pvpSend({ type: 'chess_leave' });
-        pvp.state = 'lobby';
-        pvp.roomCode = '';
-        pvp.opponentName = '';
-        pvp.rematchRequested = false;
-        stopClockTimer();
-        clearPremoves(true);
-        if (typeof clearDragVisuals === 'function') clearDragVisuals();
-        if (drawOfferBannerEl) drawOfferBannerEl.classList.remove('show');
-        resultBannerEl.classList.remove('show');
-        gameStage = 'setup';
-        matchEnded = false;
-        game.reset();
-        resetClockForTC(pvpTcConfig.key, null, pvpTcConfig.mins * 60000, pvpTcConfig.inc * 1000, pvpTcConfig.short);
-        setSidebarView('setup');
-        renderBoard();
-        updatePvpUI();
-        setAppScreen('home');
-        showToast('Keluar dari meja duel');
+        requestGuardedExit((ctx) => {
+          const wasForfeit = Boolean(ctx && (ctx.kind === 'pvp_rated_forfeit' || ctx.kind === 'pvp_unrated_forfeit'));
+          const wasAbort = Boolean(ctx && ctx.kind === 'pvp_abort');
+          settleActiveExit(ctx);
+          stopClockTimer();
+          clearPremoves(true);
+          if (typeof clearDragVisuals === 'function') clearDragVisuals();
+          if (drawOfferBannerEl) drawOfferBannerEl.classList.remove('show');
+          resultBannerEl.classList.remove('show');
+          gameStage = 'setup';
+          matchEnded = false;
+          scoreSubmittedThisMatch = false;
+          game.reset();
+          resetClockForTC(pvpTcConfig.key, null, pvpTcConfig.mins * 60000, pvpTcConfig.inc * 1000, pvpTcConfig.short);
+          setSidebarView('setup');
+          renderBoard();
+          updatePvpUI();
+          setAppScreen('home');
+          showToast(wasForfeit ? 'Menyerah & keluar dari meja duel' : (wasAbort ? 'Duel dibatalkan (Abort)' : 'Keluar dari meja duel'));
+        });
       });
 
       btnPvpRematch.addEventListener('click', requestPvpRematch);
@@ -13270,12 +13541,13 @@
         prefsReady = true;
       }
 
-      // Pengaman konfirmasi keluar/refresh saat duel PvP 1 vs 1 Online sedang berlangsung
+      // Pengaman konfirmasi keluar/refresh saat pertandingan aktif (PvP, Meja Menunggu, atau Lawan Bot)
       window.addEventListener('beforeunload', (e) => {
-        if (gameMode === 'pvp' && pvp && pvp.state === 'playing' && !matchEnded) {
+        const ctx = (typeof getActiveMatchExitContext === 'function') ? getActiveMatchExitContext() : null;
+        if (ctx) {
           e.preventDefault();
-          e.returnValue = '';
-          return '';
+          e.returnValue = ctx.message || '';
+          return ctx.message || '';
         }
       });
 
