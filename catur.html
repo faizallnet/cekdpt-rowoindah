@@ -8412,19 +8412,138 @@
         scheduleAIMove();
       }
 
+      function computeAiThinkBudget(gameObj, levelNum) {
+        const lvN = Math.max(1, Math.min(9, Number(levelNum) || 4));
+        const prof = AI_LEVEL_PROFILES[lvN] || AI_LEVEL_PROFILES[4];
+        const legal = gameObj.generateLegalMoves(false);
+        const ply = gameObj.history ? gameObj.history.length : 0;
+        const aiColor = gameObj.turn;
+        const inChk = typeof gameObj.inCheck === 'function' ? gameObj.inCheck(aiColor) : false;
+
+        // 1. Posisi paksa (hanya 1 langkah legal) -> langsung jawab satset tanpa buang timer!
+        if (legal.length <= 1) {
+          return { delay: 60, movetime: 80, depth: 10, reason: 'forced' };
+        }
+
+        // 2. Analisis kompleksitas posisi (fase game, taktik, skak, jumlah perwira)
+        let pieceCount = 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (gameObj.board[r][c]) pieceCount++;
+          }
+        }
+        let tacticalCnt = 0;
+        for (let i = 0; i < legal.length; i++) {
+          if (legal[i].captured || legal[i].enPassant || legal[i].promo) tacticalCnt++;
+        }
+
+        let phaseFactor = 1.0;
+        if (ply < 10) {
+          phaseFactor = 0.78; // Pembukaan lebih cepat & natural
+        } else if (inChk || tacticalCnt >= 5 || legal.length >= 36) {
+          phaseFactor = 1.32; // Posisi tajam/taktikal -> alokasi mikir lebih dalam
+        } else if (pieceCount <= 10) {
+          phaseFactor = 1.12; // Endgame kritis (balapan pion / skakmat)
+        } else if (tacticalCnt <= 1 && legal.length < 22) {
+          phaseFactor = 0.85; // Posisi tenang
+        }
+
+        const hasClock = Boolean(clockState && clockState.baseMs > 0);
+        const baseMs = hasClock ? clockState.baseMs : 0;
+        const incMs = hasClock ? (clockState.incMs || 0) : 0;
+        const aiMs = hasClock ? Math.max(0, aiColor === 'w' ? clockState.wMs : clockState.bMs) : 0;
+
+        // Profil dasar per level Stockfish (Lv 7..9)
+        let depth = lvN >= 9 ? 20 : (lvN === 8 ? 16 : 12);
+        let movetime = lvN >= 9 ? 900 : (lvN === 8 ? 420 : 250);
+        let delay = lvN >= 7 ? 140 : (prof.delay || 380);
+
+        if (!hasClock) {
+          // Mode Bebas (tanpa timer): tetap adaptif terhadap kerumitan posisi
+          movetime = Math.round(movetime * phaseFactor);
+          if (lvN >= 9 && phaseFactor >= 1.25) depth = 21;
+          delay = Math.round(delay * (lvN >= 7 ? 1.0 : phaseFactor));
+          return {
+            delay: Math.max(80, Math.min(600, delay)),
+            movetime: Math.max(150, Math.min(1600, movetime)),
+            depth: Math.max(10, Math.min(22, depth)),
+            reason: 'free'
+          };
+        }
+
+        // 3. Mode Bertimer: hitung kuota waktu optimal berdasarkan sisa jam & increment
+        const movesLeft = ply < 20 ? 34 : (ply < 50 ? 26 : 18);
+        const rawSlice = ((aiMs / movesLeft) + (incMs * 0.65)) * phaseFactor;
+        const hardCap = Math.max(90, aiMs * 0.12); // Jangan pernah habiskan >12% sisa jam untuk 1 langkah
+
+        // Proteksi krisis waktu (Time Scramble / Anti-Flagging)
+        if (aiMs < 10000) {
+          return {
+            delay: 40,
+            movetime: Math.max(80, Math.min(180, Math.round(aiMs * 0.06))),
+            depth: Math.min(depth, 11),
+            reason: 'scramble'
+          };
+        }
+        if (aiMs < 25000) {
+          return {
+            delay: 65,
+            movetime: Math.max(110, Math.min(340, Math.round(Math.min(rawSlice, aiMs * 0.07)))),
+            depth: Math.min(depth, lvN >= 9 ? 14 : 11),
+            reason: 'low_time'
+          };
+        }
+
+        // Skala kategori timer: Bullet vs Blitz vs Rapid vs Klasik
+        if (baseMs <= 120000) {
+          // Bullet (<= 2 menit)
+          const cap = lvN >= 9 ? 360 : (lvN === 8 ? 240 : 170);
+          movetime = Math.max(100, Math.min(cap, hardCap, Math.round(rawSlice * 0.72)));
+          depth = lvN >= 9 ? (phaseFactor > 1.2 ? 16 : 14) : (lvN === 8 ? 12 : 10);
+          delay = lvN >= 7 ? 55 : Math.round(115 * phaseFactor);
+        } else if (baseMs <= 420000) {
+          // Blitz (3..7 menit)
+          const cap = lvN >= 9 ? 950 : (lvN === 8 ? 500 : 300);
+          movetime = Math.max(180, Math.min(cap, hardCap, Math.round(rawSlice * 0.85)));
+          depth = lvN >= 9 ? (phaseFactor > 1.2 ? 20 : 18) : (lvN === 8 ? 15 : 12);
+          delay = lvN >= 7 ? 105 : Math.round(230 * phaseFactor);
+        } else if (baseMs <= 1500000) {
+          // Rapid (10..25 menit)
+          const cap = lvN >= 9 ? 2000 : (lvN === 8 ? 900 : 500);
+          movetime = Math.max(350, Math.min(cap, hardCap, Math.round(rawSlice)));
+          depth = lvN >= 9 ? (phaseFactor > 1.2 ? 22 : 20) : (lvN === 8 ? 17 : 13);
+          delay = lvN >= 7 ? 160 : Math.round(360 * phaseFactor);
+        } else {
+          // Klasik (> 25 menit)
+          const cap = lvN >= 9 ? 3400 : (lvN === 8 ? 1400 : 750);
+          movetime = Math.max(600, Math.min(cap, hardCap, Math.round(rawSlice)));
+          depth = lvN >= 9 ? 22 : (lvN === 8 ? 18 : 14);
+          delay = lvN >= 7 ? 200 : Math.round(460 * phaseFactor);
+        }
+
+        return {
+          delay: Math.max(40, Math.min(620, delay)),
+          movetime: Math.max(80, Math.min(3600, movetime)),
+          depth: Math.max(10, Math.min(22, depth)),
+          reason: 'adaptive'
+        };
+      }
+
       function scheduleAIMove() {
         const status = game.getGameStatus();
         if (matchEnded || status.over || game.turn === playerColor) return;
 
         const myGen = ++aiMoveGen;
         const useSfTier = aiLevelNum >= 7;
+        const budget = computeAiThinkBudget(game, aiLevelNum);
         aiThinking = true;
         jarwoDotEl.classList.add('thinking');
-        engineStatusEl.textContent = aiLevelNum >= 8 ? 'Merapal...' : (useSfTier ? 'Stockfish...' : 'Mikir...');
+        engineStatusEl.textContent = budget.reason === 'scramble'
+          ? '⚡ Ngebut...'
+          : (aiLevelNum >= 8 ? 'Merapal...' : (useSfTier ? 'Stockfish...' : 'Mikir...'));
         btnUndo.disabled = true;
 
-        const profNow = AI_LEVEL_PROFILES[aiLevelNum] || AI_LEVEL_PROFILES[4];
-        const delay = useSfTier ? 180 : (profNow.delay || 410);
+        const delay = budget.delay;
         clearTimeout(aiTimer);
         aiTimer = setTimeout(async () => {
           if (myGen !== aiMoveGen || matchEnded || gameMode !== 'ai' || game.turn === playerColor) {
@@ -8437,7 +8556,7 @@
           let res = null;
           if (useSfTier && typeof pickStockfishAIMove === 'function' && !(reviewState && reviewState.running)) {
             try {
-              res = await pickStockfishAIMove(game, aiLevelNum);
+              res = await pickStockfishAIMove(game, aiLevelNum, budget);
             } catch (e) {
               res = null;
             }
@@ -11708,7 +11827,7 @@
         });
       }
 
-      async function pickStockfishAIMove(gameObj, levelNum) {
+      async function pickStockfishAIMove(gameObj, levelNum, thinkBudget) {
         const legal = gameObj.generateLegalMoves(false);
         if (legal.length === 0) return null;
 
@@ -11748,10 +11867,12 @@
         const lvN = Number(levelNum) || 7;
         const fen = gameObj.toFEN();
 
-        // Prioritas #2: Native Stockfish NNUE dari Bridge (Ryzen PC lokal — jauh lebih akurat & satset!)
+        const bdg = thinkBudget || computeAiThinkBudget(gameObj, lvN);
+
+        // Prioritas #2: Native Stockfish NNUE dari Bridge (Ryzen PC lokal — adaptif timer & posisi!)
         if (typeof evalFenViaBridge === 'function') {
-          const bridgeDepth = lvN >= 9 ? 20 : (lvN === 8 ? 15 : 12);
-          const bridgeTime = lvN >= 9 ? 800 : (lvN === 8 ? 360 : 220);
+          const bridgeDepth = bdg.depth;
+          const bridgeTime = bdg.movetime;
           const brRes = await evalFenViaBridge(fen, gameObj.turn, bridgeDepth, bridgeTime);
           if (brRes && brRes.bestUci && brRes.bestUci !== '(none)') {
             let chosenUci = brRes.bestUci;
@@ -11771,8 +11892,8 @@
         if (!ok || !sfReady || !sfWorker) return null;
 
         const skill = lvN >= 9 ? 20 : (lvN === 8 ? 16 : 11);
-        const depth = lvN >= 9 ? 15 : (lvN === 8 ? 12 : 10);
-        const movetime = lvN >= 9 ? 700 : (lvN === 8 ? 480 : 300);
+        const depth = Math.min(16, bdg.depth);
+        const movetime = Math.min(1800, bdg.movetime);
 
         const bestUci = await new Promise((resolve) => {
           let done = false;
