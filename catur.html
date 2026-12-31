@@ -2985,9 +2985,7 @@
     .moves-tab-pane.active {
       display: flex;
       flex-direction: column;
-      flex: 1 1 0;
       min-height: 0;
-      overflow: hidden;
     }
 
     /* Live Table Chat Box */
@@ -3366,6 +3364,11 @@
         overflow: hidden;
         display: flex;
         flex-direction: column;
+      }
+      .main-grid[data-view="review"] .moves-tab-pane.active {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: hidden;
       }
       .main-grid[data-view="review"] #movesBox {
         flex: 1 1 0;
@@ -4907,13 +4910,28 @@
       .home-live-grid {
         grid-template-columns: minmax(0, 1fr);
       }
+      .main-grid[data-view="review"] #movesBox {
+        max-height: 240px;
+        overflow-y: auto;
+      }
     }
     @media (max-width: 600px) {
+      .home-card {
+        padding: 12px;
+      }
       .ghost-row {
-        padding: 7px 10px;
+        padding: 9px 10px;
+        font-size: 0.8rem;
+      }
+      .home-join-input {
+        font-size: 16px;
       }
       .home-online-search {
-        width: 118px;
+        width: 124px;
+        font-size: 14px;
+      }
+      .uni-tc-trigger.is-flex {
+        min-width: 132px;
       }
     }
   </style>
