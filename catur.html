@@ -7148,17 +7148,16 @@
             showToast('Selesaikan atau Menyerah dulu dari duel 1v1 sebelum ke Lobby.');
             return;
           }
-          if (gameMode === 'pvp' && pvp.state === 'waiting') {
+          if (gameMode === 'pvp' && (pvp.roomCode || pvp.state === 'waiting' || pvp.state === 'finished')) {
             pvpSend({ type: 'chess_leave' });
             pvp.state = 'lobby';
             pvp.roomCode = '';
+            pvp.opponentName = '';
+            pvp.rematchRequested = false;
+            if (drawOfferBannerEl) drawOfferBannerEl.classList.remove('show');
             if (typeof updatePvpUI === 'function') updatePvpUI();
           }
-          clearTimeout(aiTimer);
-          aiThinking = false;
-          if (typeof stopClockTimer === 'function') stopClockTimer();
           returnToSetupLobby();
-          setAppScreen('home');
         });
       }
 
@@ -7183,10 +7182,17 @@
         aiMoveGen++;
         clearTimeout(aiTimer);
         aiThinking = false;
+        if (typeof sfWorker !== 'undefined' && sfWorker) {
+          try { sfWorker.postMessage('stop'); } catch (e) {}
+        }
+        if (typeof notifyAiMatchEnd === 'function' && typeof aiLiveMatchId !== 'undefined' && aiLiveMatchId) {
+          notifyAiMatchEnd('Keluar ke Lobby');
+        }
         jarwoDotEl.classList.remove('thinking');
         engineStatusEl.textContent = 'Siap';
         stopClockTimer();
         clearPremoves(true);
+        if (typeof clearDragVisuals === 'function') clearDragVisuals();
         exitReviewMode(true);
         gameStage = 'setup';
         matchEnded = false;
@@ -9653,8 +9659,16 @@
         }
 
         if (isPvP) {
+          aiMoveGen++;
           clearTimeout(aiTimer);
           aiThinking = false;
+          if (typeof sfWorker !== 'undefined' && sfWorker) {
+            try { sfWorker.postMessage('stop'); } catch (e) {}
+          }
+          if (typeof notifyAiMatchEnd === 'function' && typeof aiLiveMatchId !== 'undefined' && aiLiveMatchId) {
+            notifyAiMatchEnd('Pindah ke Mode Duel Online');
+          }
+          if (typeof stopClockTimer === 'function') stopClockTimer();
           jarwoDotEl.classList.remove('thinking');
           resultBannerEl.classList.remove('show');
           selectedSq = null;
@@ -9785,11 +9799,19 @@
         pvp.roomCode = '';
         pvp.opponentName = '';
         pvp.rematchRequested = false;
+        stopClockTimer();
+        clearPremoves(true);
+        if (typeof clearDragVisuals === 'function') clearDragVisuals();
+        if (drawOfferBannerEl) drawOfferBannerEl.classList.remove('show');
         resultBannerEl.classList.remove('show');
+        gameStage = 'setup';
+        matchEnded = false;
         game.reset();
         resetClockForTC(pvpTcConfig.key, null, pvpTcConfig.mins * 60000, pvpTcConfig.inc * 1000, pvpTcConfig.short);
+        setSidebarView('setup');
         renderBoard();
         updatePvpUI();
+        setAppScreen('home');
         showToast('Keluar dari meja duel');
       });
 
@@ -12435,6 +12457,7 @@
       function exitSpectateMode(silent) {
         if (!spectateState.active) return;
         stopClockTimer();
+        if (typeof stopClockTimer === 'function') stopClockTimer();
         spectateState.active = false;
         spectateState.ended = false;
         spectateState.matchId = '';
@@ -12596,14 +12619,22 @@
       }
       function sendCleanChessBye() {
         try {
+          if (typeof sfWorker !== 'undefined' && sfWorker) {
+            try { sfWorker.terminate(); } catch (e) {}
+          }
           if (pvp && pvp.ws && pvp.ws.readyState === WebSocket.OPEN) {
+            if (typeof aiLiveMatchId !== 'undefined' && aiLiveMatchId) {
+              pvp.ws.send(JSON.stringify({ type: 'chess_ai_end', resultText: 'Pemain meninggalkan halaman.' }));
+            }
+            if (typeof spectateState !== 'undefined' && spectateState.active) {
+              pvp.ws.send(JSON.stringify({ type: 'chess_unwatch' }));
+            }
             pvp.ws.send(JSON.stringify({ type: 'chess_bye' }));
             pvp.ws.close(1000, 'nav');
           }
         } catch (e) {}
       }
       window.addEventListener('pagehide', sendCleanChessBye);
-      window.addEventListener('beforeunload', sendCleanChessBye);
 
       // ============================================================
       // BERANDA ARENA DASHBOARD CONTROLLER (HOME SCREEN)
