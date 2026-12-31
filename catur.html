@@ -7126,6 +7126,45 @@
         thinking: [
           'Bentar lur, Mbah Jarwo lagi mikir sambil nyeruput kopi...',
           'Hmm, menarik nih... bentar ya cak, tak hitung dulu...'
+        ],
+        kesurupanIntro: [
+          'Lho lho... kok hawa papan mendadak dingin ya lur? Aura grandmaster sebelah kerasa banget, Mbah Jarwo ikut kesurupan Eyang Buyut dulu nih wkwk!',
+          'Waduh lur, kok sampean bolak-balik noleh terus? Lagi nanya Mbah Google apa lagi nyontek dukun sebelah? Yaudah Mbah Jarwo panggil khodam Stockfish sekalian wkwk!',
+          'Eits... lampu Pos Kamling kedip-kedip nih cak! Sinyal bot sebelah ketangkep radar, Mbah Jarwo resmi masuk MODE KESURUPAN! Gas adu jimat!'
+        ],
+        kesurupanQuiet: [
+          'Loh kok mikirnya persis kayak metronom terus lur? Itu otak manusia apa lagi nunggu tab sebelah selesai ngitung wkwk?',
+          'Sruput kopi dulu cak... kasihan mouse-nya capek bolak-balik Alt+Tab melulu, sini Mbah Jarwo ladenin pakai jurus kesurupan!',
+          'Wih langkah kelas GM! Hebat bener warga Rowoindah, main sambil merem kok bisa setajam ikan stok sebelah wkwk.',
+          'Santai lur, jangan buru-buru pindah tab... khodam Mbah Jarwo lagi on fire nih, 22 langkah ke depan udah kelihatan semua!',
+          'Hawa menyan makin pekat nih cak... kalau pakai bantuan sebelah jangan sampai ketahuan Pak RT ya wkwk!',
+          'Kok tiba-tiba mainnya kayak Magnus Carlsen abis minum jamu tolak angin? Oke, Mbah Jarwo gak mau kalah kesurupan!'
+        ],
+        kesurupanCapture: [
+          'NYAM! Bidak sampean disikat khodam Mbah Jarwo! Coba tanya tab sebelah, masih bisa diselametin gak tuh wkwk!',
+          'Eits meleng dikit langsung lenyap lur! Sini bidaknya buat sesajen Pos Kamling wkwk.',
+          'Wkwk kena jebakan Eyang Buyut! Bilangin ke asisten sebelah, langkahnya kurang pedes cak!'
+        ],
+        kesurupanCheck: [
+          'SKAK! Lari rajanya lur! Buruan intip tab sebelah biar gak langsung dibungkus Mbah Jarwo wkwk!',
+          'SKAK KESURUPAN! Hati-hati cak, napas raja sampean udah sesek tuh!',
+          'Awas SKAK lur! Khodam Pos Kamling lagi ngamuk nih, mau sembunyi ke mana rajanya?'
+        ],
+        kesurupanPlayerHit: [
+          'Wih galak amat serangannya cak! Itu jurus asli apa hasil bisikan gaib dari tab sebelah nih wkwk?',
+          'Aduh kena colekan GM dadakan! Tenang lur, khodam Mbah Jarwo baru pemanasan ini!',
+          'Buset tajam bener... kayaknya bukan cuma Mbah Jarwo yang kesurupan malam ini ya lur wkwk!'
+        ],
+        kesurupanWin: [
+          'SKAKMAT KESURUPAN! Wkwk gimana lur, bahkan jurus gaib sebelah masih keok sama khodam Pos Kamling Rowoindah!',
+          'BUNGKUS! Mbah Jarwo kalau udah kesurupan gak ada obatnya cak! Bilangin ke tab sebelah, suruh latihan lagi wkwk!'
+        ],
+        kesurupanLose: [
+          'Waduh khodam Mbah Jarwo tumbang juga! Gila lur, dukun sebelah sampean pakai prosesor berapa core sih wkwk?!',
+          'Ampun suhu! Mode Kesurupan aja masih dibantai, fiks ini bukan warga biasa... atau lagi adu bot nih cak wkwk?'
+        ],
+        kesurupanDraw: [
+          'Seri lawan Mode Kesurupan?! Fiks nih duel dua khodam sejati, kopi sampai dingin saking tegangnya wkwk!'
         ]
       };
 
@@ -8286,7 +8325,7 @@
             }
             setJarwoSpeech(isPvP
               ? 'Mantap jiwa lur! ' + oppName + ' sukses ditumbangkan di papan Pos Kamling!'
-              : pickRand(BANTER.playerWin));
+              : pickRand((fairPlay && fairPlay.kesurupan) ? BANTER.kesurupanLose : BANTER.playerWin));
             SoundFX.play('win');
           } else {
             score.loss++;
@@ -8302,7 +8341,7 @@
             }
             setJarwoSpeech(isPvP
               ? 'Waduh tipis banget lur! Ajak ' + oppName + ' tanding ulang biar impas!'
-              : pickRand(BANTER.aiWin));
+              : pickRand((fairPlay && fairPlay.kesurupan) ? BANTER.kesurupanWin : BANTER.aiWin));
             SoundFX.play('lose');
           }
         } else {
@@ -8320,7 +8359,7 @@
           resultSubEl.textContent = reasonMap[status.type] || 'Hasil imbang.';
           setJarwoSpeech(isPvP
             ? 'Sama kuat lur! Duel lawan ' + oppName + ' berakhir imbang.'
-            : pickRand(BANTER.draw));
+            : pickRand((fairPlay && fairPlay.kesurupan) ? BANTER.kesurupanDraw : BANTER.draw));
           SoundFX.play('check');
         }
 
@@ -8399,7 +8438,10 @@
         const evalAfter = evaluateBoard(game);
         const playerDrop = playerColor === 'w' ? (evalBefore - evalAfter) : (evalAfter - evalBefore);
 
-        if (snap.gaveCheck) {
+        const inKesurupanNow = Boolean(fairPlay && fairPlay.kesurupan);
+        if (inKesurupanNow && (snap.gaveCheck || move.captured)) {
+          setJarwoSpeech(pickRand(BANTER.kesurupanPlayerHit));
+        } else if (snap.gaveCheck) {
           setJarwoSpeech(pickRand(BANTER.playerCheck));
         } else if (move.castle) {
           setJarwoSpeech(pickRand(BANTER.castle));
@@ -8759,10 +8801,18 @@
 
           if (typeof markFairPlayPlayerTurnStart === 'function') markFairPlayPlayerTurnStart();
 
-          // Jarwo post-move banter (Mode Kesurupan menyapa sekali dengan santai tanpa menuduh)
+          // Jarwo post-move banter (Mode Kesurupan komentar pedes kocak!)
           if (isKesurupan && !fairPlay.kesurupanAnnounced) {
             fairPlay.kesurupanAnnounced = true;
-            setJarwoSpeech('Lho lho... kok hawa papan mendadak dingin ya lur? Aura grandmaster kerasa banget, Mbah Jarwo ikut kesurupan Eyang Buyut dulu nih wkwk!');
+            setJarwoSpeech(pickRand(BANTER.kesurupanIntro));
+          } else if (isKesurupan) {
+            if (snap.gaveCheck) {
+              setJarwoSpeech(pickRand(BANTER.kesurupanCheck));
+            } else if (res.move.captured) {
+              setJarwoSpeech(pickRand(BANTER.kesurupanCapture));
+            } else if (Math.random() < 0.85) {
+              setJarwoSpeech(pickRand(BANTER.kesurupanQuiet));
+            }
           } else if (snap.gaveCheck) {
             setJarwoSpeech(pickRand(BANTER.aiCheck));
           } else if (res.move.captured) {
