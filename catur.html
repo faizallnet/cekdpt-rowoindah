@@ -7553,6 +7553,8 @@
         flipped = playerColor === 'b';
         selectedSq = null;
         legalForSelected = [];
+        premoveSelectedSq = null;
+        premoveTargets = [];
         resultBannerEl.classList.remove('show');
         openingBadgeEl.style.display = 'none';
         resetClockForTC(aiTcConfig.key, null, aiTcConfig.mins * 60000, aiTcConfig.inc * 1000, aiTcConfig.short);
@@ -7719,6 +7721,10 @@
       function tryExecuteNextPremove() {
         clearTimeout(premoveExecTimer);
         premoveExecTimer = null;
+        if (premoveSelectedSq || premoveTargets.length > 0) {
+          premoveSelectedSq = null;
+          premoveTargets = [];
+        }
         if (premoveQueue.length === 0) return;
         if (matchEnded || pendingPromo || isHistoryLocked()) {
           clearPremoves(true);
@@ -8123,6 +8129,10 @@
           ? parseUciSquares(revItem.bestUci)
           : null;
 
+        if (!canQueuePremoveNow() && (premoveSelectedSq || premoveTargets.length > 0)) {
+          premoveSelectedSq = null;
+          premoveTargets = [];
+        }
         let html = '';
         for (let vr = 0; vr < 8; vr++) {
           for (let vc = 0; vc < 8; vc++) {
@@ -8130,13 +8140,14 @@
             const c = flipped ? 7 - vc : vc;
             const isLight = (r + c) % 2 === 0;
             const piece = dispGame.board[r][c];
+            const canPmNow = canInteract && canQueuePremoveNow();
             const isSel = canInteract && selectedSq && selectedSq.r === r && selectedSq.c === c;
-            const isPmSel = canInteract && premoveSelectedSq && premoveSelectedSq.r === r && premoveSelectedSq.c === c;
+            const isPmSel = canPmNow && premoveSelectedSq && premoveSelectedSq.r === r && premoveSelectedSq.c === c;
             const isLast = lastMove && ((lastMove.fr === r && lastMove.fc === c) || (lastMove.tr === r && lastMove.tc === c));
             const isChk = checkedKing && checkedKing.r === r && checkedKing.c === c;
             const targetMoves = canInteract ? legalForSelected.filter(m => m.tr === r && m.tc === c) : [];
             const isTarget = targetMoves.length > 0;
-            const isPmTarget = canInteract && premoveTargets.some(t => t.r === r && t.c === c);
+            const isPmTarget = canPmNow && premoveTargets.some(t => t.r === r && t.c === c);
 
             let pmFromHit = false;
             let pmToSteps = [];
@@ -8751,6 +8762,21 @@
           }
           premoveSelectedSq = null;
           premoveTargets = [];
+          // Jika lawan baru saja selesai melangkah di tengah drag premove, eksekusi langsung bila legal
+          if (dropSq && !canQueuePremoveNow() && game.turn === playerColor && !matchEnded && !isHistoryLocked()) {
+            const liveMatching = game.generateLegalMoves(false).filter(
+              m => m.fr === fr && m.fc === fc && m.tr === dropSq.r && m.tc === dropSq.c
+            );
+            if (liveMatching.length > 0) {
+              if (liveMatching.length > 1 && liveMatching[0].promo) {
+                openPromoModal(liveMatching);
+              } else {
+                skipNextMoveAnim = true;
+                executePlayerMove(liveMatching[0]);
+              }
+              return;
+            }
+          }
           renderBoard();
           return;
         }
