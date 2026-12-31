@@ -5046,6 +5046,9 @@
       align-items: center;
     }
     .var-move-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       border: 1px solid rgba(148, 163, 184, 0.22);
       background: rgba(15, 23, 42, 0.45);
       color: #e2e8f0;
@@ -5056,6 +5059,20 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.14s ease;
+    }
+    .var-move-btn .move-badge-dot {
+      width: 15px;
+      height: 15px;
+      font-size: 0.56rem;
+    }
+    .var-pending-dot {
+      background: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      animation: varPulse 0.9s ease-in-out infinite;
+    }
+    @keyframes varPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
     }
     .var-move-btn:hover {
       border-color: rgba(125, 211, 252, 0.55);
@@ -7972,7 +7989,15 @@
             if (isWhiteMove) prefix = `<span class="var-move-num">${moveNo}.</span>`;
             else if (p === bPly) prefix = `<span class="var-move-num">${moveNo}...</span>`;
             const isAct = varPlyNum === curPly;
-            chips += `<button class="var-move-btn${isAct ? ' active' : ''}" data-var-ply="${varPlyNum}" type="button">${prefix}${escapeHtml(reviewSandbox.fullSans[p])}</button>`;
+            const vMeta = reviewSandbox.moveMeta ? reviewSandbox.moveMeta[varPlyNum] : null;
+            let vBadge = '';
+            if (vMeta && vMeta.pending) {
+              vBadge = '<span class="move-badge-dot var-pending-dot" title="Menganalisis...">…</span>';
+            } else if (vMeta && vMeta.cls && MOVE_CLASSES[vMeta.cls]) {
+              const vmc = MOVE_CLASSES[vMeta.cls];
+              vBadge = `<span class="move-badge-dot" style="background:${vmc.color};" title="${vmc.label}">${vmc.symbol}</span>`;
+            }
+            chips += `<button class="var-move-btn${isAct ? ' active' : ''}" data-var-ply="${varPlyNum}" type="button"><span>${prefix}${escapeHtml(reviewSandbox.fullSans[p])}</span>${vBadge}</button>`;
           }
           return `
             <div class="var-branch-box">
@@ -10795,6 +10820,7 @@
         cursorPly: 0,
         fullUcis: [],
         fullSans: [],
+        moveMeta: {},
         evalCp: 0,
         prevCp: null,
         bestUci: '',
@@ -10835,18 +10861,54 @@
 
       let sandboxEvalGen = 0;
 
+      function finalizeSandboxMoveMeta(curPly, afterCp, bestUci, bestSan) {
+        if (!reviewSandbox.moveMeta) reviewSandbox.moveMeta = {};
+        const meta = reviewSandbox.moveMeta[curPly];
+        if (!meta) return;
+        const moverColor = meta.moverColor || reviewSandbox.lastColor || 'w';
+        const evalBefore = typeof meta.evalBefore === 'number' ? meta.evalBefore : afterCp;
+        const beforeForMover = moverColor === 'w' ? evalBefore : -evalBefore;
+        const afterForMover = moverColor === 'w' ? afterCp : -afterCp;
+        const cpLoss = Math.max(0, beforeForMover - afterForMover);
+        const isExactBest = Boolean(meta.bestBeforeUci && meta.bestBeforeUci === meta.uci);
+        const classRes = (typeof classifyMove === 'function')
+          ? classifyMove(cpLoss, false, isExactBest, !!meta.isTrueSacrifice, !!meta.isForced, beforeForMover, afterForMover, null)
+          : { cls: 'good', winLoss: 0 };
+        meta.pending = false;
+        meta.cls = classRes.cls;
+        meta.cpLoss = cpLoss;
+        meta.evalAfter = afterCp;
+        meta.bestUci = bestUci || '';
+        meta.bestSan = bestSan || '';
+      }
+
       function refreshSandboxEval(sg) {
         const myGen = ++sandboxEvalGen;
-        const st = sg.getGameStatus();
-        if (st.over) {
+        const curPly = sg.history.length;
+
+        // Cache instan (0ms, 0 beban Stockfish) jika langkah variasi ini sudah pernah dievaluasi
+        const cached = reviewSandbox.moveMeta && reviewSandbox.moveMeta[curPly];
+        if (cached && !cached.pending && typeof cached.evalAfter === 'number') {
           reviewSandbox.evaluating = false;
-          reviewSandbox.evalCp = st.type === 'checkmate' ? (st.winner === 'w' ? 10000 : -10000) : 0;
-          reviewSandbox.bestUci = '';
-          reviewSandbox.bestSan = '';
+          reviewSandbox.evalCp = cached.evalAfter;
+          reviewSandbox.prevCp = typeof cached.evalBefore === 'number' ? cached.evalBefore : null;
+          reviewSandbox.bestUci = cached.bestUci || '';
+          reviewSandbox.bestSan = cached.bestSan || '';
           return;
         }
 
-        // Jalankan Stockfish (mesin yang sama persis dengan Analisis Review) agar eval bar 100% konsisten!
+        const st = sg.getGameStatus();
+        if (st.over) {
+          const termCp = st.type === 'checkmate' ? (st.winner === 'w' ? 10000 : -10000) : 0;
+          reviewSandbox.evaluating = false;
+          reviewSandbox.evalCp = termCp;
+          reviewSandbox.bestUci = '';
+          reviewSandbox.bestSan = '';
+          finalizeSandboxMoveMeta(curPly, termCp, '', '');
+          return;
+        }
+
+        // Jalankan Stockfish depth 16 (ringan & cepat, sama persis dengan Review utama)
         reviewSandbox.evaluating = true;
         reviewSandbox.bestUci = '';
         reviewSandbox.bestSan = '';
@@ -10856,7 +10918,7 @@
         (async () => {
           let sfRes = null;
           if (typeof evalFenViaBridge === 'function') {
-            sfRes = await evalFenViaBridge(fen, turnNow, 20);
+            sfRes = await evalFenViaBridge(fen, turnNow, 16, 380);
           }
           if (!sfRes && myGen === sandboxEvalGen && reviewSandbox.active && typeof initStockfishWorker === 'function' && typeof evalFenWithStockfish === 'function') {
             const ok = await initStockfishWorker();
@@ -10871,7 +10933,6 @@
             reviewSandbox.evalCp = sfRes.cpWhite;
             reviewSandbox.bestUci = sfRes.bestUci || '';
           } else {
-            // Fallback ke engine lokal hanya jika Stockfish benar-benar offline
             const loc = localAnalyzePosition(reviewSandbox.game, 2);
             reviewSandbox.evalCp = loc.cp;
             reviewSandbox.bestUci = loc.bestUci || '';
@@ -10882,7 +10943,9 @@
             const bm = nextLegal.find(m => moveToUci(m) === reviewSandbox.bestUci);
             if (bm) reviewSandbox.bestSan = reviewSandbox.game.formatSAN(bm, nextLegal);
           }
+          finalizeSandboxMoveMeta(curPly, reviewSandbox.evalCp, reviewSandbox.bestUci, reviewSandbox.bestSan);
           if (typeof renderBoardArrows === 'function') renderBoardArrows();
+          if (typeof renderMoves === 'function') renderMoves();
           updateReviewStepUI();
         })();
       }
@@ -10895,6 +10958,7 @@
         reviewSandbox.cursorPly = 0;
         reviewSandbox.fullUcis = [];
         reviewSandbox.fullSans = [];
+        reviewSandbox.moveMeta = {};
         reviewSandbox.bestUci = '';
         reviewSandbox.bestSan = '';
         reviewSandbox.lastSan = '';
@@ -10952,6 +11016,7 @@
           reviewSandbox.cursorPly = startPly;
           reviewSandbox.fullUcis = reviewSandbox.game.history.map(h => h.uci);
           reviewSandbox.fullSans = reviewSandbox.game.history.map(h => h.san);
+          reviewSandbox.moveMeta = {};
           reviewSandbox.active = true;
           reviewSandbox.prevCp = disp.reviewItem ? disp.reviewItem.evalBefore : evaluateBoard(reviewSandbox.game);
         }
@@ -10973,6 +11038,7 @@
           reviewSandbox.cursorPly = disp.ply;
           reviewSandbox.fullUcis = reviewSandbox.game.history.map(h => h.uci);
           reviewSandbox.fullSans = reviewSandbox.game.history.map(h => h.san);
+          reviewSandbox.moveMeta = {};
           reviewSandbox.active = true;
           reviewSandbox.prevCp = disp.reviewItem ? disp.reviewItem.evalAfter : evaluateBoard(reviewSandbox.game);
         } else {
@@ -10980,6 +11046,7 @@
         }
 
         const sg = reviewSandbox.game;
+        const prePly = sg.history.length;
         const legal = sg.generateLegalMoves(false);
         const exact = legal.find(m =>
           m.fr === move.fr && m.fc === move.fc && m.tr === move.tr && m.tc === move.tc &&
@@ -10987,12 +11054,73 @@
         );
         if (!exact) return;
 
-        reviewSandbox.lastColor = sg.turn;
+        // Ambil evalBefore & bestBeforeUci GRATIS dari hasil Review utama atau langkah variasi sebelumnya!
+        let evalBeforeCp = reviewSandbox.prevCp;
+        let bestBeforeUci = '';
+        let bestBeforeSan = '';
+        if (prePly === reviewSandbox.basePly) {
+          const nextMain = (reviewState && Array.isArray(reviewState.results)) ? reviewState.results[prePly] : null;
+          const prevMain = (prePly > 0 && reviewState && Array.isArray(reviewState.results)) ? reviewState.results[prePly - 1] : null;
+          if (nextMain) {
+            evalBeforeCp = nextMain.evalBefore;
+            bestBeforeUci = nextMain.bestUci || '';
+            bestBeforeSan = nextMain.bestSan || '';
+          } else if (prevMain) {
+            evalBeforeCp = prevMain.evalAfter;
+            bestBeforeUci = prevMain.nextBestUci || '';
+          }
+        } else {
+          const prevMeta = reviewSandbox.moveMeta ? reviewSandbox.moveMeta[prePly] : null;
+          if (prevMeta && typeof prevMeta.evalAfter === 'number') {
+            evalBeforeCp = prevMeta.evalAfter;
+            bestBeforeUci = prevMeta.bestUci || '';
+            bestBeforeSan = prevMeta.bestSan || '';
+          } else {
+            bestBeforeUci = reviewSandbox.bestUci || '';
+            bestBeforeSan = reviewSandbox.bestSan || '';
+          }
+        }
+        if (bestBeforeUci && !bestBeforeSan) {
+          const bmPrev = legal.find(m => moveToUci(m) === bestBeforeUci);
+          if (bmPrev) bestBeforeSan = sg.formatSAN(bmPrev, legal);
+        }
+
+        const moverColor = sg.turn;
+        const movedPiece = sg.board[exact.fr][exact.fc];
+        const movedType = movedPiece ? movedPiece.toLowerCase() : 'p';
+        const movedVal = movedPiece ? (PIECE_VAL[movedType] || 100) : 100;
+        const capVal = exact.captured
+          ? (PIECE_VAL[exact.captured.toLowerCase()] || 100)
+          : (exact.enPassant ? 100 : 0);
+        const isForced = legal.length === 1;
+
+        reviewSandbox.lastColor = moverColor;
         const snap = sg.commitMove(exact);
+        const enemyColor = moverColor === 'w' ? 'b' : 'w';
+        const landedUnderAttack = sg.isSquareAttacked(exact.tr, exact.tc, enemyColor);
+        const isTrueSacrifice = movedType !== 'k' && movedVal >= 300 && landedUnderAttack && (movedVal - capVal >= 200);
+
         reviewSandbox.lastSan = snap.san;
         reviewSandbox.fullUcis = sg.history.map(h => h.uci);
         reviewSandbox.fullSans = sg.history.map(h => h.san);
         reviewSandbox.cursorPly = sg.history.length;
+        reviewSandbox.prevCp = evalBeforeCp;
+
+        // Hapus cache langkah variasi setelah cursorPly bila user bercabang ulang dari tengah variasi
+        if (!reviewSandbox.moveMeta) reviewSandbox.moveMeta = {};
+        Object.keys(reviewSandbox.moveMeta).forEach(k => {
+          if (Number(k) >= reviewSandbox.cursorPly) delete reviewSandbox.moveMeta[k];
+        });
+        reviewSandbox.moveMeta[reviewSandbox.cursorPly] = {
+          pending: true,
+          moverColor,
+          uci: moveToUci(exact),
+          evalBefore: evalBeforeCp,
+          bestBeforeUci,
+          bestBeforeSan,
+          isTrueSacrifice,
+          isForced
+        };
         selectedSq = null;
         legalForSelected = [];
 
@@ -11194,20 +11322,31 @@
           }
           if (reviewMoveCoachEl) {
             const sideTxt = reviewSandbox.lastColor === 'w' ? 'Putih' : 'Hitam';
+            const curVarPly = reviewSandbox.cursorPly || (reviewSandbox.game ? reviewSandbox.game.history.length : 0);
+            const curMeta = (reviewSandbox.moveMeta && curVarPly) ? reviewSandbox.moveMeta[curVarPly] : null;
+            const vMc = (curMeta && !curMeta.pending && curMeta.cls && MOVE_CLASSES[curMeta.cls]) ? MOVE_CLASSES[curMeta.cls] : null;
+            const iconBg = vMc ? vMc.color : '#3b82f6';
+            const iconSym = vMc ? vMc.symbol : '🧪';
+            const clsLabelHtml = vMc ? ` — <span style="color:${vMc.color};">${vMc.label}</span>` : '';
             const evalTxt = reviewSandbox.evaluating
               ? '⚡ ...'
-              : (Math.abs(reviewSandbox.evalCp) >= 9000
-                  ? (reviewSandbox.evalCp > 0 ? 'Skakmat Putih' : 'Skakmat Hitam')
-                  : ((reviewSandbox.evalCp >= 0 ? '+' : '') + (reviewSandbox.evalCp / 100).toFixed(2)));
+              : (Math.abs(reviewSandbox.evalCp) >= 9900
+                  ? (reviewSandbox.evalCp > 0 ? '1-0' : '0-1')
+                  : (Math.abs(reviewSandbox.evalCp) >= 9000
+                      ? (reviewSandbox.evalCp > 0 ? '+M' : '-M')
+                      : ((reviewSandbox.evalCp >= 0 ? '+' : '') + (reviewSandbox.evalCp / 100).toFixed(2))));
+            const bestAltNote = (curMeta && !curMeta.pending && curMeta.bestBeforeSan && curMeta.bestBeforeUci !== curMeta.uci && curMeta.cls !== 'best' && curMeta.cls !== 'brilliant' && curMeta.cls !== 'great')
+              ? `Terbaik tadi: <strong>${escapeHtml(curMeta.bestBeforeSan)}</strong> • `
+              : '';
             const subLine = reviewSandbox.evaluating
-              ? 'Stockfish sedang menghitung balasan terkuat...'
+              ? 'Stockfish sedang menilai langkah variasi & balasan terkuat...'
               : (reviewSandbox.bestSan
-                  ? `Balasan terkuat Stockfish: <strong>${escapeHtml(reviewSandbox.bestSan)}</strong> (panah biru di papan) • Geser bidak untuk lanjut`
-                  : 'Geser atau klik bidak untuk lanjut uji varian.');
+                  ? `${bestAltNote}Balasan Stockfish: <strong>${escapeHtml(reviewSandbox.bestSan)}</strong> (panah biru)`
+                  : (vMc ? vMc.desc : 'Geser atau klik bidak untuk lanjut uji varian.'));
             reviewMoveCoachEl.innerHTML = `
               <div class="coach-head">
-                <span class="coach-icon" style="background:#3b82f6;">🧪</span>
-                <span class="coach-title-txt">Varian L.${reviewSandbox.basePly} • ${sideTxt}: <strong>${escapeHtml(reviewSandbox.lastSan)}</strong></span>
+                <span class="coach-icon" style="background:${iconBg};">${iconSym}</span>
+                <span class="coach-title-txt">Varian • ${sideTxt}: <strong>${escapeHtml(reviewSandbox.lastSan)}</strong>${clsLabelHtml}</span>
                 <span class="coach-actions">
                   <span class="coach-eval-pill" style="background:rgba(59,130,246,0.18);color:#93c5fd;">${evalTxt}</span>
                   <button type="button" class="coach-mini-btn neutral btn-sb-undo" title="Mundur 1 langkah varian (←)">↩ Mundur</button>
