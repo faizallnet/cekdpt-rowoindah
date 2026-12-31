@@ -4996,6 +4996,83 @@
       padding: 10px 14px;
       font-size: 0.82rem;
     }
+
+    /* Inline Variation Branch inside Catatan Langkah (Review Sandbox) */
+    .var-branch-box {
+      margin: 4px 0 6px 14px;
+      padding: 7px 9px 8px;
+      border-left: 2.5px solid #38bdf8;
+      border-top: 1px solid rgba(56, 189, 248, 0.22);
+      border-right: 1px solid rgba(56, 189, 248, 0.16);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 0 10px 10px 0;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.16), rgba(15, 23, 42, 0.36));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .var-branch-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .var-branch-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #7dd3fc;
+      text-transform: uppercase;
+    }
+    .var-branch-back {
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(14, 116, 144, 0.22);
+      color: #bae6fd;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .var-branch-back:hover {
+      background: rgba(56, 189, 248, 0.26);
+      border-color: rgba(125, 211, 252, 0.6);
+    }
+    .var-branch-moves {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .var-move-btn {
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.45);
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .var-move-btn:hover {
+      border-color: rgba(125, 211, 252, 0.55);
+      background: rgba(14, 116, 144, 0.28);
+    }
+    .var-move-btn.active {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.28);
+      color: #f0f9ff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+      font-weight: 800;
+    }
+    .var-move-num {
+      color: rgba(148, 163, 184, 0.8);
+      margin-right: 2px;
+      font-weight: 500;
+    }
   </style>
 </head>
 <body>
@@ -7860,7 +7937,8 @@
         function plyBtnHtml(idx) {
           if (!hist[idx]) return '<span></span>';
           const ply = idx + 1;
-          const isAct = ply === activePly;
+          const inSandbox = Boolean(typeof reviewSandbox !== 'undefined' && reviewSandbox.active);
+          const isAct = !inSandbox && ply === activePly;
           const revItem = (reviewState && reviewState.results) ? reviewState.results[idx] : null;
           let badge = '';
           if (revItem && MOVE_CLASSES[revItem.cls]) {
@@ -7870,13 +7948,56 @@
           return `<button class="move-ply-btn${isAct ? ' active' : ''}" data-ply="${ply}" type="button"><span>${escapeHtml(hist[idx].san)}</span>${badge}</button>`;
         }
 
+        const hasSandboxBranch = Boolean(
+          typeof reviewSandbox !== 'undefined' &&
+          reviewSandbox.active &&
+          Array.isArray(reviewSandbox.fullSans) &&
+          reviewSandbox.fullSans.length > reviewSandbox.basePly
+        );
+        const branchBasePly = hasSandboxBranch ? reviewSandbox.basePly : -1;
+        const branchRowStart = branchBasePly > 0 ? Math.floor((branchBasePly - 1) / 2) * 2 : -1;
+
+        function buildVariationBranchHtml() {
+          if (!hasSandboxBranch) return '';
+          const bPly = reviewSandbox.basePly;
+          const curPly = reviewSandbox.cursorPly || (reviewSandbox.game ? reviewSandbox.game.history.length : bPly);
+          const totalVar = reviewSandbox.fullSans.length;
+          const moveLabel = bPly === 0 ? 'Awal' : ('L.' + Math.ceil(bPly / 2));
+          let chips = '';
+          for (let p = bPly; p < totalVar; p++) {
+            const varPlyNum = p + 1;
+            const moveNo = Math.floor(p / 2) + 1;
+            const isWhiteMove = (p % 2) === 0;
+            let prefix = '';
+            if (isWhiteMove) prefix = `<span class="var-move-num">${moveNo}.</span>`;
+            else if (p === bPly) prefix = `<span class="var-move-num">${moveNo}...</span>`;
+            const isAct = varPlyNum === curPly;
+            chips += `<button class="var-move-btn${isAct ? ' active' : ''}" data-var-ply="${varPlyNum}" type="button">${prefix}${escapeHtml(reviewSandbox.fullSans[p])}</button>`;
+          }
+          return `
+            <div class="var-branch-box">
+              <div class="var-branch-head">
+                <span class="var-branch-title">↳ Variasi (dari ${moveLabel})</span>
+                <button class="var-branch-back" data-var-exit="1" type="button" title="Kembali ke garis utama">↩ Utama</button>
+              </div>
+              <div class="var-branch-moves">${chips}</div>
+            </div>
+          `;
+        }
+
         let html = '';
+        if (hasSandboxBranch && branchBasePly === 0) {
+          html += buildVariationBranchHtml();
+        }
         for (let i = 0; i < hist.length; i += 2) {
           const num = Math.floor(i / 2) + 1;
           html += `<div class="move-row"><span class="move-num">${num}.</span>${plyBtnHtml(i)}${plyBtnHtml(i + 1)}</div>`;
+          if (hasSandboxBranch && i === branchRowStart) {
+            html += buildVariationBranchHtml();
+          }
         }
         movesBoxEl.innerHTML = html;
-        const actEl = movesBoxEl.querySelector('.move-ply-btn.active');
+        const actEl = movesBoxEl.querySelector('.var-move-btn.active') || movesBoxEl.querySelector('.move-ply-btn.active');
         if (actEl) {
           const boxRect = movesBoxEl.getBoundingClientRect();
           const elRect = actEl.getBoundingClientRect();
@@ -10671,6 +10792,9 @@
         active: false,
         game: null,
         basePly: 0,
+        cursorPly: 0,
+        fullUcis: [],
+        fullSans: [],
         evalCp: 0,
         prevCp: null,
         bestUci: '',
@@ -10716,7 +10840,7 @@
         const st = sg.getGameStatus();
         if (st.over) {
           reviewSandbox.evaluating = false;
-          reviewSandbox.evalCp = st.type === 'checkmate' ? (st.winner === 'w' ? 9999 : -9999) : 0;
+          reviewSandbox.evalCp = st.type === 'checkmate' ? (st.winner === 'w' ? 10000 : -10000) : 0;
           reviewSandbox.bestUci = '';
           reviewSandbox.bestSan = '';
           return;
@@ -10768,6 +10892,9 @@
         reviewSandbox.active = false;
         reviewSandbox.evaluating = false;
         reviewSandbox.game = null;
+        reviewSandbox.cursorPly = 0;
+        reviewSandbox.fullUcis = [];
+        reviewSandbox.fullSans = [];
         reviewSandbox.bestUci = '';
         reviewSandbox.bestSan = '';
         reviewSandbox.lastSan = '';
@@ -10777,27 +10904,39 @@
         if (!silent) renderBoard();
       }
 
-      function undoReviewSandboxMove() {
-        if (!reviewSandbox.active || !reviewSandbox.game) return;
-        const sg = reviewSandbox.game;
-        if (sg.history.length <= reviewSandbox.basePly) {
-          clearReviewSandbox(false);
+      function stepToSandboxPly(targetPly) {
+        if (!reviewSandbox.active || !Array.isArray(reviewSandbox.fullUcis)) return;
+        const maxPly = reviewSandbox.fullUcis.length;
+        if (targetPly <= reviewSandbox.basePly) {
+          const backPly = reviewSandbox.basePly;
+          clearReviewSandbox(true);
+          stepToPly(backPly);
           return;
         }
-        sg.undoLastMove();
-        selectedSq = null;
-        legalForSelected = [];
-        if (sg.history.length <= reviewSandbox.basePly) {
-          clearReviewSandbox(false);
-          return;
-        }
+        const clamped = Math.max(reviewSandbox.basePly + 1, Math.min(maxPly, targetPly));
+        const sg = buildGameFromUcis(reviewSandbox.fullUcis, clamped);
+        reviewSandbox.game = sg;
+        reviewSandbox.cursorPly = clamped;
         const lastH = sg.history[sg.history.length - 1];
         reviewSandbox.lastSan = lastH ? lastH.san : '';
         reviewSandbox.lastColor = sg.turn === 'w' ? 'b' : 'w';
         reviewSandbox.prevCp = reviewSandbox.evalCp;
+        selectedSq = null;
+        legalForSelected = [];
         refreshSandboxEval(sg);
-        SoundFX.play('move');
+        if (lastH) {
+          if (lastH.gaveCheck) SoundFX.play('check');
+          else if (lastH.move && lastH.move.captured) SoundFX.play('capture');
+          else if (lastH.move && lastH.move.castle) SoundFX.play('castle');
+          else SoundFX.play('move');
+        }
         renderBoard();
+      }
+
+      function undoReviewSandboxMove() {
+        if (!reviewSandbox.active || !reviewSandbox.game) return;
+        const cur = reviewSandbox.cursorPly || reviewSandbox.game.history.length;
+        stepToSandboxPly(cur - 1);
       }
 
       function tryEngineSuggestedMove(uciStr) {
@@ -10810,6 +10949,9 @@
         if (!disp.isSandbox) {
           reviewSandbox.game = buildGameFromUcis(ucis, startPly);
           reviewSandbox.basePly = startPly;
+          reviewSandbox.cursorPly = startPly;
+          reviewSandbox.fullUcis = reviewSandbox.game.history.map(h => h.uci);
+          reviewSandbox.fullSans = reviewSandbox.game.history.map(h => h.san);
           reviewSandbox.active = true;
           reviewSandbox.prevCp = disp.reviewItem ? disp.reviewItem.evalBefore : evaluateBoard(reviewSandbox.game);
         }
@@ -10828,6 +10970,9 @@
           const ucis = src.history.map(h => h.uci);
           reviewSandbox.game = buildGameFromUcis(ucis, disp.ply);
           reviewSandbox.basePly = disp.ply;
+          reviewSandbox.cursorPly = disp.ply;
+          reviewSandbox.fullUcis = reviewSandbox.game.history.map(h => h.uci);
+          reviewSandbox.fullSans = reviewSandbox.game.history.map(h => h.san);
           reviewSandbox.active = true;
           reviewSandbox.prevCp = disp.reviewItem ? disp.reviewItem.evalAfter : evaluateBoard(reviewSandbox.game);
         } else {
@@ -10845,6 +10990,9 @@
         reviewSandbox.lastColor = sg.turn;
         const snap = sg.commitMove(exact);
         reviewSandbox.lastSan = snap.san;
+        reviewSandbox.fullUcis = sg.history.map(h => h.uci);
+        reviewSandbox.fullSans = sg.history.map(h => h.san);
+        reviewSandbox.cursorPly = sg.history.length;
         selectedSq = null;
         legalForSelected = [];
 
@@ -10887,8 +11035,11 @@
 
       function updateReplayButtons(total, activePly) {
         if (!btnStepFirst) return;
-        const atStart = total === 0 || activePly <= 0;
-        const atEnd = total === 0 || activePly >= total;
+        const inSb = Boolean(typeof reviewSandbox !== 'undefined' && reviewSandbox.active && reviewSandbox.game);
+        const sbCur = inSb ? (reviewSandbox.cursorPly || reviewSandbox.game.history.length) : 0;
+        const sbMax = inSb ? (reviewSandbox.fullUcis ? reviewSandbox.fullUcis.length : sbCur) : 0;
+        const atStart = inSb ? false : (total === 0 || activePly <= 0);
+        const atEnd = inSb ? (sbCur >= sbMax) : (total === 0 || activePly >= total);
         btnStepFirst.disabled = atStart;
         btnStepPrev.disabled = atStart;
         btnStepNext.disabled = atEnd;
@@ -10954,16 +11105,25 @@
         if (!evalBarWrapEl) return;
         evalBarWrapEl.classList.toggle('flipped', flipped);
         const clamped = Math.max(-1000, Math.min(1000, cpWhite));
+        const isDeliveredMate = Math.abs(cpWhite) >= 9900;
+        const isForcedMate = !isDeliveredMate && Math.abs(cpWhite) >= 9000;
         let whitePct = Math.round(50 + 50 * (2 / (1 + Math.exp(-0.0038 * clamped)) - 1));
-        if (cpWhite >= 9000) whitePct = 98;
-        else if (cpWhite <= -9000) whitePct = 2;
-        whitePct = Math.max(2, Math.min(98, whitePct));
+        if (isDeliveredMate) {
+          whitePct = cpWhite > 0 ? 100 : 0;
+        } else if (isForcedMate) {
+          whitePct = cpWhite > 0 ? 98 : 2;
+        } else {
+          whitePct = Math.max(2, Math.min(98, whitePct));
+        }
         const blackPct = 100 - whitePct;
         evalBarBlackEl.style.height = blackPct + '%';
 
         let label = '0.0';
         let exactPts = '0.00';
-        if (Math.abs(cpWhite) >= 9000) {
+        if (isDeliveredMate) {
+          label = (cpWhite > 0 ? '1-0' : '0-1');
+          exactPts = (cpWhite > 0 ? '1-0' : '0-1');
+        } else if (isForcedMate) {
           label = (cpWhite > 0 ? '+M' : '-M');
           exactPts = (cpWhite > 0 ? '+M' : '-M');
         } else {
@@ -10984,9 +11144,13 @@
 
         let statusTxt = 'Posisi Seimbang';
         let tone = 'even';
-        if (cpWhite >= 9000) { statusTxt = 'Putih Menang (Skakmat)'; tone = 'white'; }
-        else if (cpWhite <= -9000) { statusTxt = 'Hitam Menang (Skakmat)'; tone = 'black'; }
-        else if (cpWhite >= 300) { statusTxt = 'Putih Unggul Telak'; tone = 'white'; }
+        if (isDeliveredMate) {
+          statusTxt = cpWhite > 0 ? 'Skakmat • Putih Menang' : 'Skakmat • Hitam Menang';
+          tone = cpWhite > 0 ? 'white' : 'black';
+        } else if (isForcedMate) {
+          statusTxt = cpWhite > 0 ? 'Putih Menang (Skakmat Paksa)' : 'Hitam Menang (Skakmat Paksa)';
+          tone = cpWhite > 0 ? 'white' : 'black';
+        } else if (cpWhite >= 300) { statusTxt = 'Putih Unggul Telak'; tone = 'white'; }
         else if (cpWhite <= -300) { statusTxt = 'Hitam Unggul Telak'; tone = 'black'; }
         else if (cpWhite >= 80) { statusTxt = 'Putih Unggul'; tone = 'white'; }
         else if (cpWhite <= -80) { statusTxt = 'Hitam Unggul'; tone = 'black'; }
@@ -10999,7 +11163,13 @@
           reviewAdvPtsEl.className = 'review-adv-pts ' + tone;
         }
         if (reviewAdvDeltaEl) {
-          if (typeof cpBefore === 'number') {
+          if (isDeliveredMate) {
+            reviewAdvDeltaEl.textContent = 'Skakmat!';
+            reviewAdvDeltaEl.className = 'review-adv-delta ' + (cpWhite > 0 ? 'pos' : 'neg');
+          } else if (isForcedMate || (typeof cpBefore === 'number' && Math.abs(cpBefore) >= 9000)) {
+            reviewAdvDeltaEl.textContent = 'Skakmat Paksa';
+            reviewAdvDeltaEl.className = 'review-adv-delta ' + (cpWhite > 0 ? 'pos' : 'neg');
+          } else if (typeof cpBefore === 'number') {
             const diff = (cpWhite - cpBefore) / 100;
             const dStr = (diff > 0 ? '+' : '') + diff.toFixed(2);
             reviewAdvDeltaEl.textContent = 'Δ ' + dStr;
@@ -11066,7 +11236,11 @@
           }
           return;
         }
-        updateEvalBar(item.evalAfter, item.evalBefore);
+        const stepBoardSt = (disp.gameObj && typeof disp.gameObj.getGameStatus === 'function') ? disp.gameObj.getGameStatus() : null;
+        const effectiveEvalAfter = (stepBoardSt && stepBoardSt.over && stepBoardSt.type === 'checkmate')
+          ? (stepBoardSt.winner === 'w' ? 10000 : -10000)
+          : item.evalAfter;
+        updateEvalBar(effectiveEvalAfter, item.evalBefore);
         const mc = MOVE_CLASSES[item.cls] || MOVE_CLASSES.good;
         const evalTxt = Math.abs(item.evalAfter) >= 9000
           ? (item.evalAfter > 0 ? 'Skakmat Putih' : 'Skakmat Hitam')
@@ -11662,8 +11836,14 @@
           const landedUnderAttack = sim.isSquareAttacked(playedMove.tr, playedMove.tc, enemyColor);
           const isTrueSacrifice = movedType !== 'k' && movedVal >= 300 && landedUnderAttack && (movedVal - capVal >= 200);
 
+          const stAfter = sim.getGameStatus();
           let evalAfter;
-          if (bridgeResults && bridgeResults[i + 1]) {
+          if (stAfter && stAfter.over) {
+            const terminalCp = stAfter.type === 'checkmate'
+              ? (stAfter.winner === 'w' ? 10000 : -10000)
+              : 0;
+            evalAfter = { cpWhite: terminalCp, bestUci: '' };
+          } else if (bridgeResults && bridgeResults[i + 1]) {
             evalAfter = bridgeResults[i + 1];
           } else {
             const resAfter = useSF ? await evalFenWithStockfish(sim.toFEN(), sim.turn) : null;
@@ -11933,32 +12113,49 @@
 
       // ---- Event Listeners for Replay, Review & History ----
       movesBoxEl.addEventListener('click', (e) => {
+        const exitVarBtn = e.target.closest('[data-var-exit="1"]');
+        if (exitVarBtn) {
+          const backPly = (typeof reviewSandbox !== 'undefined' && reviewSandbox.active) ? reviewSandbox.basePly : null;
+          clearReviewSandbox(true);
+          if (backPly !== null) stepToPly(backPly);
+          else renderBoard();
+          return;
+        }
+        const varBtn = e.target.closest('.var-move-btn');
+        if (varBtn) {
+          stepToSandboxPly(Number(varBtn.dataset.varPly));
+          return;
+        }
         const btn = e.target.closest('.move-ply-btn');
         if (!btn) return;
         stepToPly(Number(btn.dataset.ply));
       });
-      if (btnStepFirst) btnStepFirst.addEventListener('click', () => stepToPly(0));
-      if (btnStepPrev) btnStepPrev.addEventListener('click', () => {
+      function handleStepPrevNav() {
+        if (typeof reviewSandbox !== 'undefined' && reviewSandbox.active && reviewSandbox.game) {
+          stepToSandboxPly((reviewSandbox.cursorPly || reviewSandbox.game.history.length) - 1);
+          return;
+        }
         const src = getActiveHistorySource();
         stepToPly(getDisplayPly(src.history.length) - 1);
-      });
-      if (btnStepNext) btnStepNext.addEventListener('click', () => {
+      }
+      function handleStepNextNav() {
+        if (typeof reviewSandbox !== 'undefined' && reviewSandbox.active && reviewSandbox.game) {
+          stepToSandboxPly((reviewSandbox.cursorPly || reviewSandbox.game.history.length) + 1);
+          return;
+        }
         const src = getActiveHistorySource();
         stepToPly(getDisplayPly(src.history.length) + 1);
-      });
+      }
+      if (btnStepFirst) btnStepFirst.addEventListener('click', () => stepToPly(0));
+      if (btnStepPrev) btnStepPrev.addEventListener('click', handleStepPrevNav);
+      if (btnStepNext) btnStepNext.addEventListener('click', handleStepNextNav);
       if (btnStepLast) btnStepLast.addEventListener('click', () => {
         const src = getActiveHistorySource();
         stepToPly(src.history.length);
       });
       if (btnMobStepFirst) btnMobStepFirst.addEventListener('click', () => stepToPly(0));
-      if (btnMobStepPrev) btnMobStepPrev.addEventListener('click', () => {
-        const src = getActiveHistorySource();
-        stepToPly(getDisplayPly(src.history.length) - 1);
-      });
-      if (btnMobStepNext) btnMobStepNext.addEventListener('click', () => {
-        const src = getActiveHistorySource();
-        stepToPly(getDisplayPly(src.history.length) + 1);
-      });
+      if (btnMobStepPrev) btnMobStepPrev.addEventListener('click', handleStepPrevNav);
+      if (btnMobStepNext) btnMobStepNext.addEventListener('click', handleStepNextNav);
       if (btnMobStepLast) btnMobStepLast.addEventListener('click', () => {
         const src = getActiveHistorySource();
         stepToPly(src.history.length);
