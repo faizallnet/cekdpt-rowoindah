@@ -1022,7 +1022,7 @@
 
     .chess-board {
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
+      grid-template-columns: repeat(8, 1fr);
       grid-template-rows: repeat(8, 1fr);
       width: 100%;
       height: 100%;
@@ -4332,50 +4332,7 @@
     }
 
     /* Bot Gentayangan Spotlight & 9-Bot Picker */
-    .ghost-spotlight {
-      padding: 9px 11px;
-      border-radius: 11px;
-      background: rgba(4, 15, 11, 0.76);
-      border: 1px solid rgba(110, 231, 183, 0.18);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .ghost-spot-ico {
-      font-size: 1.65rem;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-    .ghost-spot-body {
-      min-width: 0;
-      flex: 1;
-    }
-    .ghost-spot-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .ghost-spot-name {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: #fef08a;
-    }
-    .ghost-spot-elo {
-      font-size: 0.67rem;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 99px;
-      background: rgba(16, 185, 129, 0.2);
-      color: #a7f3d0;
-    }
-    .ghost-spot-cap {
-      font-size: 0.72rem;
-      color: rgba(214, 236, 225, 0.84);
-      font-style: italic;
-      margin-top: 2px;
-      line-height: 1.3;
-    }
+
     .ghost-grid {
       display: flex;
       flex-direction: column;
@@ -4515,19 +4472,23 @@
       text-transform: none;
       letter-spacing: 0;
     }
-    #homeLevelMeterCard .level-meter-top {
+    #homeLevelMeterCard .level-meter-top,
+    #levelMeterCard .level-meter-top {
       flex-direction: column;
       align-items: flex-start;
       gap: 3px;
     }
-    #homeLevelMeterCard .level-meter-left {
+    #homeLevelMeterCard .level-meter-left,
+    #levelMeterCard .level-meter-left {
       width: 100%;
     }
-    #homeLevelMeterCard .level-name {
+    #homeLevelMeterCard .level-name,
+    #levelMeterCard .level-name {
       white-space: nowrap;
       overflow: visible;
     }
-    #homeLevelMeterCard .level-desc {
+    #homeLevelMeterCard .level-desc,
+    #levelMeterCard .level-desc {
       max-width: 100%;
       width: 100%;
       text-align: left;
@@ -4545,7 +4506,8 @@
       overflow: hidden;
       opacity: 1;
     }
-    #homeLevelMeterCard.dukun-mode .level-desc {
+    #homeLevelMeterCard.dukun-mode .level-desc,
+    #levelMeterCard.dukun-mode .level-desc {
       color: rgba(226, 214, 243, 0.8);
       text-shadow: none;
       animation: none;
@@ -9632,10 +9594,10 @@
         }
       }
 
-      function setGameMode(mode) {
+      function setGameMode(mode, force) {
         if (typeof clearPremoves === 'function') clearPremoves(true);
         if (sidePanelEl) sidePanelEl.dataset.mode = mode;
-        if (mode === gameMode) return;
+        if (mode === gameMode && !force) return;
         if (gameMode === 'pvp' && pvp.roomCode) {
           pvpSend({ type: 'chess_leave' });
           pvp.state = 'lobby';
@@ -12607,7 +12569,6 @@
       const btnHomeHistPersonal = document.getElementById('btnHomeHistPersonal');
       const btnHomeHistAll = document.getElementById('btnHomeHistAll');
 
-      let homePvpTcKey = 'rapid';
 
       function renderHomeGhostPicker() {
         const prof = getActiveBotProfile();
@@ -12873,7 +12834,6 @@
         const pvpLbl = document.getElementById('homePvpTimerLabel');
         if (aiLbl) aiLbl.textContent = formatUniTcBadge(aiTcConfig);
         if (pvpLbl) pvpLbl.textContent = 'Timer Duel: ' + formatUniTcBadge(pvpTcConfig);
-        homePvpTcKey = (pvpTcConfig && pvpTcConfig.key) ? pvpTcConfig.key : 'blitz';
       }
 
       function closeUniversalTcModal() {
@@ -12978,7 +12938,7 @@
 
       if (btnHomeFightBot) {
         btnHomeFightBot.addEventListener('click', () => {
-          gameMode = 'ai';
+          if (typeof setGameMode === 'function') setGameMode('ai', true);
           setAppScreen('arena');
           if (btnStartAiMatch) btnStartAiMatch.click();
         });
@@ -12986,7 +12946,6 @@
       if (btnHomeSmartPvp) {
         btnHomeSmartPvp.addEventListener('click', () => {
           const openRooms = Array.isArray(pvp.openRooms) ? pvp.openRooms : [];
-          gameMode = 'pvp';
           if (typeof setGameMode === 'function') setGameMode('pvp', true);
           setAppScreen('arena');
           if (openRooms.length > 0) {
@@ -13003,7 +12962,6 @@
         btnHomeJoinCode.addEventListener('click', () => {
           const code = homeJoinCodeInputEl.value.trim().toUpperCase();
           if (!code) { showToast('Masukkan kode meja dulu!'); return; }
-          gameMode = 'pvp';
           if (typeof setGameMode === 'function') setGameMode('pvp', true);
           setAppScreen('arena');
           pvpSend({ type: 'chess_join', code, name: getPvpPlayerName() });
@@ -13013,7 +12971,6 @@
         homeOpenRoomsListEl.addEventListener('click', (e) => {
           const jBtn = e.target.closest('[data-home-join]');
           if (!jBtn) return;
-          gameMode = 'pvp';
           if (typeof setGameMode === 'function') setGameMode('pvp', true);
           setAppScreen('arena');
           pvpSend({ type: 'chess_join', code: jBtn.dataset.homeJoin, name: getPvpPlayerName() });
