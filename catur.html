@@ -5466,15 +5466,8 @@
       .arena-ticker { display: none !important; }
     }
 
-    /* Desktop: hapus duplikasi slider di kartu bot kiri (9 bot sudah klik langsung di atasnya) */
-    @media (min-width: 981px) {
-      .home-level-meter-wrap .level-slider-wrap,
-      .home-level-meter-wrap .level-ticks {
-        display: none;
-      }
-      .home-level-meter-wrap .level-meter-card {
-        padding: 9px 11px;
-      }
+    .home-level-meter-wrap .level-meter-card {
+      padding: 9px 11px;
     }
 
     /* Proporsi lebih lega untuk baris Warna + Timer di kartu bot */
@@ -5724,20 +5717,7 @@
                   </div>
                   <span id="homeAiLevelDesc" class="level-desc">Tiap makan perwira langsung ketawa...</span>
                 </div>
-                <div class="level-slider-wrap">
-                  <input id="homeAiLevelSlider" class="level-slider" type="range" min="1" max="9" step="1" value="4" aria-label="Level Meter Mbah Jarwo 1 sampai 9" />
-                </div>
-                <div class="level-ticks" role="group" aria-label="Pintasan Level Meter 1 sampai 9">
-                  <button class="level-tick home-level-tick" data-hlvl="1" type="button">1</button>
-                  <button class="level-tick home-level-tick" data-hlvl="2" type="button">2</button>
-                  <button class="level-tick home-level-tick" data-hlvl="3" type="button">3</button>
-                  <button class="level-tick home-level-tick active" data-hlvl="4" type="button">4</button>
-                  <button class="level-tick home-level-tick" data-hlvl="5" type="button">5</button>
-                  <button class="level-tick home-level-tick" data-hlvl="6" type="button">6</button>
-                  <button class="level-tick home-level-tick" data-hlvl="7" type="button">7</button>
-                  <button class="level-tick home-level-tick" data-hlvl="8" type="button">8</button>
-                  <button class="level-tick home-level-tick" data-hlvl="9" type="button">9</button>
-                </div>
+
               </div>
             </div>
 
@@ -7524,14 +7504,14 @@
       }
 
       const AI_LEVEL_PROFILES = {
-        1: { num: 1, icon: '👶', botName: 'Tuyul', elo: 400, kelas: '🍼 Kelas Bocil', name: 'Tuyul • Pemula Santai', short: 'Tuyul', desc: 'Ngantuk sambil ngopi—cuma doyan nyolong pion, lupa jaga rajanya sendiri.', tier: 'santai', color: '#34d399', glow: 'rgba(52,211,153,0.36)', bookProb: 0.25, depth: 1, quiesce: false, pool: 6, topProb: 0.35, cpBand: 160, delay: 290 },
-        2: { num: 2, icon: '👻', botName: 'Pocong', elo: 650, kelas: '🩴 Kelas Warung', name: 'Pocong • Pemanasan', short: 'Pocong', desc: 'Ronda malam santai—hobinya main kuda lompat-lompat, sering kejengkang di tengah papan.', tier: 'santai', color: '#2dd4bf', glow: 'rgba(45,212,191,0.36)', bookProb: 0.45, depth: 1, quiesce: false, pool: 4, topProb: 0.56, cpBand: 115, delay: 330 },
-        3: { num: 3, icon: '🕯️', botName: 'Sundel Bolong', elo: 900, kelas: '🔦 Kelas Ronda', name: 'Sundel Bolong • Lumayan', short: 'Sundel Bolong', desc: 'Pertahanannya bolong di belakang, tapi kalau kamu lengah bikin kaget se-pos kamling!', tier: 'ronda', color: '#38bdf8', glow: 'rgba(56,189,248,0.36)', bookProb: 0.65, depth: 2, quiesce: true, pool: 4, topProb: 0.62, cpBand: 75, delay: 370 },
-        4: { num: 4, icon: '🌙', botName: 'Kuntilanak', elo: 1150, kelas: '☕ Kelas Poskamling', name: 'Kuntilanak • Ronda Malam', short: 'Kuntilanak', desc: 'Tiap makan perwira langsung ketawa... awas kena skak dadakan pas lagi santai!', tier: 'ronda', color: '#fbbf24', glow: 'rgba(251,191,36,0.36)', bookProb: 0.82, depth: 2, quiesce: true, pool: 3, topProb: 0.72, cpBand: 40, delay: 400 },
-        5: { num: 5, icon: '👹', botName: 'Gendruwo', elo: 1400, kelas: '🕶️ Kelas Preman', name: 'Gendruwo • Preman Kampung', short: 'Gendruwo', desc: 'Penunggu beringin pos ronda—mainnya kasar, suka dobrak tengah tanpa ampun.', tier: 'ronda', color: '#fb923c', glow: 'rgba(251,146,60,0.38)', bookProb: 0.90, depth: 2, quiesce: true, pool: 2, topProb: 0.82, cpBand: 20, delay: 430 },
-        6: { num: 6, icon: '🦇', botName: 'Wewe Gombel', elo: 1650, kelas: '🔥 Kelas Jawara', name: 'Wewe Gombel • Jawara RT', short: 'Wewe Gombel', desc: 'Bidakmu bakal diculik satu-satu kalau mainnya nggak rapi pas magrib!', tier: 'serius', color: '#f87171', glow: 'rgba(248,113,113,0.40)', bookProb: 0.95, depth: 3, quiesce: true, pool: 2, topProb: 0.88, cpBand: 22, delay: 460 },
-        7: { num: 7, icon: '🧌', botName: 'Grandong', elo: 1900, kelas: '⚔️ Kelas Pendekar', name: 'Grandong • Sesepuh Galak', short: 'Grandong', desc: 'Tampang sangar bertenaga dalam—langkahnya bikin merinding, sekali kejepit susah lolos.', tier: 'serius', color: '#f43f5e', glow: 'rgba(244,63,94,0.44)', bookProb: 0.98, depth: 3, quiesce: true, pool: 2, topProb: 0.93, cpBand: 10, delay: 480 },
-        8: { num: 8, icon: '🧙‍♀️', botName: 'Mak Lampir', elo: 2100, kelas: '🔮 Kelas Sakti', name: 'Mak Lampir • Ilmu Hitam', short: 'Mak Lampir', desc: 'Taktiknya licik penuh tipu daya—sekali blunder langsung diketawain se-RT!', tier: 'serius', color: '#e879f9', glow: 'rgba(232,121,249,0.48)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 0.97, cpBand: 4, delay: 500 },
+        1: { num: 1, icon: '👶', botName: 'Tuyul', elo: 400, kelas: '🍼 Bocil', name: 'Tuyul • Pemula Santai', short: 'Tuyul', desc: 'Ngantuk sambil ngopi—cuma doyan nyolong pion, lupa jaga rajanya sendiri.', tier: 'santai', color: '#34d399', glow: 'rgba(52,211,153,0.36)', bookProb: 0.25, depth: 1, quiesce: false, pool: 6, topProb: 0.35, cpBand: 160, delay: 290 },
+        2: { num: 2, icon: '👻', botName: 'Pocong', elo: 650, kelas: '🩴 Warung', name: 'Pocong • Pemanasan', short: 'Pocong', desc: 'Ronda malam santai—hobinya main kuda lompat-lompat, sering kejengkang di tengah papan.', tier: 'santai', color: '#2dd4bf', glow: 'rgba(45,212,191,0.36)', bookProb: 0.45, depth: 1, quiesce: false, pool: 4, topProb: 0.56, cpBand: 115, delay: 330 },
+        3: { num: 3, icon: '🕯️', botName: 'Sundel Bolong', elo: 900, kelas: '🔦 Ronda', name: 'Sundel Bolong • Lumayan', short: 'Sundel Bolong', desc: 'Pertahanannya bolong di belakang, tapi kalau kamu lengah bikin kaget se-pos kamling!', tier: 'ronda', color: '#38bdf8', glow: 'rgba(56,189,248,0.36)', bookProb: 0.65, depth: 2, quiesce: true, pool: 4, topProb: 0.62, cpBand: 75, delay: 370 },
+        4: { num: 4, icon: '🌙', botName: 'Kuntilanak', elo: 1150, kelas: '☕ Poskamling', name: 'Kuntilanak • Ronda Malam', short: 'Kuntilanak', desc: 'Tiap makan perwira langsung ketawa... awas kena skak dadakan pas lagi santai!', tier: 'ronda', color: '#fbbf24', glow: 'rgba(251,191,36,0.36)', bookProb: 0.82, depth: 2, quiesce: true, pool: 3, topProb: 0.72, cpBand: 40, delay: 400 },
+        5: { num: 5, icon: '👹', botName: 'Gendruwo', elo: 1400, kelas: '🕶️ Preman', name: 'Gendruwo • Preman Kampung', short: 'Gendruwo', desc: 'Penunggu beringin pos ronda—mainnya kasar, suka dobrak tengah tanpa ampun.', tier: 'ronda', color: '#fb923c', glow: 'rgba(251,146,60,0.38)', bookProb: 0.90, depth: 2, quiesce: true, pool: 2, topProb: 0.82, cpBand: 20, delay: 430 },
+        6: { num: 6, icon: '🦇', botName: 'Wewe Gombel', elo: 1650, kelas: '🔥 Jawara', name: 'Wewe Gombel • Jawara RT', short: 'Wewe Gombel', desc: 'Bidakmu bakal diculik satu-satu kalau mainnya nggak rapi pas magrib!', tier: 'serius', color: '#f87171', glow: 'rgba(248,113,113,0.40)', bookProb: 0.95, depth: 3, quiesce: true, pool: 2, topProb: 0.88, cpBand: 22, delay: 460 },
+        7: { num: 7, icon: '🧌', botName: 'Grandong', elo: 1900, kelas: '⚔️ Pendekar', name: 'Grandong • Sesepuh Galak', short: 'Grandong', desc: 'Tampang sangar bertenaga dalam—langkahnya bikin merinding, sekali kejepit susah lolos.', tier: 'serius', color: '#f43f5e', glow: 'rgba(244,63,94,0.44)', bookProb: 0.98, depth: 3, quiesce: true, pool: 2, topProb: 0.93, cpBand: 10, delay: 480 },
+        8: { num: 8, icon: '🧙‍♀️', botName: 'Mak Lampir', elo: 2100, kelas: '🔮 Sakti', name: 'Mak Lampir • Ilmu Hitam', short: 'Mak Lampir', desc: 'Taktiknya licik penuh tipu daya—sekali blunder langsung diketawain se-RT!', tier: 'serius', color: '#e879f9', glow: 'rgba(232,121,249,0.48)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 0.97, cpBand: 4, delay: 500 },
         9: { num: 9, icon: '☕', botName: 'Mbah Jarwo', elo: 2350, kelas: '⚡ Sakti Mandraguna', name: 'Mbah Jarwo • Mode Dukun', short: 'Mbah Jarwo', desc: 'Sakti mandraguna penjaga Pos Kamling! Kopi belum habis, rajamu sudah dikepung.', tier: 'serius', color: '#c084fc', glow: 'rgba(192,132,252,0.52)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 1.0, cpBand: 0, delay: 520 }
       };
 
@@ -9915,12 +9895,10 @@
         }
         levelTickBtns.forEach(t => t.classList.toggle('active', Number(t.dataset.lvl) === num));
         const hCard = document.getElementById('homeLevelMeterCard');
-        const hSlider = document.getElementById('homeAiLevelSlider');
         const hBadge = document.getElementById('homeAiLevelBadge');
         const hName = document.getElementById('homeAiLevelName');
         const hDesc = document.getElementById('homeAiLevelDesc');
         const hTag = document.getElementById('homeLevelMeterEngineTag');
-        if (hSlider && Number(hSlider.value) !== num) hSlider.value = String(num);
         if (hBadge) hBadge.textContent = 'Lv. ' + num;
         if (hName) hName.textContent = prof.name || prof.botName;
         if (hDesc) hDesc.textContent = prof.desc;
@@ -9931,7 +9909,6 @@
           hCard.style.setProperty('--lvl-pct', pct.toFixed(2) + '%');
           hCard.classList.toggle('dukun-mode', num >= 8);
         }
-        document.querySelectorAll('.home-level-tick').forEach(t => t.classList.toggle('active', Number(t.dataset.hlvl) === num));
         if (num >= 7 && typeof initStockfishWorker === 'function') {
           initStockfishWorker();
         }
@@ -15125,26 +15102,7 @@
         if (btnPlayBlack) btnPlayBlack.click();
         renderHomeGhostPicker();
       });
-      // Level Meter Mbah Jarwo (Home Dashboard) two-way sync
-      const homeAiLevelSliderEl = document.getElementById('homeAiLevelSlider');
-      if (homeAiLevelSliderEl) {
-        homeAiLevelSliderEl.addEventListener('input', () => {
-          applyAiLevel(homeAiLevelSliderEl.value, false);
-          renderHomeGhostPicker();
-        });
-        homeAiLevelSliderEl.addEventListener('change', () => {
-          applyAiLevel(homeAiLevelSliderEl.value, true);
-          renderHomeGhostPicker();
-        });
-      }
-      document.querySelectorAll('.home-level-tick').forEach(btn => {
-        btn.addEventListener('click', () => {
-          applyAiLevel(btn.dataset.hlvl, true);
-          if (typeof applyAiLevel === 'function') applyAiLevel(aiLevelNum, false);
-      syncUniversalTcButtons();
-      renderHomeGhostPicker();
-        });
-      });
+
 
       // Universal Timer Picker Modal (Bullet, Blitz, Rapid, Klasik, Bebas, Kostum)
       const universalTcModalEl = document.getElementById('universalTcModal');
