@@ -14231,7 +14231,7 @@
         if (!sent) {
           pendingWatchMatchId = matchId;
           showToast('Menyambungkan ulang ke server arena...');
-          if (typeof connectPvpServer === 'function') connectPvpServer();
+          if (typeof connectPvpWS === 'function') connectPvpWS();
         } else {
           pendingWatchMatchId = '';
         }
@@ -15108,8 +15108,15 @@
       }
       if (btnHomeRefreshLive) {
         btnHomeRefreshLive.addEventListener('click', () => {
-          pvpSend({ type: 'chess_list' });
-          showToast('Menyegarkan Meja Live...');
+          lastHomeLiveSig = '';
+          lastHomeOnlineSig = '';
+          if (!pvp.connected) {
+            if (typeof connectPvpWS === 'function') connectPvpWS();
+          } else {
+            pvpSend({ type: 'chess_lobby' });
+            if (typeof sendLivePresence === 'function') sendLivePresence();
+          }
+          showToast('Menyegarkan Meja Live & Warga Online...');
         });
       }
       if (homeOnlineSearchEl) {
