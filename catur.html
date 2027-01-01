@@ -10433,7 +10433,7 @@
             playerColor = rec.playerColor;
             flipped = (playerColor === 'b');
           }
-          reviewReturnScreen = (typeof currentAppScreen !== 'undefined' && currentAppScreen === 'home') ? 'home' : 'arena';
+          reviewReturnScreen = (typeof appShellEl !== 'undefined' && appShellEl && appShellEl.dataset.screen === 'home') ? 'home' : 'arena';
           if (typeof setAppScreen === 'function') setAppScreen('arena');
           if (typeof startGameReview === 'function') {
             startGameReview(ucis, buildReviewMetaFromRecord(rec));
@@ -10486,7 +10486,7 @@
           if (typeof loadMatchHistory === 'function') loadMatchHistory();
           if (typeof renderHomeChampCard === 'function') renderHomeChampCard();
           if (typeof renderStrips === 'function') renderStrips();
-          if (typeof sendChessPresence === 'function') sendChessPresence();
+          if (typeof sendLivePresence === 'function') sendLivePresence();
           showToast('Berhasil keluar dari akun online.');
           fetchLeaderboard();
         });
@@ -10566,6 +10566,8 @@
               draw: u.draw,
               loss: u.loss,
               points: u.points,
+              elo: u.elo || 1000,
+              provisional: !!u.provisional,
               rank: u.rank
             };
             score = { win: u.win, draw: u.draw, loss: u.loss };
@@ -10573,6 +10575,9 @@
             saveAuth();
             if (data.leaderboard) renderLeaderboard(data.leaderboard);
             loadMatchHistory();
+            if (typeof renderHomeChampCard === 'function') renderHomeChampCard();
+            if (typeof renderStrips === 'function') renderStrips();
+            if (typeof sendLivePresence === 'function') sendLivePresence();
             authModalEl.classList.remove('open');
             showToast(authMode === 'register' ? 'Akun @' + u.displayName + ' terdaftar!' : 'Selamat datang, @' + u.displayName + '!');
           })
