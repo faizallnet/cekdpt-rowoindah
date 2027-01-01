@@ -514,6 +514,45 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      min-width: 0;
+    }
+    .online-user-elo {
+      font-size: 0.72rem;
+      color: #f5d08a;
+      font-weight: 600;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .online-user-elo.guest {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.66rem;
+    }
+    .online-expand-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 8px;
+      padding: 4px 6px 6px;
+      margin-bottom: 2px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      font-size: 0.72rem;
+      line-height: 1.35;
+    }
+    .online-expand-fullname {
+      color: var(--text-main);
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .online-expand-elo {
+      color: #f5d08a;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .online-expand-elo.guest {
+      color: #94a3b8;
+      font-weight: 600;
     }
     .online-user-rank {
       font-size: 0.64rem;
@@ -14327,15 +14366,16 @@
                   ${canWatch ? `<button type="button" class="user-act-btn watch-btn" data-watch-id="${escHubHtml(u.watchId)}">👁️ Tonton Live</button>` : ''}
                 </div>`;
               return `<div class="online-user-wrap${isExp ? ' expanded' : ''}">
-                <button type="button" class="online-user-row${isMe ? ' is-me' : ''}" data-user-toggle="${escHubHtml(u.id)}">
+                <button type="button" class="online-user-row${isMe ? ' is-me' : ''}" data-user-toggle="${escHubHtml(u.id)}" title="${escHubHtml(u.name)}${u.elo > 0 ? ' (ELO ' + u.elo + ')' : ' (Tamu)'}">
                   <span class="online-user-left">
                     <span class="online-status-dot ${escHubHtml(u.status || 'idle')}"></span>
-                    <span class="online-user-name">${escHubHtml(u.name)}${isMe ? ' (Kamu)' : ''}${u.elo > 0 ? ' <small style="color:#f5d08a;font-weight:600;">(' + u.elo + ')</small>' : ''}</span>
+                    <span class="online-user-name">${escHubHtml(u.name)}${isMe ? ' (Kamu)' : ''}</span>
+                    ${u.elo > 0 ? `<span class="online-user-elo">(${u.elo})</span>` : `<span class="online-user-elo guest">(Tamu)</span>`}
                     ${rankBadge}
                   </span>
                   <span class="online-user-status">${stLabel}</span>
                 </button>
-                ${!isMe ? `<div class="online-user-actions">${chipsHtml}${actBtns}</div>` : ''}
+                ${!isMe ? `<div class="online-user-actions"><div class="online-expand-meta"><span class="online-expand-fullname">${escHubHtml(u.name)}</span><span class="online-expand-elo${u.elo > 0 ? '' : ' guest'}">${u.elo > 0 ? 'ELO ' + u.elo : 'Tamu (Unrated)'}</span></div>${chipsHtml}${actBtns}</div>` : ''}
               </div>`;
             }).join('');
           }
@@ -15001,16 +15041,23 @@
               const stLabel = u.status === 'playing_pvp' ? '⚔️ PvP' : (u.status === 'playing_ai' ? '👻 VS Bot' : (u.status === 'watching' ? '👁️ Live' : '🟢 Siap'));
               const canWatch = Boolean(u.watchId);
               return `<div class="online-user-row${isExp ? ' expanded' : ''}">
-                <button class="online-user-btn${isMe ? ' is-me' : ''}" type="button" data-user-toggle="${escHubHtml(u.id)}">
+                <button class="online-user-btn${isMe ? ' is-me' : ''}" type="button" data-user-toggle="${escHubHtml(u.id)}" title="${escHubHtml(u.name)}${u.elo > 0 ? ' (ELO ' + u.elo + ')' : ' (Tamu)'}">
                   <span class="online-user-main">
                     <span class="online-dot"></span>
-                    <span class="online-user-name">${escHubHtml(u.name)}${isMe ? ' (Kamu)' : ''}${u.elo > 0 ? ' <small style="color:#f5d08a;font-weight:600;">(' + u.elo + ')</small>' : ''}</span>
+                    <span class="online-user-name">${escHubHtml(u.name)}${isMe ? ' (Kamu)' : ''}</span>
+                    ${u.elo > 0 ? `<span class="online-user-elo">(${u.elo})</span>` : `<span class="online-user-elo guest">(Tamu)</span>`}
                   </span>
                   <span class="online-user-status">${stLabel}</span>
                 </button>
                 ${!isMe ? `<div class="online-user-actions">
-                  ${u.status !== 'playing_pvp' ? `<button class="online-act-btn duel" type="button" data-challenge-id="${escHubHtml(u.id)}">⚔️ Ajak Duel</button>` : ''}
-                  ${canWatch ? `<button class="online-act-btn watch" type="button" data-watch-id="${escHubHtml(u.watchId)}">👁️ Live</button>` : ''}
+                  <div class="online-expand-meta">
+                    <span class="online-expand-fullname">${escHubHtml(u.name)}</span>
+                    <span class="online-expand-elo${u.elo > 0 ? '' : ' guest'}">${u.elo > 0 ? 'ELO ' + u.elo : 'Tamu (Unrated)'}</span>
+                  </div>
+                  <div style="display:flex;gap:6px;justify-content:center;width:100%;">
+                    ${u.status !== 'playing_pvp' ? `<button class="online-act-btn duel" type="button" data-challenge-id="${escHubHtml(u.id)}">⚔️ Ajak Duel</button>` : ''}
+                    ${canWatch ? `<button class="online-act-btn watch" type="button" data-watch-id="${escHubHtml(u.watchId)}">👁️ Live</button>` : ''}
+                  </div>
                 </div>` : ''}
               </div>`;
               }).join('');
