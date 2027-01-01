@@ -10808,6 +10808,10 @@
                 color: pvp.lastSession.color
               });
             }
+            // Auto-resync Live Spectate saat koneksi kembali (atau deteksi jika bridge baru restart)
+            if (typeof spectateState !== 'undefined' && spectateState.active && spectateState.matchId && !spectateState.ended) {
+              pvpSend({ type: 'chess_watch', matchId: spectateState.matchId });
+            }
             clearInterval(pvp.pingTimer);
             pvp.pingTimer = setInterval(() => {
               pvpSend({ type: 'ping' });
@@ -10911,7 +10915,7 @@
                   const stEnd = spectateState.game.getGameStatus();
                   if (stEnd && stEnd.over) inferredWinner = stEnd.winner || 'draw';
                 }
-                spectateState.endResult = {
+                spectateState.endResult = msg.expired ? null : {
                   winner: inferredWinner || 'draw',
                   whiteDelta: typeof msg.whiteDelta === 'number' ? msg.whiteDelta : null,
                   blackDelta: typeof msg.blackDelta === 'number' ? msg.blackDelta : null
