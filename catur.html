@@ -2731,6 +2731,20 @@
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.16);
     }
+    @media (max-width: 600px) {
+      .board-stage { gap: 5px; }
+      .eval-bar-wrap { width: 14px; gap: 2px; }
+      .eval-bar-capsule { width: 12px; }
+      .eval-bar-score {
+        font-size: 0.54rem;
+        padding: 1px 3px;
+        min-height: 12px;
+      }
+      .cap-piece { height: 14px; }
+      .cap-piece svg { width: 14px; height: 14px; }
+      .cap-cnt { font-size: 0.56rem; margin-right: 2px; }
+      .mat-diff { font-size: 0.68rem; margin-left: 3px; }
+    }
 
     /* Interactive Sandbox Banner in Review */
     .review-sandbox-bar {
@@ -10057,6 +10071,8 @@
       document.getElementById('btnFlip').addEventListener('click', () => {
         flipped = !flipped;
         renderBoard();
+        if (typeof updateSpectateEvalBar === 'function' && spectateState && spectateState.active) updateSpectateEvalBar();
+        else if (typeof reviewState !== 'undefined' && reviewState.active && typeof syncReviewOverlay === 'function') syncReviewOverlay();
         showToast('Papan dibalik');
       });
 
@@ -14692,6 +14708,7 @@
         btnSpectateRoomFlip.addEventListener('click', () => {
           flipped = !flipped;
           renderBoard();
+          if (typeof updateSpectateEvalBar === 'function' && spectateState && spectateState.active) updateSpectateEvalBar();
         });
       }
       if (btnSpectateRoomExit) {
@@ -14830,6 +14847,7 @@
         btnSpectateFlip.addEventListener('click', () => {
           flipped = !flipped;
           renderBoard();
+          if (typeof updateSpectateEvalBar === 'function' && spectateState && spectateState.active) updateSpectateEvalBar();
         });
       }
       function sendCleanChessBye() {
