@@ -8546,7 +8546,6 @@
           const n = counts.get(p) || 1;
           return `<span class="cap-piece">${getPieceSVG(p)}${n > 1 ? `<span class="cap-cnt">×${n}</span>` : ''}</span>`;
         }).join('');
-        if (adv > 0) html += `<span class="mat-diff">+${adv}</span>`;
         el.innerHTML = html;
       }
 
