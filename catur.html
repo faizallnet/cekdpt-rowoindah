@@ -4240,7 +4240,7 @@
 
     .home-dashboard {
       display: grid;
-      grid-template-columns: minmax(0, 1.52fr) minmax(275px, 315px) minmax(230px, 260px);
+      grid-template-columns: minmax(0, 1.65fr) minmax(270px, 310px) minmax(195px, 215px);
       gap: 12px;
       align-items: stretch;
       margin-top: 2px;
@@ -4264,12 +4264,99 @@
     .home-online-side .home-online-grid {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 3px;
       flex: 1;
       min-height: 0;
       max-height: none;
       overflow-y: auto;
       padding-right: 2px;
+    }
+    .home-online-side .online-user-row {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(7, 25, 18, 0.58);
+      border: 1px solid rgba(110, 231, 183, 0.10);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .home-online-side .online-user-row:hover {
+      background: rgba(16, 62, 43, 0.72);
+      border-color: rgba(110, 231, 183, 0.28);
+    }
+    .home-online-side .online-user-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 6px 8px;
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+    .home-online-side .online-user-btn.is-me {
+      color: #fde68a;
+      background: rgba(217, 164, 65, 0.10);
+    }
+    .home-online-side .online-user-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .home-online-side .online-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+      flex-shrink: 0;
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.65);
+    }
+    .home-online-side .online-user-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .home-online-side .online-user-status {
+      font-size: 0.63rem;
+      font-weight: 700;
+      color: #94a3b8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .home-online-side .online-user-actions {
+      display: none;
+      gap: 5px;
+      padding: 0 8px 6px;
+    }
+    .home-online-side .online-user-row.expanded .online-user-actions {
+      display: flex;
+    }
+    .home-online-side .online-act-btn {
+      flex: 1;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(110, 231, 183, 0.25);
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+      font-family: inherit;
+    }
+    .home-online-side .online-act-btn.watch {
+      border-color: rgba(248, 113, 113, 0.36);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
     }
     .home-online-side .home-online-search {
       width: 100%;
@@ -4762,16 +4849,16 @@
       min-width: 0;
     }
     .home-live-mini-board {
-      width: 54px;
-      height: 54px;
+      width: 40px;
+      height: 40px;
       border-radius: 7px;
       flex-shrink: 0;
       background:
-        repeating-conic-gradient(#d7e6d5 0% 25%, #4d7d5f 0% 50%) 50% / 13.5px 13.5px;
+        repeating-conic-gradient(#d7e6d5 0% 25%, #4d7d5f 0% 50%) 50% / 10px 10px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       display: grid;
       place-items: center;
-      font-size: 1.25rem;
+      font-size: 1.05rem;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
     }
     .home-live-info {
@@ -4782,12 +4869,12 @@
       gap: 3px;
     }
     .home-live-names {
-      font-size: 0.79rem;
+      font-size: 0.77rem;
       font-weight: 800;
       color: #ecfdf5;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     .home-live-meta {
       font-size: 0.69rem;
