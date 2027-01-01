@@ -4872,28 +4872,38 @@
       font-size: 0.77rem;
       font-weight: 800;
       color: #ecfdf5;
-      line-height: 1.25;
-      white-space: normal;
-      overflow-wrap: anywhere;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .home-live-bot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
     }
     .home-live-meta {
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       color: var(--text-muted);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
+      min-width: 0;
     }
     .home-live-watch-btn {
-      padding: 5px 9px;
-      border-radius: 8px;
+      padding: 3px 8px;
+      border-radius: 7px;
       border: 1px solid rgba(248, 113, 113, 0.48);
       background: rgba(239, 68, 68, 0.18);
       color: #fee2e2;
-      font-size: 0.71rem;
+      font-size: 0.68rem;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
+      line-height: 1.2;
     }
     .home-live-watch-btn:hover { background: rgba(239, 68, 68, 0.34); }
 
@@ -14298,16 +14308,18 @@
               <div class="home-live-card">
                 <div class="home-live-mini-board" aria-hidden="true">${m.kind === 'pvp' ? '⚔️' : '👻'}</div>
                 <div class="home-live-info">
-                  <div class="home-live-names" title="${escHubHtml(m.white)}${m.whiteElo ? ' (' + m.whiteElo + ')' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' (' + m.blackElo + ')' : ''}">${escHubHtml(m.white)}${m.whiteElo ? ' <span style="color:#f5d08a;font-size:0.72rem;font-weight:600;">(' + m.whiteElo + ')</span>' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' <span style="color:#f5d08a;font-size:0.72rem;font-weight:600;">(' + m.blackElo + ')</span>' : ''}</div>
-                  <div class="home-live-meta">
-                    <span class="spectate-live-tag" style="padding:1px 5px;font-size:0.6rem;">LIVE</span>
-                    <span data-live-clock="${escHubHtml(m.id)}" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f5d08a;">${formatLiveMatchClock(m)}</span>
-                    <span>• L.${m.ply || 0}</span>
-                    <span>• ${escHubHtml(m.tcShort || '∞')}</span>
-                    <span>• 👁️ ${m.spectators || 0}</span>
+                  <div class="home-live-names" title="${escHubHtml(m.white)}${m.whiteElo ? ' (' + m.whiteElo + ')' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' (' + m.blackElo + ')' : ''}">${escHubHtml(m.white)}${m.whiteElo ? ' <span style="color:#f5d08a;font-size:0.71rem;font-weight:600;">(' + m.whiteElo + ')</span>' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' <span style="color:#f5d08a;font-size:0.71rem;font-weight:600;">(' + m.blackElo + ')</span>' : ''}</div>
+                  <div class="home-live-bot-row">
+                    <div class="home-live-meta">
+                      <span class="spectate-live-tag" style="padding:1px 5px;font-size:0.59rem;">LIVE</span>
+                      <span data-live-clock="${escHubHtml(m.id)}" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f5d08a;">${formatLiveMatchClock(m)}</span>
+                      <span>• L.${m.ply || 0}</span>
+                      <span>• ${escHubHtml(m.tcShort || '∞')}</span>
+                      <span>• 👁️ ${m.spectators || 0}</span>
+                    </div>
+                    <button class="home-live-watch-btn" type="button" data-watch-id="${escHubHtml(m.id)}">👁️ Tonton</button>
                   </div>
                 </div>
-                <button class="home-live-watch-btn" type="button" data-watch-id="${escHubHtml(m.id)}">👁️ Tonton</button>
               </div>
             `).join('');
           }
