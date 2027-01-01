@@ -1017,17 +1017,34 @@
     }
 
     .cap-piece {
+      height: 17px;
+      display: inline-flex;
+      align-items: center;
+      opacity: 0.92;
+      flex-shrink: 0;
+    }
+    .cap-piece svg {
       width: 17px;
       height: 17px;
-      display: inline-block;
-      opacity: 0.9;
+      display: block;
+    }
+    .cap-cnt {
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-left: -1px;
+      margin-right: 3px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
     }
 
     .mat-diff {
-      font-size: 0.72rem;
-      font-weight: 500;
+      font-size: 0.74rem;
+      font-weight: 700;
       color: var(--gold);
       margin-left: 4px;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .player-right {
@@ -8489,7 +8506,16 @@
       }
 
       function renderCapturedRow(el, pieces, adv) {
-        let html = pieces.map(p => `<span class="cap-piece">${getPieceSVG(p)}</span>`).join('');
+        const grouped = [];
+        const counts = new Map();
+        for (const p of pieces) {
+          if (!counts.has(p)) grouped.push(p);
+          counts.set(p, (counts.get(p) || 0) + 1);
+        }
+        let html = grouped.map(p => {
+          const n = counts.get(p) || 1;
+          return `<span class="cap-piece">${getPieceSVG(p)}${n > 1 ? `<span class="cap-cnt">×${n}</span>` : ''}</span>`;
+        }).join('');
         if (adv > 0) html += `<span class="mat-diff">+${adv}</span>`;
         el.innerHTML = html;
       }
