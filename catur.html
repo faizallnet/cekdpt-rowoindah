@@ -10269,6 +10269,7 @@
               pvp.onlineCount = Number(msg.onlineCount) || 0;
               liveHub.onlineUsers = msg.onlineUsers || [];
               liveHub.liveMatches = msg.liveMatches || [];
+              liveHub.liveSyncedAt = Date.now();
               updatePvpUI();
               renderLiveHub();
               return;
@@ -10278,7 +10279,7 @@
               pvp.rooms = msg.rooms || [];
               pvp.onlineCount = Number(msg.onlineCount) || 0;
               if (Array.isArray(msg.onlineUsers)) liveHub.onlineUsers = msg.onlineUsers;
-              if (Array.isArray(msg.liveMatches)) liveHub.liveMatches = msg.liveMatches;
+              if (Array.isArray(msg.liveMatches)) { liveHub.liveMatches = msg.liveMatches; liveHub.liveSyncedAt = Date.now(); }
               updatePvpUI();
               renderLiveHub();
               return;
@@ -13394,6 +13395,7 @@
         clientId: '',
         onlineUsers: [],
         liveMatches: [],
+        liveSyncedAt: Date.now(),
         expandedUserId: '',
         selectedChallengeTc: 'rapid',
         activeTab: 'lobby',
@@ -13561,6 +13563,38 @@
         return String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
       }
 
+      function formatLiveClockMs(ms) {
+        const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${String(r).padStart(2, '0')}`;
+      }
+
+      function formatLiveMatchClock(m) {
+        const elapsed = Math.max(0, Date.now() - (liveHub.liveSyncedAt || Date.now()));
+        if (m && m.baseMs > 0 && m.clocks) {
+          let wMs = Number(m.clocks.w) || 0;
+          let bMs = Number(m.clocks.b) || 0;
+          if ((m.ply || 0) > 0) {
+            if (m.turn === 'b') bMs = Math.max(0, bMs - elapsed);
+            else wMs = Math.max(0, wMs - elapsed);
+          }
+          return `⏱ ${formatLiveClockMs(wMs)} / ${formatLiveClockMs(bMs)}`;
+        }
+        const durSec = m && m.createdAt ? Math.max(0, Math.floor((Date.now() - m.createdAt) / 1000)) : 0;
+        return `⏱ ${formatLiveClockMs(durSec * 1000)}`;
+      }
+
+      setInterval(() => {
+        const matches = liveHub.liveMatches || [];
+        if (!matches.length) return;
+        const byId = new Map(matches.map(m => [String(m.id), m]));
+        document.querySelectorAll('[data-live-clock]').forEach(el => {
+          const m = byId.get(el.getAttribute('data-live-clock'));
+          if (m) el.textContent = formatLiveMatchClock(m);
+        });
+      }, 1000);
+
       function renderLiveHub() {
         const users = liveHub.onlineUsers || [];
         const matches = liveHub.liveMatches || [];
@@ -13587,7 +13621,7 @@
                   <span class="live-kind-tag ${kindCls}">${escHubHtml(kindTxt)}</span>
                 </div>
                 <div class="live-match-bot">
-                  <span>Langkah ${m.ply || 0} • ${escHubHtml(m.tcShort || '∞')} • 👁️ ${m.spectators || 0}</span>
+                  <span><strong data-live-clock="${escHubHtml(m.id)}" style="font-variant-numeric:tabular-nums;color:#f5d08a;">${formatLiveMatchClock(m)}</strong> • L.${m.ply || 0} • ${escHubHtml(m.tcShort || '∞')} • 👁️ ${m.spectators || 0}</span>
                   <button class="btn-watch-mini" type="button" data-watch-id="${escHubHtml(m.id)}">${isWatchingThis ? 'Sedang Nonton' : '🔴 Tonton'}</button>
                 </div>
               </div>`;
@@ -14142,7 +14176,8 @@
                   <div class="home-live-names" title="${escHubHtml(m.white)} vs ${escHubHtml(m.black)}">${escHubHtml(m.white)} vs ${escHubHtml(m.black)}</div>
                   <div class="home-live-meta">
                     <span class="spectate-live-tag" style="padding:1px 5px;font-size:0.6rem;">LIVE</span>
-                    <span>Langkah ${m.ply || 0}</span>
+                    <span data-live-clock="${escHubHtml(m.id)}" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f5d08a;">${formatLiveMatchClock(m)}</span>
+                    <span>• L.${m.ply || 0}</span>
                     <span>• ${escHubHtml(m.tcShort || '∞')}</span>
                     <span>• 👁️ ${m.spectators || 0}</span>
                   </div>
