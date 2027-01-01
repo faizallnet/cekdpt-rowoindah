@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Arena Catur Desa Rowoindah</title>
-  <meta name="description" content="Main catur online bareng warga Rowoindah: Duel 1v1, lawan AI, sistem ELO, dan Review Analisis Stockfish." />
+  <meta name="description" content="Main catur online bareng warga Rowoindah: Duel 1v1, lawan Mbah Jarwo, sistem ELO, dan Review Analisis Pertandingan." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rowoindah.my.id/catur.html" />
   <meta property="og:title" content="Arena Catur Desa Rowoindah" />
-  <meta property="og:description" content="Main catur online bareng warga: Duel 1v1, lawan AI, sistem ELO, dan Review Analisis Stockfish." />
+  <meta property="og:description" content="Main catur online bareng warga: Duel 1v1, lawan Mbah Jarwo, sistem ELO, dan Review Analisis Pertandingan." />
   <meta property="og:image" content="https://rowoindah.my.id/logo.png" />
   <meta property="og:image:alt" content="Logo Desa Rowoindah" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='45%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%2322c55e'/%3E%3Cstop offset='55%25' stop-color='%230f3f24'/%3E%3Cstop offset='100%25' stop-color='%2306130e'/%3E%3C/radialGradient%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='45%25'%3E%3Cstop offset='0%25' stop-color='%23fde047' stop-opacity='0.85'/%3E%3Cstop offset='55%25' stop-color='%234ade80' stop-opacity='0.35'/%3E%3Cstop offset='100%25' stop-color='%234ade80' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)' stroke='%23f59e0b' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='24' fill='url(%23glow)'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='38' fill='%23fef9c3' stroke='%2306130e' stroke-width='1.5'%3E%E2%99%9E%3C/text%3E%3C/svg%3E" />
@@ -6054,7 +6054,7 @@
 
     <footer class="app-footer">
       <span>© 2026 <strong>Catur Pos Kamling</strong> • Portal Desa Rowoindah (rowoindah.my.id)</span>
-      <span>Engine: Stockfish (GPLv3) &amp; Mbah Jarwo AI • <button id="btnFooterAbout" class="app-footer-link" type="button">Tentang &amp; Lisensi</button></span>
+      <span>Mbah Jarwo • <button id="btnFooterAbout" class="app-footer-link" type="button">Tentang &amp; Lisensi</button></span>
     </footer>
   </div>
 
@@ -6076,7 +6076,7 @@
       </div>
       <div class="about-scroll">
         <p style="margin:0;font-size:0.82rem;color:#cbd5e1;line-height:1.55;">
-          Arena catur daring resmi komunitas <strong>Portal Desa Rowoindah (rowoindah.my.id)</strong> — dirancang untuk tanding santai lawan <strong>Mbah Jarwo AI</strong> maupun <strong>Duel 1 vs 1 Online</strong> real-time antar warga.
+          Arena catur daring resmi komunitas <strong>Portal Desa Rowoindah (rowoindah.my.id)</strong> — dirancang untuk tanding santai lawan <strong>Mbah Jarwo</strong> maupun <strong>Duel 1 vs 1 Online</strong> real-time antar warga.
         </p>
 
         <div class="about-sec" style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(229,192,123,0.08));border-color:rgba(229,192,123,0.32);">
@@ -6101,7 +6101,7 @@
           <div class="about-sec-title">Engine &amp; Teknologi</div>
           <ul>
             <li><strong>Analisis Review:</strong> <em>Stockfish 10.0.2 JS</em> (Web Worker) + fallback otomatis Mesin Evaluasi Lokal.</li>
-            <li><strong>AI Mbah Jarwo:</strong> Mesin <em>Minimax + Alpha-Beta Pruning</em>, Piece-Square Tables, &amp; Opening Book lokal.</li>
+            <li><strong>Mbah Jarwo:</strong> Mesin <em>Minimax + Alpha-Beta Pruning</em>, Piece-Square Tables, &amp; Opening Book lokal.</li>
             <li><strong>Sinkronisasi Online:</strong> Server WebSocket Arena Pos Kamling dengan jam otoritatif &amp; sweep timeout sisi server.</li>
             <li><strong>Grafis &amp; Audio:</strong> Vektor SVG bidak/ikon orisinal dan efek suara sintetis Web Audio API.</li>
           </ul>
@@ -11972,9 +11972,9 @@
         const cachedAiNote = (reviewState.aiMoveNotes && reviewState.aiMoveNotes[item.ply]) || '';
         const aiBtnHtml = cachedAiNote
           ? ''
-          : `<button type="button" class="coach-mini-btn coach-ai-btn btn-ask-ai-move" data-ply="${item.ply}" title="Minta penjelasan singkat dari Coach AI Mbah Jarwo">🧠 Tanya AI</button>`;
+          : `<button type="button" class="coach-mini-btn coach-ai-btn btn-ask-ai-move" data-ply="${item.ply}" title="Minta penjelasan singkat dari Mbah Jarwo">🧠 Tanya Mbah Jarwo</button>`;
         const aiNoteHtml = cachedAiNote
-          ? `<div class="coach-ai-note"><span class="coach-ai-badge">✨ Coach AI</span>${escapeHtml(cachedAiNote)}</div>`
+          ? `<div class="coach-ai-note"><span class="coach-ai-badge">✨ Mbah Jarwo</span>${escapeHtml(cachedAiNote)}</div>`
           : '';
         reviewMoveCoachEl.innerHTML = `
           <div class="coach-head">
@@ -12660,7 +12660,7 @@
         const boxEl = document.getElementById('reviewAiSummaryBox');
         if (!boxEl || !reviewState.active || !Array.isArray(reviewState.results) || reviewState.results.length < 4) return;
         boxEl.style.display = 'block';
-        boxEl.innerHTML = '<span class="coach-ai-badge">✨ Coach AI</span><span style="opacity:0.78;">Mbah Jarwo lagi meracik ulasan unik pertandingan ini...</span>';
+        boxEl.innerHTML = '<span class="coach-ai-badge">✨ Mbah Jarwo</span><span style="opacity:0.78;">Mbah Jarwo lagi meracik ulasan unik pertandingan ini...</span>';
         try {
           const resArr = reviewState.results;
           let wBlunder = 0, bBlunder = 0, wBrilliant = 0, bBrilliant = 0;
@@ -12712,7 +12712,7 @@
           if (data && data.ok && data.text) {
             reviewState.aiSummary = data.text;
             boxEl.style.display = 'block';
-            boxEl.innerHTML = `<span class="coach-ai-badge">✨ Coach AI Mbah Jarwo</span>${escapeHtml(data.text)}`;
+            boxEl.innerHTML = `<span class="coach-ai-badge">✨ Mbah Jarwo</span>${escapeHtml(data.text)}`;
           } else {
             boxEl.style.display = 'none';
           }
@@ -12761,12 +12761,12 @@
             reviewState.aiMoveNotes[ply] = data.text;
             renderBoard();
           } else {
-            showToast((data && data.error) || 'Coach AI lagi sibuk, coba sebentar lagi.');
-            if (btnEl) { btnEl.disabled = false; btnEl.textContent = '🧠 Tanya AI'; }
+            showToast((data && data.error) || 'Mbah Jarwo lagi sibuk, coba sebentar lagi.');
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = '🧠 Tanya Mbah Jarwo'; }
           }
         } catch (_) {
-          showToast('Tidak dapat menghubungi Coach AI Mbah Jarwo.');
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = '🧠 Tanya AI'; }
+          showToast('Tidak dapat menghubungi Mbah Jarwo.');
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = '🧠 Tanya Mbah Jarwo'; }
         }
       }
 
@@ -12842,10 +12842,15 @@
         }
         function formatHistoryDate(raw) {
           if (!raw) return '';
-          const str = String(raw).trim();
+          const str = String(raw).trim().replace(/^'/, '');
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+          const mPlain = str.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+          if (mPlain) {
+            const mo = months[Math.max(0, Math.min(11, parseInt(mPlain[2], 10) - 1))] || '';
+            return `${parseInt(mPlain[3], 10)} ${mo} ${mPlain[1]}, ${mPlain[4]}:${mPlain[5]}`;
+          }
           const dt = new Date(str);
           if (!isNaN(dt.getTime()) && (str.includes('GMT') || str.includes('T') || str.length > 20)) {
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
             const d = dt.getDate();
             const mo = months[dt.getMonth()] || '';
             const yr = dt.getFullYear();
@@ -12863,13 +12868,15 @@
           const titleTxt = isAll
             ? `${escapeHtml(m.player || 'Tamu')} vs ${escapeHtml(m.opponent || 'Mbah Jarwo')}`
             : `vs ${escapeHtml(m.opponent || 'Mbah Jarwo')}`;
+          const isPvpMode = /1v1|pvp|online/i.test(String(m.mode || ''));
+          const modePrefix = isPvpMode ? '1v1 Online • ' : '';
           return `<div class="history-item">
             <div class="history-left">
               <div class="history-top">
                 <span class="history-res ${rKey}">${resLabel[rKey]}</span>
                 <span class="history-player-vs" title="${titleTxt}">${titleTxt}</span>
               </div>
-              <div class="history-sub">${escapeHtml(m.mode || 'AI')} • ${escapeHtml(m.tcShort || '∞')} • ${movesCnt} langkah${dateTxt ? ' • ' + escapeHtml(dateTxt) : ''}</div>
+              <div class="history-sub">${modePrefix}${escapeHtml(m.tcShort || '∞')} • ${movesCnt} langkah${dateTxt ? ' • ' + escapeHtml(dateTxt) : ''}</div>
             </div>
             <button class="history-rev-btn" data-hidx="${idx}" data-hscope="${historyScope}" type="button">Review</button>
           </div>`;
@@ -12935,7 +12942,7 @@
           id: deterministicId,
           player: isLoggedIn ? onlineUser.username : (playerLabel + ' (Tamu)'),
           date: dateStr,
-          mode: gameMode === 'pvp' ? '1v1 Online' : ('AI ' + level),
+          mode: gameMode === 'pvp' ? '1v1 Online' : ('Lv.' + level),
           opponent: oppName || 'Mbah Jarwo',
           playerColor: playerColor,
           tcShort: clockState.short || '∞',
