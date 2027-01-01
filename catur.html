@@ -809,9 +809,67 @@
       min-height: 36px;
     }
 
+    .player-strip {
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
     .player-strip.turn-active {
       border-color: var(--accent-border);
       background: rgba(21, 52, 39, 0.88);
+    }
+
+    .player-strip.result-win {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.17) 0%, rgba(14, 34, 26, 0.88) 72%);
+      border-color: rgba(52, 211, 153, 0.48);
+      box-shadow: inset 3px 0 0 #34d399;
+    }
+
+    .player-strip.result-loss {
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.15) 0%, rgba(28, 18, 20, 0.88) 72%);
+      border-color: rgba(248, 113, 113, 0.44);
+      box-shadow: inset 3px 0 0 #f87171;
+    }
+
+    .player-strip.result-draw {
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.13) 0%, rgba(18, 30, 26, 0.88) 72%);
+      border-color: rgba(148, 163, 184, 0.36);
+      box-shadow: inset 3px 0 0 #94a3b8;
+    }
+
+    .strip-delta {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-left: 5px;
+      letter-spacing: 0.01em;
+    }
+
+    .strip-delta.pos {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .strip-delta.neg {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .strip-delta.zero {
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.15);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .spectate-mini-btn.eval-on {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
     }
 
     .player-id {
@@ -5746,6 +5804,7 @@
             <span id="spectateCountLabel" style="opacity:0.85;">👁️ 1</span>
           </div>
           <div class="spectate-banner-btns">
+            <button id="btnSpectateEval" class="spectate-mini-btn eval-on" type="button" title="Tampilkan/Sembunyikan Bar Evaluasi">▮ Eval</button>
             <button id="btnSpectateFlip" class="spectate-mini-btn" type="button" title="Balik arah papan">⇄ Balik</button>
             <button id="btnExitSpectate" class="spectate-mini-btn" type="button">Keluar</button>
           </div>
@@ -8371,9 +8430,29 @@
           : escapeHtml(n);
       }
 
-      function formatStripLabelHtml(name, elo, colorCode, modeHint) {
+      let matchEndVisual = null; // { winner: 'w'|'b'|'draw', whiteDelta: number|null, blackDelta: number|null }
+
+      function formatDeltaPillHtml(delta) {
+        if (typeof delta !== 'number' || !isFinite(delta)) return '';
+        const d = Math.round(delta);
+        const cls = d > 0 ? 'pos' : (d < 0 ? 'neg' : 'zero');
+        const txt = d > 0 ? `+${d}` : (d < 0 ? `${d}` : '±0');
+        return `<span class="strip-delta ${cls}">${txt}</span>`;
+      }
+
+      function applyStripResultTone(stripEl, colorCode, resObj) {
+        if (!stripEl) return;
+        stripEl.classList.remove('result-win', 'result-loss', 'result-draw');
+        if (!resObj || !resObj.winner) return;
+        if (resObj.winner === 'draw') stripEl.classList.add('result-draw');
+        else if (resObj.winner === colorCode) stripEl.classList.add('result-win');
+        else stripEl.classList.add('result-loss');
+      }
+
+      function formatStripLabelHtml(name, elo, colorCode, modeHint, deltaVal) {
         const cTxt = colorCode === 'w' ? 'Putih' : 'Hitam';
-        return `${formatNameWithEloHtml(name, elo, modeHint)} <span class="strip-color">(${cTxt})</span>`;
+        const dHtml = formatDeltaPillHtml(deltaVal);
+        return `${formatNameWithEloHtml(name, elo, modeHint)}${dHtml} <span class="strip-color">(${cTxt})</span>`;
       }
 
       function renderStrips() {
@@ -8389,16 +8468,21 @@
           const bElo = resolveKnownElo(bName, reviewState.blackElo);
           topNameEl.innerHTML = formatStripLabelHtml(topColor === 'w' ? wName : bName, topColor === 'w' ? wElo : bElo, topColor);
           bottomNameEl.innerHTML = formatStripLabelHtml(botColor === 'w' ? wName : bName, botColor === 'w' ? wElo : bElo, botColor);
-          topStripEl.classList.remove('turn-active');
-          bottomStripEl.classList.remove('turn-active');
+          topStripEl.classList.remove('turn-active', 'result-win', 'result-loss', 'result-draw');
+          bottomStripEl.classList.remove('turn-active', 'result-win', 'result-loss', 'result-draw');
         } else if (typeof spectateState !== 'undefined' && spectateState.active && spectateState.game) {
           const wElo = resolveKnownElo(spectateState.white, spectateState.whiteElo);
           const bElo = resolveKnownElo(spectateState.black, spectateState.blackElo);
-          topNameEl.innerHTML = formatStripLabelHtml(topColor === 'w' ? spectateState.white : spectateState.black, topColor === 'w' ? wElo : bElo, topColor);
-          bottomNameEl.innerHTML = formatStripLabelHtml(botColor === 'w' ? spectateState.white : spectateState.black, botColor === 'w' ? wElo : bElo, botColor);
+          const er = spectateState.ended ? (spectateState.endResult || null) : null;
+          const wDelta = er ? er.whiteDelta : null;
+          const bDelta = er ? er.blackDelta : null;
+          topNameEl.innerHTML = formatStripLabelHtml(topColor === 'w' ? spectateState.white : spectateState.black, topColor === 'w' ? wElo : bElo, topColor, '', topColor === 'w' ? wDelta : bDelta);
+          bottomNameEl.innerHTML = formatStripLabelHtml(botColor === 'w' ? spectateState.white : spectateState.black, botColor === 'w' ? wElo : bElo, botColor, '', botColor === 'w' ? wDelta : bDelta);
           const stSpec = spectateState.game.getGameStatus();
-          topStripEl.classList.toggle('turn-active', !stSpec.over && spectateState.game.turn === topColor);
-          bottomStripEl.classList.toggle('turn-active', !stSpec.over && spectateState.game.turn === botColor);
+          topStripEl.classList.toggle('turn-active', !spectateState.ended && !stSpec.over && spectateState.game.turn === topColor);
+          bottomStripEl.classList.toggle('turn-active', !spectateState.ended && !stSpec.over && spectateState.game.turn === botColor);
+          applyStripResultTone(topStripEl, topColor, er);
+          applyStripResultTone(bottomStripEl, botColor, er);
         } else {
           const humanLabel = (typeof onlineUser !== 'undefined' && onlineUser && (onlineUser.displayName || onlineUser.username))
             ? ('@' + (onlineUser.displayName || onlineUser.username))
@@ -8410,13 +8494,18 @@
           const oppElo = (gameMode === 'pvp')
             ? resolveKnownElo(oppLabel, pvp.opponentElo || 0)
             : (getActiveBotProfile().elo || 0);
-          topNameEl.innerHTML = formatStripLabelHtml(isTopPlayer ? humanLabel : oppLabel, isTopPlayer ? humanElo : oppElo, topColor);
-          bottomNameEl.innerHTML = formatStripLabelHtml(isBotPlayer ? humanLabel : oppLabel, isBotPlayer ? humanElo : oppElo, botColor);
+          const er = matchEnded ? matchEndVisual : null;
+          const topDelta = er ? (topColor === 'w' ? er.whiteDelta : er.blackDelta) : null;
+          const botDelta = er ? (botColor === 'w' ? er.whiteDelta : er.blackDelta) : null;
+          topNameEl.innerHTML = formatStripLabelHtml(isTopPlayer ? humanLabel : oppLabel, isTopPlayer ? humanElo : oppElo, topColor, '', topDelta);
+          bottomNameEl.innerHTML = formatStripLabelHtml(isBotPlayer ? humanLabel : oppLabel, isBotPlayer ? humanElo : oppElo, botColor, '', botDelta);
 
           const status = game.getGameStatus();
           const isOver = gameStage !== 'playing' || matchEnded || status.over;
           topStripEl.classList.toggle('turn-active', !isOver && game.turn === topColor);
           bottomStripEl.classList.toggle('turn-active', !isOver && game.turn === botColor);
+          applyStripResultTone(topStripEl, topColor, er);
+          applyStripResultTone(bottomStripEl, botColor, er);
         }
 
         const cap = computeCaptured();
@@ -8732,6 +8821,8 @@
         const oppName = isPvP ? (pvp.opponentName || 'Lawan') : `${getActiveBotProfile().botName} (Lv.${getActiveBotProfile().num})`;
 
         let resKey = 'draw';
+        const winColorNow = (status && (status.winner === 'w' || status.winner === 'b')) ? status.winner : 'draw';
+        matchEndVisual = { winner: winColorNow, whiteDelta: null, blackDelta: null };
         stopClockTimer();
         const isAbortedEarly = (game.history.length < 2) && (
           status.type === 'abort' || status.type === 'resign' || status.type === 'forfeit' || status.type === 'timeout'
@@ -9286,6 +9377,7 @@
         aiMoveGen++;
         gameLoggedThisMatch = false;
         matchEnded = false;
+        matchEndVisual = null;
         scoreSubmittedThisMatch = false;
         usedUndoThisMatch = false;
         gameStage = 'playing';
@@ -10074,6 +10166,17 @@
               const sign = ed >= 0 ? '+' : '';
               const eDisp = formatEloDisplay(data.elo || (data.user && data.user.elo) || 1000, !!(data.user && data.user.provisional));
               showToast(`ELO ${sign}${ed} → ${eDisp}`);
+              if (matchEnded) {
+                if (!matchEndVisual) matchEndVisual = { winner: result === 'win' ? playerColor : (result === 'loss' ? (playerColor === 'w' ? 'b' : 'w') : 'draw'), whiteDelta: null, blackDelta: null };
+                if (playerColor === 'w') {
+                  matchEndVisual.whiteDelta = ed;
+                  if (gameMode === 'pvp') matchEndVisual.blackDelta = -ed;
+                } else {
+                  matchEndVisual.blackDelta = ed;
+                  if (gameMode === 'pvp') matchEndVisual.whiteDelta = -ed;
+                }
+                renderStrips();
+              }
             } else if (data.eloReason) {
               showToast(`ELO ${data.eloReason}`);
             } else if (data.delta > 0) {
@@ -10604,9 +10707,23 @@
             if (msg.type === 'chess_watch_end') {
               if (spectateState.active && spectateState.matchId === msg.matchId) {
                 spectateState.ended = true;
+                if (typeof msg.whiteElo === 'number' && msg.whiteElo > 0) spectateState.whiteElo = msg.whiteElo;
+                if (typeof msg.blackElo === 'number' && msg.blackElo > 0) spectateState.blackElo = msg.blackElo;
+                let inferredWinner = (msg.winner === 'w' || msg.winner === 'b' || msg.winner === 'draw') ? msg.winner : '';
+                if (!inferredWinner && spectateState.game) {
+                  const stEnd = spectateState.game.getGameStatus();
+                  if (stEnd && stEnd.over) inferredWinner = stEnd.winner || 'draw';
+                }
+                spectateState.endResult = {
+                  winner: inferredWinner || 'draw',
+                  whiteDelta: typeof msg.whiteDelta === 'number' ? msg.whiteDelta : null,
+                  blackDelta: typeof msg.blackDelta === 'number' ? msg.blackDelta : null
+                };
                 stopClockTimer();
                 updateSpectateBanner();
+                renderStrips();
                 renderClocks();
+                if (typeof updateSpectateEvalBar === 'function') updateSpectateEvalBar();
                 showToast('🔴 Live berakhir: ' + (msg.reason || 'Pertandingan selesai.'));
                 setJarwoSpeech('Pertandingan live selesai lur! ' + (msg.reason || ''));
               }
@@ -12154,7 +12271,9 @@
 
       function updateReviewStepUI() {
         if (!reviewState.active) {
-          if (evalBarWrapEl) evalBarWrapEl.classList.remove('visible');
+          const keepLiveEval = typeof spectateState !== 'undefined' && spectateState.active && spectateState.showEvalBar !== false;
+          if (evalBarWrapEl && !keepLiveEval) evalBarWrapEl.classList.remove('visible');
+          if (keepLiveEval && typeof updateSpectateEvalBar === 'function') updateSpectateEvalBar();
           return;
         }
         if (evalBarWrapEl) evalBarWrapEl.classList.add('visible');
@@ -14070,7 +14189,10 @@
           spectateCountLabelEl.textContent = `👁️ ${spectateState.spectators || 1}`;
         }
         if (spectateRoomTitleEl) {
-          spectateRoomTitleEl.innerHTML = `${formatNameWithEloHtml(spectateState.white, wEloLive)} vs ${formatNameWithEloHtml(spectateState.black, bEloLive)}`;
+          const er = spectateState.ended ? (spectateState.endResult || null) : null;
+          const wD = er ? formatDeltaPillHtml(er.whiteDelta) : '';
+          const bD = er ? formatDeltaPillHtml(er.blackDelta) : '';
+          spectateRoomTitleEl.innerHTML = `${formatNameWithEloHtml(spectateState.white, wEloLive)}${wD} vs ${formatNameWithEloHtml(spectateState.black, bEloLive)}${bD}`;
         }
         if (spectateRoomMetaEl) {
           const kindLbl = spectateState.kind === 'pvp' ? 'Duel 1v1' : 'VS Mbah Jarwo';
@@ -14093,6 +14215,10 @@
         spectateState.black = msg.black || 'Hitam';
         spectateState.whiteElo = resolveKnownElo(spectateState.white, msg.whiteElo);
         spectateState.blackElo = resolveKnownElo(spectateState.black, msg.blackElo);
+        spectateState.endResult = null;
+        if (typeof spectateState.showEvalBar !== 'boolean') spectateState.showEvalBar = true;
+        spectateState.evalCp = typeof msg.evalCp === 'number' ? msg.evalCp : null;
+        spectateState.prevEvalCp = null;
         spectateState.tcShort = msg.tcShort || '∞';
         spectateState.spectators = Number(msg.spectators) || 1;
         const initMoves = Array.isArray(msg.moves) ? msg.moves : [];
@@ -14142,7 +14268,51 @@
           startClockTimer();
         }
         viewPly = null;
+        if (typeof msg.evalCp === 'number') {
+          spectateState.prevEvalCp = spectateState.evalCp;
+          spectateState.evalCp = msg.evalCp;
+        } else {
+          spectateState.prevEvalCp = spectateState.evalCp;
+          spectateState.evalCp = null;
+        }
         renderBoard();
+        updateSpectateEvalBar(spectateState.evalCp);
+      }
+
+      function updateSpectateEvalBar(explicitCp) {
+        if (!evalBarWrapEl) return;
+        if (typeof reviewState !== 'undefined' && reviewState.active) return;
+        if (!spectateState.active || !spectateState.game || spectateState.showEvalBar === false) {
+          evalBarWrapEl.classList.remove('visible');
+          return;
+        }
+        evalBarWrapEl.classList.add('visible');
+        let cp = typeof explicitCp === 'number' ? explicitCp : spectateState.evalCp;
+        const st = spectateState.game.getGameStatus();
+        if (st && st.over) {
+          if (st.winner === 'w') cp = 9999;
+          else if (st.winner === 'b') cp = -9999;
+          else cp = 0;
+        } else if (typeof cp !== 'number' && typeof localAnalyzePosition === 'function') {
+          try {
+            const res = localAnalyzePosition(spectateState.game, 2);
+            if (res && typeof res.cp === 'number') {
+              cp = res.cp;
+              spectateState.evalCp = cp;
+            }
+          } catch (e) { cp = 0; }
+        }
+        if (typeof cp !== 'number') cp = 0;
+        updateEvalBar(cp, spectateState.prevEvalCp);
+      }
+
+      const btnSpectateEval = document.getElementById('btnSpectateEval');
+      if (btnSpectateEval) {
+        btnSpectateEval.addEventListener('click', () => {
+          spectateState.showEvalBar = !(spectateState.showEvalBar !== false);
+          btnSpectateEval.classList.toggle('eval-on', spectateState.showEvalBar);
+          updateSpectateEvalBar();
+        });
       }
 
       function applySpectateSync(msg) {
@@ -14164,8 +14334,14 @@
         if (typeof stopClockTimer === 'function') stopClockTimer();
         spectateState.active = false;
         spectateState.ended = false;
+        spectateState.endResult = null;
+        spectateState.evalCp = null;
+        spectateState.prevEvalCp = null;
         spectateState.matchId = '';
         spectateState.game = null;
+        if (evalBarWrapEl && !(typeof reviewState !== 'undefined' && reviewState.active)) {
+          evalBarWrapEl.classList.remove('visible');
+        }
         if (spectateBannerEl) spectateBannerEl.classList.remove('active');
         pvpSend({ type: 'chess_unwatch' });
         if (!silent) {
