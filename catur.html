@@ -14265,7 +14265,7 @@
       function renderLiveHub() {
         const users = liveHub.onlineUsers || [];
         const matches = liveHub.liveMatches || [];
-        const uCount = users.length || pvp.onlineCount || 0;
+        const uCount = Math.max(Number(pvp.onlineCount) || 0, users.length);
         const mCount = matches.length;
 
         if (hubOnlineCountEl) hubOnlineCountEl.textContent = String(uCount);
@@ -14982,7 +14982,7 @@
 
         const q = homeOnlineSearchEl ? homeOnlineSearchEl.value.trim().toLowerCase() : '';
         const filtered = q ? onlineList.filter(u => String(u.name || '').toLowerCase().includes(q)) : onlineList;
-        if (homeOnlineCountNumEl) homeOnlineCountNumEl.textContent = String(onlineList.length);
+        if (homeOnlineCountNumEl) homeOnlineCountNumEl.textContent = String(Math.max(Number(pvp.onlineCount) || 0, onlineList.length));
         if (homeOnlineGridEl) {
           const onlineSig = q + '::' + filtered.map(u => `${u.id}|${u.name}|${u.elo||0}|${u.status}|${u.watchId||''}|${liveHub.expandedUserId===u.id?1:0}`).join('||');
           if (!filtered.length) {
