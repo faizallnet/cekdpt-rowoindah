@@ -4839,21 +4839,65 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 0.05em;
       text-transform: uppercase;
       color: #fde68a;
     }
+    .home-level-meter-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .home-level-meter-heading .hlm-icon {
+      font-size: 0.92rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .home-level-meter-heading .hlm-title-lines {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.24;
+      white-space: nowrap;
+    }
+    .home-level-meter-heading .hlm-title-lines span:last-child {
+      color: #fbbf24;
+      letter-spacing: 0.06em;
+    }
     .home-level-meter-tag {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1px;
       font-size: 0.64rem;
       font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 99px;
-      background: rgba(251, 191, 36, 0.16);
+      line-height: 1.24;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.22);
       color: #fef08a;
       text-transform: none;
       letter-spacing: 0;
+      text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .home-level-meter-tag .hlm-tag-elo {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #fde68a;
+      letter-spacing: 0.02em;
+    }
+    .home-level-meter-tag .hlm-tag-kelas {
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: #fef3c7;
+      opacity: 0.92;
     }
     #homeLevelMeterCard .level-meter-top,
     #levelMeterCard .level-meter-top {
@@ -5783,8 +5827,17 @@
             <!-- Level Meter Mbah Jarwo (menyatu langsung dengan tabel Bot 1-9, tanpa teks dobel) -->
             <div class="home-level-meter-wrap" style="margin-top:0;padding-top:6px;">
               <div class="home-level-meter-title">
-                <span>☕ Level Meter Mbah Jarwo</span>
-                <span id="homeLevelMeterEngineTag" class="home-level-meter-tag">ELO 1150</span>
+                <span class="home-level-meter-heading">
+                  <span class="hlm-icon" aria-hidden="true">☕</span>
+                  <span class="hlm-title-lines">
+                    <span>Level Meter</span>
+                    <span>Mbah Jarwo</span>
+                  </span>
+                </span>
+                <span id="homeLevelMeterEngineTag" class="home-level-meter-tag">
+                  <span class="hlm-tag-elo">ELO 1150</span>
+                  <span class="hlm-tag-kelas">☕ Poskamling</span>
+                </span>
               </div>
               <div id="homeLevelMeterCard" class="level-meter-card">
                 <div class="level-meter-top">
@@ -9989,7 +10042,11 @@
         if (hBadge) hBadge.textContent = 'Lv. ' + num;
         if (hName) hName.textContent = prof.name || prof.botName;
         if (hDesc) hDesc.textContent = prof.desc;
-        if (hTag) hTag.textContent = `ELO ${num === 9 ? prof.elo + '+' : prof.elo}${prof.kelas ? ' • ' + prof.kelas : ''}`;
+        if (hTag) {
+          const eloLabel = `ELO ${num === 9 ? prof.elo + '+' : prof.elo}`;
+          const kelasLabel = prof.kelas || '';
+          hTag.innerHTML = `<span class="hlm-tag-elo">${eloLabel}</span><span class="hlm-tag-kelas">${kelasLabel}</span>`;
+        }
         if (hCard) {
           hCard.style.setProperty('--lvl-color', prof.color);
           hCard.style.setProperty('--lvl-glow', prof.glow);
