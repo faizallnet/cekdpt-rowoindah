@@ -2620,22 +2620,34 @@
       min-width: 0;
     }
 
-    /* Slim 3D Cylindrical Eval Bar (Lichess-inspired) with Top/Bottom +/- Score */
+    /* Slim 3D Cylindrical Eval Bar (16px) with Outside Top/Bottom +/- Score (Mobile-friendly) */
     .eval-bar-wrap {
       display: none;
       flex-direction: column;
-      width: 28px;
+      align-items: center;
+      gap: 3px;
+      width: 16px;
       flex-shrink: 0;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #2f3331;
-      border: 1px solid rgba(255, 255, 255, 0.16);
       position: relative;
-      box-shadow: inset 2px 0 4px rgba(0, 0, 0, 0.45), inset -2px 0 4px rgba(0, 0, 0, 0.55), 0 6px 18px rgba(0, 0, 0, 0.45);
+      overflow: visible;
       user-select: none;
     }
+    .eval-bar-wrap.visible { display: flex; }
+    .eval-bar-capsule {
+      display: flex;
+      flex-direction: column;
+      width: 16px;
+      flex: 1;
+      min-height: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #2f3331;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+      box-shadow: inset 2px 0 4px rgba(0, 0, 0, 0.45), inset -2px 0 4px rgba(0, 0, 0, 0.55), 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
     /* 3D cylindrical specular highlight + subtle 8-rank graduation ticks */
-    .eval-bar-wrap::before {
+    .eval-bar-capsule::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -2658,7 +2670,7 @@
       z-index: 3;
     }
     /* Crisp warm amber 50% equilibrium marker */
-    .eval-bar-wrap::after {
+    .eval-bar-capsule::after {
       content: "";
       position: absolute;
       left: 0;
@@ -2670,7 +2682,6 @@
       pointer-events: none;
       z-index: 4;
     }
-    .eval-bar-wrap.visible { display: flex; }
     .eval-bar-black {
       background: #404442;
       transition: height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2681,41 +2692,44 @@
       flex: 1;
       width: 100%;
     }
-    .eval-bar-wrap.flipped { flex-direction: column-reverse; }
+    .eval-bar-wrap.flipped .eval-bar-capsule { flex-direction: column-reverse; }
     .eval-bar-score {
-      display: block;
-      position: absolute;
-      left: 0;
-      right: 0;
-      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 14px;
+      padding: 1px 4px;
+      border-radius: 4px;
       font-family: ui-monospace, Menlo, Consolas, monospace;
-      font-size: 0.58rem;
+      font-size: 0.6rem;
       font-weight: 800;
-      line-height: 1;
-      letter-spacing: -0.04em;
-      padding: 4px 1px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
       pointer-events: none;
       z-index: 6;
-      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .eval-bar-score:empty { display: none; }
+    .eval-bar-score:empty { visibility: hidden; }
     .eval-bar-score.top {
-      top: 2px;
+      background: rgba(30, 41, 59, 0.92);
       color: #f8fafc;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
     .eval-bar-score.bottom {
-      bottom: 2px;
+      background: rgba(241, 245, 249, 0.95);
       color: #0f172a;
-      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(15, 23, 42, 0.2);
     }
     .eval-bar-wrap.flipped .eval-bar-score.top {
+      background: rgba(241, 245, 249, 0.95);
       color: #0f172a;
-      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(15, 23, 42, 0.2);
     }
     .eval-bar-wrap.flipped .eval-bar-score.bottom {
+      background: rgba(30, 41, 59, 0.92);
       color: #f8fafc;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     /* Interactive Sandbox Banner in Review */
@@ -5951,9 +5965,11 @@
 
         <div class="board-stage">
           <div id="evalBarWrap" class="eval-bar-wrap" aria-label="Evaluasi Posisi Engine">
-            <div id="evalBarBlack" class="eval-bar-black" style="height:50%;"></div>
-            <div class="eval-bar-white"></div>
             <span id="evalScoreTop" class="eval-bar-score top"></span>
+            <div class="eval-bar-capsule">
+              <div id="evalBarBlack" class="eval-bar-black" style="height:50%;"></div>
+              <div class="eval-bar-white"></div>
+            </div>
             <span id="evalScoreBot" class="eval-bar-score bottom">0.0</span>
           </div>
           <div class="board-frame">
