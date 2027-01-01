@@ -10664,6 +10664,11 @@
               liveHub.liveSyncedAt = Date.now();
               updatePvpUI();
               renderLiveHub();
+              if (typeof pendingWatchMatchId === 'string' && pendingWatchMatchId) {
+                const targetMid = pendingWatchMatchId;
+                pendingWatchMatchId = '';
+                pvpSend({ type: 'chess_watch', matchId: targetMid });
+              }
               return;
             }
 
@@ -14208,13 +14213,28 @@
         });
       }
 
+      let pendingWatchMatchId = '';
+      let lastWatchReqId = '';
+      let lastWatchReqAt = 0;
+
       function requestWatchMatch(matchId) {
         if (!matchId) return;
         if (isMatchInProgress()) {
           showToast('Selesaikan dulu pertandinganmu sebelum menonton meja lain!');
           return;
         }
-        pvpSend({ type: 'chess_watch', matchId });
+        const now = Date.now();
+        if (lastWatchReqId === matchId && now - lastWatchReqAt < 350) return;
+        lastWatchReqId = matchId;
+        lastWatchReqAt = now;
+        const sent = pvpSend({ type: 'chess_watch', matchId });
+        if (!sent) {
+          pendingWatchMatchId = matchId;
+          showToast('Menyambungkan ulang ke server arena...');
+          if (typeof connectPvpServer === 'function') connectPvpServer();
+        } else {
+          pendingWatchMatchId = '';
+        }
       }
 
       const spectateRoomTitleEl = document.getElementById('spectateRoomTitle');
@@ -14687,6 +14707,27 @@
         }
       }
 
+      let lastHomeLiveSig = '';
+      let lastHomeOnlineSig = '';
+      let hubPointerDown = false;
+      let hubPendingRender = false;
+
+      function bindHubPointerGuard(el) {
+        if (!el) return;
+        el.addEventListener('pointerdown', () => { hubPointerDown = true; }, true);
+        const release = () => {
+          if (!hubPointerDown) return;
+          hubPointerDown = false;
+          if (hubPendingRender) {
+            hubPendingRender = false;
+            setTimeout(() => { renderHomeLiveAndOnline(); }, 80);
+          }
+        };
+        el.addEventListener('pointerup', release, true);
+        el.addEventListener('pointercancel', release, true);
+        el.addEventListener('pointerleave', release, true);
+      }
+
       function renderHomeLiveAndOnline() {
         const openRooms = Array.isArray(pvp.openRooms) ? pvp.openRooms : [];
         const onlineList = Array.isArray(liveHub.onlineUsers) ? liveHub.onlineUsers : [];
@@ -14715,9 +14756,27 @@
 
         if (homeLiveCountNumEl) homeLiveCountNumEl.textContent = String(liveList.length);
         if (homeLiveGridEl) {
+          const liveSig = liveList.map(m => `${m.id}|${m.white}|${m.whiteElo||0}|${m.black}|${m.blackElo||0}|${m.kind}|${m.tcShort||''}`).join('||');
           if (!liveList.length) {
-            homeLiveGridEl.innerHTML = '<div class="lb-empty" style="grid-column:1/-1;">Belum ada meja live — mulai tantang Bot Gentayangan atau duel 1v1!</div>';
+            if (lastHomeLiveSig !== '__empty__') {
+              lastHomeLiveSig = '__empty__';
+              homeLiveGridEl.innerHTML = '<div class="lb-empty" style="grid-column:1/-1;">Belum ada meja live — mulai tantang Bot Gentayangan atau duel 1v1!</div>';
+            }
+          } else if (liveSig === lastHomeLiveSig && homeLiveGridEl.querySelector('.home-live-card')) {
+            // Patch in-place tanpa hancurkan tombol Tonton agar klik 1x langsung tembus & marquee mulus
+            liveList.forEach(m => {
+              const cid = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(String(m.id)) : String(m.id).replace(/"/g, '\"');
+              const clkEl = homeLiveGridEl.querySelector(`[data-live-clock="${cid}"]`);
+              if (clkEl) clkEl.textContent = formatLiveMatchClock(m);
+              const plyEl = homeLiveGridEl.querySelector(`[data-live-ply="${cid}"]`);
+              if (plyEl) plyEl.textContent = '• L.' + (m.ply || 0);
+              const specEl = homeLiveGridEl.querySelector(`[data-live-spec="${cid}"]`);
+              if (specEl) specEl.textContent = '• 👁️ ' + (m.spectators || 0);
+            });
+          } else if (hubPointerDown) {
+            hubPendingRender = true;
           } else {
+            lastHomeLiveSig = liveSig;
             homeLiveGridEl.innerHTML = liveList.map(m => `
               <div class="home-live-card">
                 <div class="home-live-names" title="${escHubHtml(m.white)}${m.whiteElo ? ' (' + m.whiteElo + ')' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' (' + m.blackElo + ')' : ''}"><span class="home-live-names-track">${escHubHtml(m.white)}${m.whiteElo ? ' <span style="color:#f5d08a;font-size:0.71rem;font-weight:600;">(' + m.whiteElo + ')</span>' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' <span style="color:#f5d08a;font-size:0.71rem;font-weight:600;">(' + m.blackElo + ')</span>' : ''}</span></div>
@@ -14726,9 +14785,9 @@
                   <div class="home-live-meta" style="flex:1;">
                     <span class="spectate-live-tag" style="padding:1px 5px;font-size:0.59rem;">LIVE</span>
                     <span data-live-clock="${escHubHtml(m.id)}" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f5d08a;">${formatLiveMatchClock(m)}</span>
-                    <span>• L.${m.ply || 0}</span>
+                    <span data-live-ply="${escHubHtml(m.id)}">• L.${m.ply || 0}</span>
                     <span>• ${escHubHtml(m.tcShort || '∞')}</span>
-                    <span>• 👁️ ${m.spectators || 0}</span>
+                    <span data-live-spec="${escHubHtml(m.id)}">• 👁️ ${m.spectators || 0}</span>
                   </div>
                   <button class="home-live-watch-btn" type="button" data-watch-id="${escHubHtml(m.id)}">👁️ Tonton</button>
                 </div>
@@ -14751,10 +14810,18 @@
         const filtered = q ? onlineList.filter(u => String(u.name || '').toLowerCase().includes(q)) : onlineList;
         if (homeOnlineCountNumEl) homeOnlineCountNumEl.textContent = String(onlineList.length);
         if (homeOnlineGridEl) {
+          const onlineSig = q + '::' + filtered.map(u => `${u.id}|${u.name}|${u.elo||0}|${u.status}|${u.watchId||''}|${liveHub.expandedUserId===u.id?1:0}`).join('||');
           if (!filtered.length) {
-            homeOnlineGridEl.innerHTML = `<div class="lb-empty" style="grid-column:1/-1;">${q ? 'Tidak ada warga cocok dengan pencarian.' : 'Belum ada warga online lainnya.'}</div>`;
-          } else {
-            homeOnlineGridEl.innerHTML = filtered.map(u => {
+            if (lastHomeOnlineSig !== '__empty__' + q) {
+              lastHomeOnlineSig = '__empty__' + q;
+              homeOnlineGridEl.innerHTML = `<div class="lb-empty" style="grid-column:1/-1;">${q ? 'Tidak ada warga cocok dengan pencarian.' : 'Belum ada warga online lainnya.'}</div>`;
+            }
+          } else if (onlineSig !== lastHomeOnlineSig) {
+            if (hubPointerDown) {
+              hubPendingRender = true;
+            } else {
+              lastHomeOnlineSig = onlineSig;
+              homeOnlineGridEl.innerHTML = filtered.map(u => {
               const isMe = u.id === liveHub.clientId;
               const isExp = !isMe && liveHub.expandedUserId === u.id;
               const stLabel = u.status === 'playing_pvp' ? '⚔️ PvP' : (u.status === 'playing_ai' ? '👻 VS Bot' : (u.status === 'watching' ? '👁️ Live' : '🟢 Siap'));
@@ -14772,7 +14839,8 @@
                   ${canWatch ? `<button class="online-act-btn watch" type="button" data-watch-id="${escHubHtml(u.watchId)}">👁️ Live</button>` : ''}
                 </div>` : ''}
               </div>`;
-            }).join('');
+              }).join('');
+            }
           }
         }
       }
@@ -15029,6 +15097,8 @@
           pvpSend({ type: 'chess_join', code: jBtn.dataset.homeJoin, name: getPvpPlayerName() });
         });
       }
+      bindHubPointerGuard(homeLiveGridEl);
+      bindHubPointerGuard(homeOnlineGridEl);
       if (homeLiveGridEl) {
         homeLiveGridEl.addEventListener('click', (e) => {
           const wBtn = e.target.closest('[data-watch-id]');
