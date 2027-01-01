@@ -4240,25 +4240,44 @@
 
     .home-dashboard {
       display: grid;
-      grid-template-columns: minmax(0, 1.72fr) minmax(300px, 1fr);
-      gap: 14px;
+      grid-template-columns: minmax(0, 1.52fr) minmax(275px, 315px) minmax(230px, 260px);
+      gap: 12px;
       align-items: stretch;
       margin-top: 2px;
     }
-    .home-side {
+    .home-side,
+    .home-online-side {
       height: 0;
       min-height: 100%;
     }
     .home-side > .home-card:first-child {
       flex-shrink: 0;
     }
-    .home-side > .home-card:last-child {
+    .home-side > .home-card:last-child,
+    .home-online-side > .home-card {
       flex: 1;
       min-height: 0;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .home-online-side .home-online-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-height: 0;
+      max-height: none;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .home-online-side .home-online-search {
+      width: 100%;
+      box-sizing: border-box;
     }
     .home-main,
-    .home-side {
+    .home-side,
+    .home-online-side {
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -4907,11 +4926,27 @@
       background: rgba(52, 211, 153, 0.52);
     }
 
+    @media (max-width: 1219px) {
+      .home-dashboard {
+        grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+      }
+      .home-online-side {
+        grid-column: 1 / -1;
+        height: auto;
+        min-height: 0;
+      }
+      .home-online-side .home-online-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        max-height: 210px;
+      }
+    }
     @media (max-width: 980px) {
       .home-dashboard {
         grid-template-columns: minmax(0, 1fr);
       }
-      .home-side {
+      .home-side,
+      .home-online-side {
         height: auto;
         min-height: 0;
       }
@@ -5457,16 +5492,6 @@
           </div>
         </div>
 
-        <!-- Warga Online -->
-        <div class="home-card">
-          <div class="home-sec-head" style="margin-bottom:0;">
-            <span class="home-sec-title">👥 Warga Online (<span id="homeOnlineCountNum">0</span>)</span>
-            <input id="homeOnlineSearch" class="home-online-search" type="search" placeholder="Cari warga..." aria-label="Cari warga online" />
-          </div>
-          <div id="homeOnlineGrid" class="home-online-grid">
-            <div class="lb-empty" style="grid-column:1/-1;">Menghubungkan ke Pos Kamling Live...</div>
-          </div>
-        </div>
       </div>
 
       <!-- Right Sidebar on Home: Juara Ronda & Statistik + Top 10 / Riwayat -->
@@ -5512,6 +5537,19 @@
             <div id="homeHistList" class="home-side-list">
               <div class="lb-empty">Belum ada riwayat pertandingan.</div>
             </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Far-Right Column on Home: Daftar Warga Online Vertikal -->
+      <aside class="home-online-side">
+        <div class="home-card">
+          <div class="home-sec-head" style="margin-bottom:0;">
+            <span class="home-sec-title">👥 Warga Online (<span id="homeOnlineCountNum">0</span>)</span>
+          </div>
+          <input id="homeOnlineSearch" class="home-online-search" type="search" placeholder="Cari warga online..." aria-label="Cari warga online" />
+          <div id="homeOnlineGrid" class="home-online-grid">
+            <div class="lb-empty">Menghubungkan ke Pos Kamling Live...</div>
           </div>
         </div>
       </aside>
