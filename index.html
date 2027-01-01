@@ -8012,7 +8012,9 @@
               nick: currentNick || (namaEl && namaEl.value.trim()) || '',
               asal: founderToken ? 'Administrator' : ((asalEl && asalEl.value) || 'Warga Jember'),
               avatar: selectedAv,
-              founder: !!founderToken
+              founder: !!founderToken,
+              founderToken: founderToken || '',
+              sessionId: sid
             }));
           }
         });
@@ -8245,13 +8247,17 @@
                       nick: currentNick,
                       asal: 'Administrator',
                       avatar: 'founder',
-                      founder: true
+                      founder: true,
+                      founderToken: founderToken || '',
+                      sessionId: sid
                     }));
                     setTimeout(function () {
                       if (wsReady && ws && ws.readyState === 1) {
                         ws.send(JSON.stringify({
                           type: 'jarwo',
-                          text: salamJuragan
+                          text: salamJuragan,
+                          founderToken: founderToken || '',
+                          sessionId: sid
                         }));
                       }
                     }, 350);
@@ -8307,7 +8313,9 @@
               nick: rawNama, // kosong -> bridge otomatis bikin warga_dusun_Number / warga_Number
               asal: founderToken ? 'Administrator' : asal,
               avatar: selectedAv,
-              founder: !!founderToken
+              founder: !!founderToken,
+              founderToken: founderToken || '',
+              sessionId: sid
             }));
           }
 
