@@ -4839,26 +4839,26 @@
       gap: 10px;
     }
     .home-live-card {
-      padding: 10px;
+      padding: 9px 10px;
       border-radius: 12px;
       background: rgba(5, 18, 13, 0.82);
       border: 1px solid rgba(248, 113, 113, 0.28);
       display: flex;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 6px;
       min-width: 0;
     }
     .home-live-mini-board {
-      width: 40px;
-      height: 40px;
-      border-radius: 7px;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
       flex-shrink: 0;
       background:
-        repeating-conic-gradient(#d7e6d5 0% 25%, #4d7d5f 0% 50%) 50% / 10px 10px;
+        repeating-conic-gradient(#d7e6d5 0% 25%, #4d7d5f 0% 50%) 50% / 8px 8px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       display: grid;
       place-items: center;
-      font-size: 1.05rem;
+      font-size: 0.9rem;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
     }
     .home-live-info {
@@ -4872,10 +4872,28 @@
       font-size: 0.77rem;
       font-weight: 800;
       color: #ecfdf5;
-      line-height: 1.2;
+      line-height: 1.25;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
+      position: relative;
+    }
+    .home-live-names-track {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .home-live-names.is-marquee {
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+    }
+    .home-live-names.is-marquee .home-live-names-track {
+      animation: liveNameMarquee var(--marquee-dur, 8s) linear infinite;
+    }
+    .home-live-card:hover .home-live-names.is-marquee .home-live-names-track {
+      animation-play-state: paused;
+    }
+    @keyframes liveNameMarquee {
+      0%, 16%   { transform: translateX(0); }
+      78%, 100% { transform: translateX(calc(-1 * var(--marquee-dist, 0px))); }
     }
     .home-live-bot-row {
       display: flex;
@@ -14306,22 +14324,30 @@
           } else {
             homeLiveGridEl.innerHTML = liveList.map(m => `
               <div class="home-live-card">
-                <div class="home-live-mini-board" aria-hidden="true">${m.kind === 'pvp' ? '⚔️' : '👻'}</div>
-                <div class="home-live-info">
-                  <div class="home-live-names" title="${escHubHtml(m.white)}${m.whiteElo ? ' (' + m.whiteElo + ')' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' (' + m.blackElo + ')' : ''}">${escHubHtml(m.white)}${m.whiteElo ? ' <span style="color:#f5d08a;font-size:0.71rem;font-weight:600;">(' + m.whiteElo + ')</span>' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' <span style="color:#f5d08a;font-size:0.71rem;font-weight:600;">(' + m.blackElo + ')</span>' : ''}</div>
-                  <div class="home-live-bot-row">
-                    <div class="home-live-meta">
-                      <span class="spectate-live-tag" style="padding:1px 5px;font-size:0.59rem;">LIVE</span>
-                      <span data-live-clock="${escHubHtml(m.id)}" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f5d08a;">${formatLiveMatchClock(m)}</span>
-                      <span>• L.${m.ply || 0}</span>
-                      <span>• ${escHubHtml(m.tcShort || '∞')}</span>
-                      <span>• 👁️ ${m.spectators || 0}</span>
-                    </div>
-                    <button class="home-live-watch-btn" type="button" data-watch-id="${escHubHtml(m.id)}">👁️ Tonton</button>
+                <div class="home-live-names" title="${escHubHtml(m.white)}${m.whiteElo ? ' (' + m.whiteElo + ')' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' (' + m.blackElo + ')' : ''}"><span class="home-live-names-track">${escHubHtml(m.white)}${m.whiteElo ? ' <span style="color:#f5d08a;font-size:0.71rem;font-weight:600;">(' + m.whiteElo + ')</span>' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' <span style="color:#f5d08a;font-size:0.71rem;font-weight:600;">(' + m.blackElo + ')</span>' : ''}</span></div>
+                <div class="home-live-bot-row">
+                  <div class="home-live-mini-board" aria-hidden="true">${m.kind === 'pvp' ? '⚔️' : '👻'}</div>
+                  <div class="home-live-meta" style="flex:1;">
+                    <span class="spectate-live-tag" style="padding:1px 5px;font-size:0.59rem;">LIVE</span>
+                    <span data-live-clock="${escHubHtml(m.id)}" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f5d08a;">${formatLiveMatchClock(m)}</span>
+                    <span>• L.${m.ply || 0}</span>
+                    <span>• ${escHubHtml(m.tcShort || '∞')}</span>
+                    <span>• 👁️ ${m.spectators || 0}</span>
                   </div>
+                  <button class="home-live-watch-btn" type="button" data-watch-id="${escHubHtml(m.id)}">👁️ Tonton</button>
                 </div>
               </div>
             `).join('');
+            homeLiveGridEl.querySelectorAll('.home-live-names').forEach(el => {
+              const track = el.querySelector('.home-live-names-track');
+              if (!track) return;
+              const diff = track.scrollWidth - el.clientWidth;
+              if (diff > 4) {
+                el.classList.add('is-marquee');
+                el.style.setProperty('--marquee-dist', (diff + 12) + 'px');
+                el.style.setProperty('--marquee-dur', Math.max(6, Math.round(diff / 22) + 4) + 's');
+              }
+            });
           }
         }
 
