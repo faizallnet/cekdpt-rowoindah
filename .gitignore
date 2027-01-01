@@ -1,0 +1,43 @@
+# ==============================================================================
+# .gitignore — Portal Desa Rowoindah (rowoindah.my.id) & Pos Kamling Bridge
+# Simpan/rename file ini menjadi ".gitignore" di folder root repositori Git.
+# ==============================================================================
+
+# --- Rahasia, API Keys & Environment (WAJIB DIBLOKIR) ---
+.env
+.env.*
+!.env.example
+jarwo-keys.json
+*secret*
+*token*.json
+*.pem
+*.key
+*.crt
+
+# --- Log, Histori & Data Runtime Bridge ---
+pos_kamling.log
+*.log
+npm-debug.log*
+history.json
+*.pid
+
+# --- Dependencies & Binary Engine Besar ---
+node_modules/
+stockfish*.exe
+*.nnue
+*.bin
+cloudflared*.exe
+
+# --- Arsip Backup & File Sementara ---
+*.zip
+*.bak
+*.tmp
+*.swp
+*~
+
+# --- File Sistem OS & Editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
