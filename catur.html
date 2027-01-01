@@ -11004,6 +11004,7 @@
               playerColor = msg.yourColor === 'b' ? 'b' : 'w';
               flipped = playerColor === 'b';
               pvp.opponentName = playerColor === 'w' ? (msg.black || 'Lawan') : (msg.white || 'Lawan');
+              pvp.opponentElo = playerColor === 'w' ? (Number(msg.blackElo) || 0) : (Number(msg.whiteElo) || 0);
               pvp.lastSession = { code: pvp.roomCode, name: getPvpPlayerName(), color: playerColor };
               if (typeof hideDrawOfferBanner === 'function') hideDrawOfferBanner();
               selectedSq = null;
@@ -11059,6 +11060,7 @@
               playerColor = msg.yourColor === 'b' ? 'b' : 'w';
               flipped = playerColor === 'b';
               pvp.opponentName = playerColor === 'w' ? (msg.black || 'Lawan') : (msg.white || 'Lawan');
+              pvp.opponentElo = playerColor === 'w' ? (Number(msg.blackElo) || 0) : (Number(msg.whiteElo) || 0);
               pvp.lastSession = { code: pvp.roomCode, name: getPvpPlayerName(), color: playerColor };
               clearPremoves(true);
               selectedSq = null;
