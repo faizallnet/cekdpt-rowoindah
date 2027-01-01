@@ -13804,7 +13804,8 @@
           resetClockForTC(aiTcConfig.key, null, aiTcConfig.mins * 60000, aiTcConfig.inc * 1000, aiTcConfig.short);
           renderBoard();
           renderLiveHub();
-          showToast('Keluar dari mode penonton.');
+          if (typeof setAppScreen === 'function') setAppScreen('home');
+          showToast('Keluar dari mode penonton — kembali ke lobi.');
         }
       }
 
