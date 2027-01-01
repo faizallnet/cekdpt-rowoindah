@@ -9734,7 +9734,7 @@
             <span class="lb-rank">${rankLabel}</span>
             <div class="lb-main">
               <span class="lb-name">@${escapeHtml(item.displayName || item.username)}</span>
-              <span class="lb-rec">Menang ${item.win} · Seri ${item.draw} · Kalah ${item.loss}</span>
+              <span class="lb-rec">Menang ${item.win} · Seri ${item.draw} · Kalah ${item.loss}${typeof item.points === 'number' ? ' · ' + item.points + ' poin' : ''}</span>
             </div>
             <span class="lb-pts">${formatEloDisplay(item.elo || 1000, !!item.provisional)} ELO</span>
           </div>`;
@@ -13617,7 +13617,7 @@
               const isWatchingThis = spectateState.active && spectateState.matchId === m.id;
               return `<div class="live-match-item">
                 <div class="live-match-top">
-                  <span class="live-match-players" title="${escHubHtml(m.white)} vs ${escHubHtml(m.black)}">${escHubHtml(m.white)} vs ${escHubHtml(m.black)}</span>
+                  <span class="live-match-players" title="${escHubHtml(m.white)}${m.whiteElo ? ' (' + m.whiteElo + ')' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' (' + m.blackElo + ')' : ''}">${escHubHtml(m.white)}${m.whiteElo ? ' <small style="color:#f5d08a;font-weight:600;">(' + m.whiteElo + ')</small>' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' <small style="color:#f5d08a;font-weight:600;">(' + m.blackElo + ')</small>' : ''}</span>
                   <span class="live-kind-tag ${kindCls}">${escHubHtml(kindTxt)}</span>
                 </div>
                 <div class="live-match-bot">
@@ -13663,7 +13663,7 @@
                 <button type="button" class="online-user-row${isMe ? ' is-me' : ''}" data-user-toggle="${escHubHtml(u.id)}">
                   <span class="online-user-left">
                     <span class="online-status-dot ${escHubHtml(u.status || 'idle')}"></span>
-                    <span class="online-user-name">${escHubHtml(u.name)}${isMe ? ' (Kamu)' : ''}</span>
+                    <span class="online-user-name">${escHubHtml(u.name)}${isMe ? ' (Kamu)' : ''}${u.elo > 0 ? ' <small style="color:#f5d08a;font-weight:600;">(' + u.elo + ')</small>' : ''}</span>
                     ${rankBadge}
                   </span>
                   <span class="online-user-status">${stLabel}</span>
@@ -14173,7 +14173,7 @@
               <div class="home-live-card">
                 <div class="home-live-mini-board" aria-hidden="true">${m.kind === 'pvp' ? '⚔️' : '👻'}</div>
                 <div class="home-live-info">
-                  <div class="home-live-names" title="${escHubHtml(m.white)} vs ${escHubHtml(m.black)}">${escHubHtml(m.white)} vs ${escHubHtml(m.black)}</div>
+                  <div class="home-live-names" title="${escHubHtml(m.white)}${m.whiteElo ? ' (' + m.whiteElo + ')' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' (' + m.blackElo + ')' : ''}">${escHubHtml(m.white)}${m.whiteElo ? ' <span style="color:#f5d08a;font-size:0.72rem;font-weight:600;">(' + m.whiteElo + ')</span>' : ''} vs ${escHubHtml(m.black)}${m.blackElo ? ' <span style="color:#f5d08a;font-size:0.72rem;font-weight:600;">(' + m.blackElo + ')</span>' : ''}</div>
                   <div class="home-live-meta">
                     <span class="spectate-live-tag" style="padding:1px 5px;font-size:0.6rem;">LIVE</span>
                     <span data-live-clock="${escHubHtml(m.id)}" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f5d08a;">${formatLiveMatchClock(m)}</span>
@@ -14204,7 +14204,7 @@
                 <button class="online-user-btn${isMe ? ' is-me' : ''}" type="button" data-user-toggle="${escHubHtml(u.id)}">
                   <span class="online-user-main">
                     <span class="online-dot"></span>
-                    <span class="online-user-name">${escHubHtml(u.name)}${isMe ? ' (Kamu)' : ''}</span>
+                    <span class="online-user-name">${escHubHtml(u.name)}${isMe ? ' (Kamu)' : ''}${u.elo > 0 ? ' <small style="color:#f5d08a;font-weight:600;">(' + u.elo + ')</small>' : ''}</span>
                   </span>
                   <span class="online-user-status">${stLabel}</span>
                 </button>
@@ -14228,6 +14228,8 @@
         if (btnHomeHistPersonal) btnHomeHistPersonal.classList.toggle('active', historyScope === 'personal');
         if (btnHomeHistAll) btnHomeHistAll.classList.toggle('active', historyScope === 'all');
       }
+
+      setInterval(() => { if (!document.hidden && typeof fetchLeaderboard === 'function') fetchLeaderboard(); }, 45000);
 
       function renderHomeDashboard() {
         renderHomeGhostPicker();
