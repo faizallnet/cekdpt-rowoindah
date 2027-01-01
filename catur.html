@@ -860,6 +860,48 @@
       border: 1px solid rgba(248, 113, 113, 0.35);
     }
 
+    .lb-row[data-lb-user] {
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .lb-row[data-lb-user]:hover {
+      background: rgba(24, 62, 46, 0.72);
+      border-color: rgba(52, 211, 153, 0.38);
+    }
+
+    .profile-history-wrap {
+      margin-top: 12px;
+      text-align: left;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 10px;
+    }
+
+    .profile-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 7px;
+      letter-spacing: 0.02em;
+    }
+
+    .profile-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 205px;
+      overflow-y: auto;
+      padding-right: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(52, 211, 153, 0.35) transparent;
+    }
+
+    .profile-history-list::-webkit-scrollbar { width: 5px; }
+    .profile-history-list::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.35); border-radius: 99px; }
+
     .hist-winner {
       color: #6ee7b7;
       font-weight: 600;
@@ -6481,6 +6523,16 @@
         <strong id="profWinRate">Win Rate: 0%</strong>
       </div>
 
+      <div id="profileHistoryWrap" class="profile-history-wrap">
+        <div class="profile-history-head">
+          <span>📜 Riwayat Pertandingan</span>
+          <span id="profileHistoryCount" style="color:var(--text-muted);font-weight:500;">Memuat...</span>
+        </div>
+        <div id="profileHistoryList" class="profile-history-list">
+          <div class="lb-empty" style="padding:10px;">Memuat riwayat pertandingan...</div>
+        </div>
+      </div>
+
       <div id="profileActionsRow" class="profile-actions">
         <button id="btnProfileClose" class="ctrl-btn" type="button">Tutup</button>
         <button id="btnProfileLogoutAsk" class="ctrl-btn danger" type="button">Keluar Akun</button>
@@ -10107,7 +10159,7 @@
           const medal = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : ''));
           const rankLabel = '#' + item.rank + (medal ? ' ' + medal : '');
           const isMe = myUname && item.username === myUname;
-          return `<div class="lb-row${isMe ? ' is-me' : ''}">
+          return `<div class="lb-row${isMe ? ' is-me' : ''}" data-lb-user="${escapeHtml(item.username || '')}" title="Klik untuk lihat statistik & riwayat @${escapeHtml(item.displayName || item.username)}">
             <span class="lb-rank">${rankLabel}</span>
             <div class="lb-main">
               <span class="lb-name">@${escapeHtml(item.displayName || item.username)}</span>
@@ -10243,19 +10295,43 @@
         if (profileActionsRowEl) profileActionsRowEl.style.display = '';
       }
 
-      function openProfileModal() {
-        if (!onlineUser || !profileModalEl) return;
-        const dispName = onlineUser.displayName || onlineUser.username || 'Warga';
-        const uname = onlineUser.username || dispName;
+      let profileInspectMatches = [];
+      let profileInspectReqId = 0;
+
+      function formatProfileHistDate(raw) {
+        if (!raw) return '';
+        const str = String(raw).trim().replace(/^'/, '');
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const mPlain = str.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+        if (mPlain) {
+          const mo = months[Math.max(0, Math.min(11, parseInt(mPlain[2], 10) - 1))] || '';
+          return `${parseInt(mPlain[3], 10)} ${mo}, ${mPlain[4]}:${mPlain[5]}`;
+        }
+        return str;
+      }
+
+      function openProfileModal(targetItem) {
+        if (!profileModalEl) return;
+        const isInspect = Boolean(targetItem && targetItem.username);
+        if (!isInspect && !onlineUser) return;
+
+        const myUnameLow = onlineUser ? String(onlineUser.username || '').toLowerCase() : '';
+        const dispName = isInspect
+          ? (targetItem.displayName || targetItem.username || 'Warga')
+          : (onlineUser.displayName || onlineUser.username || 'Warga');
+        const uname = isInspect ? targetItem.username : (onlineUser.username || dispName);
         const unameLow = String(uname).toLowerCase();
-        const lbRow = cachedLeaderboardList.find(it =>
-          String(it.username || '').toLowerCase() === unameLow ||
-          String(it.displayName || '').toLowerCase() === String(dispName).toLowerCase()
-        );
-        const eloVal = lbRow ? Number(lbRow.elo || 1000) : Number(onlineUser.elo || 1000);
-        const w = lbRow ? Number(lbRow.wins ?? lbRow.win ?? 0) : Number(onlineUser.wins ?? score.win ?? 0);
-        const d = lbRow ? Number(lbRow.draws ?? lbRow.draw ?? 0) : Number(onlineUser.draws ?? score.draw ?? 0);
-        const l = lbRow ? Number(lbRow.losses ?? lbRow.loss ?? 0) : Number(onlineUser.losses ?? score.loss ?? 0);
+        const isOwnProfile = Boolean(myUnameLow && unameLow === myUnameLow);
+        const lbRow = isInspect
+          ? targetItem
+          : cachedLeaderboardList.find(it =>
+              String(it.username || '').toLowerCase() === unameLow ||
+              String(it.displayName || '').toLowerCase() === String(dispName).toLowerCase()
+            );
+        const eloVal = lbRow ? Number(lbRow.elo || 1000) : Number((onlineUser && onlineUser.elo) || 1000);
+        const w = lbRow ? Number(lbRow.wins ?? lbRow.win ?? 0) : Number((onlineUser && onlineUser.wins) ?? score.win ?? 0);
+        const d = lbRow ? Number(lbRow.draws ?? lbRow.draw ?? 0) : Number((onlineUser && onlineUser.draws) ?? score.draw ?? 0);
+        const l = lbRow ? Number(lbRow.losses ?? lbRow.loss ?? 0) : Number((onlineUser && onlineUser.losses) ?? score.loss ?? 0);
         const total = w + d + l;
         const wr = total > 0 ? Math.round((w / total) * 100) : 0;
 
@@ -10273,7 +10349,8 @@
         if (avEl) avEl.textContent = String(dispName).trim().charAt(0).toUpperCase() || 'W';
         if (titleEl) titleEl.textContent = '@' + dispName;
         if (subEl) subEl.textContent = '@' + uname;
-        if (rankEl) rankEl.textContent = (lbRow && lbRow.rank) ? ('Peringkat #' + lbRow.rank) : 'Warga Pos Kamling';
+        const medal = (lbRow && lbRow.rank === 1) ? ' 🥇' : ((lbRow && lbRow.rank === 2) ? ' 🥈' : ((lbRow && lbRow.rank === 3) ? ' 🥉' : ''));
+        if (rankEl) rankEl.textContent = (lbRow && lbRow.rank) ? ('Peringkat #' + lbRow.rank + medal) : 'Warga Pos Kamling';
         if (ptsEl) ptsEl.textContent = formatEloDisplay(eloVal, total < 10);
         if (wEl) wEl.textContent = String(w);
         if (dEl) dEl.textContent = String(d);
@@ -10283,8 +10360,96 @@
 
         if (profileLogoutConfirmEl) profileLogoutConfirmEl.classList.remove('show');
         if (profileActionsRowEl) profileActionsRowEl.style.display = '';
+        if (btnProfileLogoutAsk) btnProfileLogoutAsk.style.display = isOwnProfile ? '' : 'none';
+
+        // Muat riwayat pertandingan pemain ini dari server
+        const histListEl = document.getElementById('profileHistoryList');
+        const histCntEl = document.getElementById('profileHistoryCount');
+        profileInspectMatches = [];
+        const myReq = ++profileInspectReqId;
+        if (histCntEl) histCntEl.textContent = 'Memuat...';
+        if (histListEl) histListEl.innerHTML = '<div class="lb-empty" style="padding:10px;">Memuat riwayat pertandingan...</div>';
+
+        fetch(PORTAL_LOG_ENDPOINT + '?action=catur_history&user=' + encodeURIComponent(uname))
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (myReq !== profileInspectReqId) return;
+            const matches = (data && data.ok && Array.isArray(data.matches)) ? data.matches.slice(0, 15) : [];
+            profileInspectMatches = matches;
+            if (histCntEl) histCntEl.textContent = matches.length ? `${matches.length} terakhir` : '0 laga';
+            if (!histListEl) return;
+            if (!matches.length) {
+              histListEl.innerHTML = '<div class="lb-empty" style="padding:10px;">Belum ada riwayat pertandingan tercatat.</div>';
+              return;
+            }
+            const resLbl = { win: 'Menang', draw: 'Seri', loss: 'Kalah' };
+            histListEl.innerHTML = matches.map((m, idx) => {
+              const rKey = ['win', 'draw', 'loss'].includes(m.result) ? m.result : 'draw';
+              const mvCnt = m.uci ? String(m.uci).trim().split(/\s+/).filter(Boolean).length : 0;
+              const dtTxt = formatProfileHistDate(m.date || '');
+              const isPvpM = /1v1|pvp|online/i.test(String(m.mode || ''));
+              return `<div class="history-item">
+                <div class="history-left">
+                  <div class="history-top">
+                    <span class="history-res ${rKey}">${resLbl[rKey]}</span>
+                    <span class="history-player-vs" title="vs ${escapeHtml(m.opponent || 'Lawan')}">vs ${escapeHtml(m.opponent || 'Lawan')}</span>
+                  </div>
+                  <div class="history-sub">${isPvpM ? '1v1 Online • ' : ''}${escapeHtml(m.tcShort || '∞')} • ${mvCnt} langkah${dtTxt ? ' • ' + escapeHtml(dtTxt) : ''}</div>
+                </div>
+                <button class="history-rev-btn" data-prof-hidx="${idx}" type="button">Review</button>
+              </div>`;
+            }).join('');
+          })
+          .catch(() => {
+            if (myReq !== profileInspectReqId) return;
+            if (histCntEl) histCntEl.textContent = '-';
+            if (histListEl) histListEl.innerHTML = '<div class="lb-empty" style="padding:10px;">Gagal memuat riwayat dari server.</div>';
+          });
+
         profileModalEl.classList.add('open');
       }
+
+      const profileHistoryListEl = document.getElementById('profileHistoryList');
+      if (profileHistoryListEl) {
+        profileHistoryListEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-prof-hidx]');
+          if (!btn) return;
+          if (isMatchInProgress()) {
+            showToast('🔒 Selesaikan dulu pertandingan aktif sebelum membuka Review!');
+            return;
+          }
+          const rec = profileInspectMatches[Number(btn.dataset.profHidx)];
+          if (!rec || !rec.uci) {
+            showToast('Data langkah tidak tersedia untuk di-review.');
+            return;
+          }
+          const ucis = String(rec.uci).trim().split(/\s+/).filter(Boolean);
+          if (ucis.length < 2) {
+            showToast('Langkah terlalu pendek untuk di-review.');
+            return;
+          }
+          closeProfileModal();
+          if (rec.playerColor === 'w' || rec.playerColor === 'b') {
+            playerColor = rec.playerColor;
+            flipped = (playerColor === 'b');
+          }
+          reviewReturnScreen = (typeof currentAppScreen !== 'undefined' && currentAppScreen === 'home') ? 'home' : 'arena';
+          if (typeof setAppScreen === 'function') setAppScreen('arena');
+          if (typeof startGameReview === 'function') {
+            startGameReview(ucis, buildReviewMetaFromRecord(rec));
+          }
+        });
+      }
+
+      function handleLeaderboardRowClick(e) {
+        const row = e.target.closest('.lb-row[data-lb-user]');
+        if (!row) return;
+        const uname = String(row.dataset.lbUser || '').trim().toLowerCase();
+        if (!uname) return;
+        const item = cachedLeaderboardList.find(it => String(it.username || '').toLowerCase() === uname);
+        if (item) openProfileModal(item);
+      }
+      if (lbListEl) lbListEl.addEventListener('click', handleLeaderboardRowClick);
 
       if (btnCloseProfileX) btnCloseProfileX.addEventListener('click', closeProfileModal);
       if (btnProfileClose) btnProfileClose.addEventListener('click', closeProfileModal);
@@ -15163,6 +15328,7 @@
           loadMatchHistory();
         });
       }
+      if (homeLbListEl) homeLbListEl.addEventListener('click', handleLeaderboardRowClick);
       if (btnHomeHistPersonal) btnHomeHistPersonal.addEventListener('click', () => setHistoryScope('personal'));
       if (btnHomeHistAll) btnHomeHistAll.addEventListener('click', () => setHistoryScope('all'));
       if (homeHistListEl) {
