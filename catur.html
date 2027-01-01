@@ -5218,6 +5218,54 @@
         max-width: min(100%, calc(100dvh - 200px));
       }
     }
+
+    /* Coach AI Mbah Jarwo (Review Summary & On-Demand Move Explanation) */
+    .coach-ai-btn {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+    .coach-ai-btn:hover {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: rgba(52, 211, 153, 0.78);
+      color: #ffffff;
+    }
+    .coach-ai-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .coach-ai-note {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: #d1fae5;
+      font-size: 0.78rem;
+      line-height: 1.42;
+    }
+    .coach-ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      margin-right: 6px;
+    }
+    .review-ai-summary-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: #e2f7ee;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -5838,6 +5886,7 @@
                 <span id="reviewAdvPctB">Hitam 50%</span>
               </div>
             </div>
+            <div id="reviewAiSummaryBox" class="review-ai-summary-box" aria-live="polite"></div>
           </div>
           <div class="review-actions-row">
             <button id="btnOpenReviewDetail" class="ctrl-btn review-detail-btn" type="button" style="display:none;">📊 Rincian</button>
@@ -11268,6 +11317,14 @@
             clearReviewSandbox(false);
             return;
           }
+          const askAiBtn = e.target.closest('.btn-ask-ai-move');
+          if (askAiBtn) {
+            const ply = Number(askAiBtn.dataset.ply || 0);
+            if (ply > 0 && typeof requestAiCoachForPly === 'function') {
+              requestAiCoachForPly(ply, askAiBtn);
+            }
+            return;
+          }
         });
       }
       const classSummaryListEl = document.getElementById('classSummaryList');
@@ -11903,6 +11960,13 @@
         if (nextItem && nextItem.bestSan) {
           subInfoHtml += ` <span style="color:#93c5fd;">• Panah berikutnya: <strong>${escapeHtml(nextItem.bestSan)}</strong></span>`;
         }
+        const cachedAiNote = (reviewState.aiMoveNotes && reviewState.aiMoveNotes[item.ply]) || '';
+        const aiBtnHtml = cachedAiNote
+          ? ''
+          : `<button type="button" class="coach-mini-btn coach-ai-btn btn-ask-ai-move" data-ply="${item.ply}" title="Minta penjelasan singkat dari Coach AI Mbah Jarwo">🧠 Tanya AI</button>`;
+        const aiNoteHtml = cachedAiNote
+          ? `<div class="coach-ai-note"><span class="coach-ai-badge">✨ Coach AI</span>${escapeHtml(cachedAiNote)}</div>`
+          : '';
         reviewMoveCoachEl.innerHTML = `
           <div class="coach-head">
             <span class="coach-icon" style="background:${mc.color};">${mc.iconSvg || mc.symbol}</span>
@@ -11910,11 +11974,13 @@
             <span class="coach-actions">
               <span class="coach-eval-pill">${evalTxt}</span>
               ${actionBtnHtml}
+              ${aiBtnHtml}
             </span>
           </div>
           <div class="coach-sub-row">
             <span class="coach-sub-txt">${subInfoHtml}</span>
           </div>
+          ${aiNoteHtml}
         `;
       }
 
@@ -12572,10 +12638,127 @@
         accBlackValEl.textContent = accBStr;
         if (modalAccWhiteEl) modalAccWhiteEl.textContent = accWStr;
         if (modalAccBlackEl) modalAccBlackEl.textContent = accBStr;
+        reviewState.aiMoveNotes = {};
+        reviewState.aiSummary = '';
         renderClassSummary();
         viewPly = total;
         renderBoard();
         showToast('Analisis selesai! Klik ◀ / ▶ untuk meninjau tiap langkah.');
+        fetchAiCoachSummary(token);
+      }
+
+      async function fetchAiCoachSummary(reviewToken) {
+        const boxEl = document.getElementById('reviewAiSummaryBox');
+        if (!boxEl || !reviewState.active || !Array.isArray(reviewState.results) || reviewState.results.length < 4) return;
+        boxEl.style.display = 'block';
+        boxEl.innerHTML = '<span class="coach-ai-badge">✨ Coach AI</span><span style="opacity:0.78;">Mbah Jarwo lagi meracik ulasan unik pertandingan ini...</span>';
+        try {
+          const resArr = reviewState.results;
+          let wBlunder = 0, bBlunder = 0, wBrilliant = 0, bBrilliant = 0;
+          let worst = null, best = null;
+          for (const it of resArr) {
+            if (it.cls === 'blunder') { if (it.color === 'w') wBlunder++; else bBlunder++; }
+            if (it.cls === 'brilliant' || it.cls === 'great') { if (it.color === 'w') wBrilliant++; else bBrilliant++; }
+            if (!worst || (it.cpLoss || 0) > (worst.cpLoss || 0)) worst = it;
+            if (!best && (it.cls === 'brilliant' || it.cls === 'great')) best = it;
+          }
+          const srcG = reviewState.sourceGame || game;
+          const opening = (typeof detectOpening === 'function' && srcG && srcG.history) ? (detectOpening(srcG.history) || 'Pembukaan Bebas') : 'Pembukaan Bebas';
+          const st = (srcG && typeof srcG.getGameStatus === 'function') ? srcG.getGameStatus() : null;
+          let resultText = 'Permainan selesai';
+          if (st && st.over) {
+            resultText = st.winner === 'w' ? 'Putih menang' : (st.winner === 'b' ? 'Hitam menang' : 'Seri / Remis');
+          }
+          const worstMove = (worst && worst.cpLoss >= 180)
+            ? `Langkah ${Math.ceil(worst.ply / 2)} (${worst.color === 'w' ? 'Putih' : 'Hitam'}) ${worst.san}${worst.bestSan && worst.bestSan !== worst.san ? ', lebih baik ' + worst.bestSan : ''}`
+            : '';
+          const bestMoment = best
+            ? `Langkah ${Math.ceil(best.ply / 2)} (${best.color === 'w' ? 'Putih' : 'Hitam'}) ${best.san}`
+            : '';
+
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const tmr = ctrl ? setTimeout(() => ctrl.abort(), 11000) : null;
+          const resp = await fetch(BRIDGE_CHESS_API + '/api/chess-coach', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: 'summary',
+              whiteAcc: reviewState.accWhite || 0,
+              blackAcc: reviewState.accBlack || 0,
+              opening,
+              resultText,
+              totalMoves: Math.ceil(resArr.length / 2),
+              wBlunder, bBlunder, wBrilliant, bBrilliant,
+              worstMove, bestMoment
+            }),
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          if (tmr) clearTimeout(tmr);
+          if (reviewToken !== reviewState.cancelToken || !reviewState.active) return;
+          if (!resp.ok) {
+            boxEl.style.display = 'none';
+            return;
+          }
+          const data = await resp.json();
+          if (data && data.ok && data.text) {
+            reviewState.aiSummary = data.text;
+            boxEl.style.display = 'block';
+            boxEl.innerHTML = `<span class="coach-ai-badge">✨ Coach AI Mbah Jarwo</span>${escapeHtml(data.text)}`;
+          } else {
+            boxEl.style.display = 'none';
+          }
+        } catch (_) {
+          if (boxEl) boxEl.style.display = 'none';
+        }
+      }
+
+      async function requestAiCoachForPly(ply, btnEl) {
+        if (!reviewState.active || !Array.isArray(reviewState.results)) return;
+        const item = reviewState.results.find(r => r.ply === ply);
+        if (!item) return;
+        if (!reviewState.aiMoveNotes) reviewState.aiMoveNotes = {};
+        if (reviewState.aiMoveNotes[ply]) {
+          renderBoard();
+          return;
+        }
+        if (btnEl) {
+          btnEl.disabled = true;
+          btnEl.textContent = '⏳ Mikir...';
+        }
+        try {
+          const mc = MOVE_CLASSES[item.cls] || MOVE_CLASSES.good;
+          const fmtEv = (cp) => Math.abs(cp) >= 9000 ? (cp > 0 ? 'Skakmat Putih' : 'Skakmat Hitam') : ((cp >= 0 ? '+' : '') + (cp / 100).toFixed(2));
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const tmr = ctrl ? setTimeout(() => ctrl.abort(), 11000) : null;
+          const resp = await fetch(BRIDGE_CHESS_API + '/api/chess-coach', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: 'move',
+              moveNum: Math.ceil(item.ply / 2),
+              color: item.color,
+              san: item.san,
+              bestSan: item.bestSan || '',
+              clsLabel: mc.label,
+              evalBefore: fmtEv(item.evalBefore || 0),
+              evalAfter: fmtEv(item.evalAfter || 0),
+              cpLoss: Math.round(item.cpLoss || 0)
+            }),
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          if (tmr) clearTimeout(tmr);
+          const data = await resp.json().catch(() => null);
+          if (resp.ok && data && data.ok && data.text) {
+            reviewState.aiMoveNotes[ply] = data.text;
+            renderBoard();
+          } else {
+            showToast((data && data.error) || 'Coach AI lagi sibuk, coba sebentar lagi.');
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = '🧠 Tanya AI'; }
+          }
+        } catch (_) {
+          showToast('Tidak dapat menghubungi Coach AI Mbah Jarwo.');
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = '🧠 Tanya AI'; }
+        }
       }
 
       function exitReviewMode(silent) {
@@ -12585,6 +12768,10 @@
         reviewState.running = false;
         reviewState.sourceGame = null;
         reviewState.results = [];
+        reviewState.aiMoveNotes = {};
+        reviewState.aiSummary = '';
+        const aiSumBox = document.getElementById('reviewAiSummaryBox');
+        if (aiSumBox) { aiSumBox.style.display = 'none'; aiSumBox.innerHTML = ''; }
         viewPly = null;
         if (reviewCardEl) reviewCardEl.classList.remove('open');
         if (btnOpenReviewDetail) btnOpenReviewDetail.style.display = 'none';
