@@ -860,6 +860,24 @@
       border: 1px solid rgba(248, 113, 113, 0.35);
     }
 
+    .hist-winner {
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .hist-loser {
+      color: #fca5a5;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+
+    .hist-vs-sep {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 0.88em;
+      margin: 0 2px;
+    }
+
     .strip-delta.zero {
       color: #cbd5e1;
       background: rgba(148, 163, 184, 0.15);
@@ -10299,6 +10317,10 @@
           onlineUser = null;
           saveAuth();
           closeProfileModal();
+          if (typeof savedMatches !== 'undefined') savedMatches = [];
+          if (typeof loadMatchHistory === 'function') loadMatchHistory();
+          if (typeof renderHomeChampCard === 'function') renderHomeChampCard();
+          if (typeof renderStrips === 'function') renderStrips();
           if (typeof sendChessPresence === 'function') sendChessPresence();
           showToast('Berhasil keluar dari akun online.');
           fetchLeaderboard();
@@ -13241,9 +13263,16 @@
       }
 
       // ---- Account + Local Match History ----
+      function getActiveHistoryStorageKey() {
+        if (onlineUser && onlineUser.username) {
+          return HISTORY_KEY + '_u_' + String(onlineUser.username).trim().toLowerCase();
+        }
+        return HISTORY_KEY + '_guest';
+      }
+
       function saveLocalHistory() {
         try {
-          localStorage.setItem(HISTORY_KEY, JSON.stringify(savedMatches.slice(0, 25)));
+          localStorage.setItem(getActiveHistoryStorageKey(), JSON.stringify(savedMatches.slice(0, 25)));
         } catch (e) {}
       }
 
@@ -13277,9 +13306,13 @@
         const isAll = historyScope === 'all';
         const list = isAll ? globalMatches : savedMatches;
         if (!list.length) {
-          matchHistoryListEl.innerHTML = isAll
-            ? '<div class="lb-empty">Belum ada riwayat permainan global di log Pos Kamling.</div>'
-            : '<div class="lb-empty">Belum ada pertandingan tersimpan. Selesaikan 1 game untuk bisa di-review!</div>';
+          if (isAll) {
+            matchHistoryListEl.innerHTML = '<div class="lb-empty">Belum ada riwayat permainan global di log Pos Kamling.</div>';
+          } else if (!(onlineUser && onlineUser.username)) {
+            matchHistoryListEl.innerHTML = '<div class="lb-empty">Belum masuk akun. Masuk akun untuk melihat riwayat pribadimu, atau mainkan 1 game sebagai Tamu.</div>';
+          } else {
+            matchHistoryListEl.innerHTML = '<div class="lb-empty">Belum ada pertandingan tersimpan. Selesaikan 1 game untuk bisa di-review!</div>';
+          }
           return;
         }
         function formatHistoryDate(raw) {
@@ -13307,17 +13340,28 @@
           const movesCnt = m.uci ? m.uci.split(' ').filter(Boolean).length : 0;
           const rKey = ['win', 'draw', 'loss'].includes(m.result) ? m.result : 'draw';
           const dateTxt = formatHistoryDate(m.date || '');
-          const titleTxt = isAll
-            ? `${escapeHtml(m.player || 'Tamu')} vs ${escapeHtml(m.opponent || 'Mbah Jarwo')}`
-            : `vs ${escapeHtml(m.opponent || 'Mbah Jarwo')}`;
+          const pName = String(m.player || 'Tamu').trim();
+          const oName = String(m.opponent || 'Mbah Jarwo').trim();
           const isPvpMode = /1v1|pvp|online/i.test(String(m.mode || ''));
           const modePrefix = isPvpMode ? '1v1 Online • ' : '';
+          let topRowHtml = '';
+          if (isAll) {
+            if (rKey === 'draw') {
+              const tip = escapeHtml(`${pName} seri melawan ${oName}`);
+              topRowHtml = `<span class="history-res draw">Seri</span><span class="history-player-vs" title="${tip}">${escapeHtml(pName)} <span class="hist-vs-sep">vs</span> ${escapeHtml(oName)}</span>`;
+            } else {
+              const winnerName = rKey === 'win' ? pName : oName;
+              const loserName = rKey === 'win' ? oName : pName;
+              const tip = escapeHtml(`${winnerName} menang melawan ${loserName}`);
+              topRowHtml = `<span class="history-player-vs" title="${tip}"><span class="hist-winner">🏆 ${escapeHtml(winnerName)}</span> <span class="hist-vs-sep">vs</span> <span class="hist-loser">${escapeHtml(loserName)}</span></span>`;
+            }
+          } else {
+            const titleTxt = `vs ${escapeHtml(oName)}`;
+            topRowHtml = `<span class="history-res ${rKey}">${resLabel[rKey]}</span><span class="history-player-vs" title="${titleTxt}">${titleTxt}</span>`;
+          }
           return `<div class="history-item">
             <div class="history-left">
-              <div class="history-top">
-                <span class="history-res ${rKey}">${resLabel[rKey]}</span>
-                <span class="history-player-vs" title="${titleTxt}">${titleTxt}</span>
-              </div>
+              <div class="history-top">${topRowHtml}</div>
               <div class="history-sub">${modePrefix}${escapeHtml(m.tcShort || '∞')} • ${movesCnt} langkah${dateTxt ? ' • ' + escapeHtml(dateTxt) : ''}</div>
             </div>
             <button class="history-rev-btn" data-hidx="${idx}" data-hscope="${historyScope}" type="button">Review</button>
@@ -13340,8 +13384,9 @@
       }
 
       function loadMatchHistory() {
+        savedMatches = [];
         try {
-          const raw = localStorage.getItem(HISTORY_KEY);
+          const raw = localStorage.getItem(getActiveHistoryStorageKey());
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) savedMatches = parsed;
@@ -13350,10 +13395,12 @@
         renderMatchHistory();
 
         if (onlineUser && onlineUser.username) {
+          const reqUser = String(onlineUser.username).trim().toLowerCase();
           try {
             fetch(PORTAL_LOG_ENDPOINT + '?action=catur_history&user=' + encodeURIComponent(onlineUser.username))
               .then(r => r.ok ? r.json() : null)
               .then(data => {
+                if (!onlineUser || String(onlineUser.username || '').trim().toLowerCase() !== reqUser) return;
                 if (!data || !data.ok || !Array.isArray(data.matches)) return;
                 const byId = new Map();
                 data.matches.forEach(m => { if (m && m.id) byId.set(m.id, m); });
