@@ -14359,7 +14359,7 @@
             homeOnlineGridEl.innerHTML = `<div class="lb-empty" style="grid-column:1/-1;">${q ? 'Tidak ada warga cocok dengan pencarian.' : 'Belum ada warga online lainnya.'}</div>`;
           } else {
             homeOnlineGridEl.innerHTML = filtered.map(u => {
-              const isMe = u.id === liveHub.myClientId;
+              const isMe = u.id === liveHub.clientId;
               const isExp = !isMe && liveHub.expandedUserId === u.id;
               const stLabel = u.status === 'playing_pvp' ? '⚔️ PvP' : (u.status === 'playing_ai' ? '👻 VS Bot' : (u.status === 'watching' ? '👁️ Live' : '🟢 Siap'));
               const canWatch = Boolean(u.watchId);
