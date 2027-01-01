@@ -825,6 +825,19 @@
       flex-shrink: 0;
     }
 
+    .strip-elo {
+      color: #fbbf24;
+      font-weight: 600;
+      font-size: 0.92em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .strip-color {
+      opacity: 0.72;
+      font-weight: 400;
+      font-size: 0.9em;
+    }
+
     .turn-pill {
       font-size: 0.66rem;
       font-weight: 500;
@@ -8301,15 +8314,88 @@
         el.innerHTML = html;
       }
 
+      function resolveKnownElo(name, explicitElo, modeHint) {
+        const num = Number(explicitElo) || 0;
+        if (num > 0) return Math.round(num);
+        const raw = String(name || '').trim();
+        if (!raw) return 0;
+        const low = raw.toLowerCase();
+        if (typeof AI_LEVEL_PROFILES === 'object' && AI_LEVEL_PROFILES) {
+          const lvMatch = raw.match(/lv\.?\s*(\d+)/i) || String(modeHint || '').match(/lv\.?\s*(\d+)/i);
+          if (lvMatch) {
+            const lv = Number(lvMatch[1]);
+            if (AI_LEVEL_PROFILES[lv] && AI_LEVEL_PROFILES[lv].elo) return Number(AI_LEVEL_PROFILES[lv].elo);
+          }
+          for (const k of Object.keys(AI_LEVEL_PROFILES)) {
+            const bp = AI_LEVEL_PROFILES[k];
+            if (bp && bp.botName && low.includes(bp.botName.toLowerCase())) {
+              return Number(bp.elo) || 0;
+            }
+          }
+        }
+        const cleanName = raw.replace(/^@/, '').replace(/\s*\(tamu\)$/i, '').trim().toLowerCase();
+        if (typeof cachedLeaderboardList !== 'undefined' && Array.isArray(cachedLeaderboardList)) {
+          const found = cachedLeaderboardList.find(it =>
+            String(it.username || '').toLowerCase() === cleanName ||
+            String(it.displayName || '').toLowerCase() === cleanName
+          );
+          if (found && Number(found.elo) > 0) return Math.round(Number(found.elo));
+        }
+        if (typeof liveHub !== 'undefined' && Array.isArray(liveHub.onlineUsers)) {
+          const uFound = liveHub.onlineUsers.find(u =>
+            String(u.name || '').replace(/^@/, '').trim().toLowerCase() === cleanName
+          );
+          if (uFound && Number(uFound.elo) > 0) return Math.round(Number(uFound.elo));
+        }
+        if (typeof onlineUser !== 'undefined' && onlineUser) {
+          const myU = String(onlineUser.username || '').toLowerCase();
+          const myD = String(onlineUser.displayName || '').toLowerCase();
+          if ((myU && cleanName === myU) || (myD && cleanName === myD)) {
+            if (Number(onlineUser.elo) > 0) return Math.round(Number(onlineUser.elo));
+          }
+        }
+        return 0;
+      }
+
+      function formatNameWithEloText(name, elo, modeHint) {
+        const n = String(name || '').trim() || 'Pemain';
+        const e = resolveKnownElo(n, elo, modeHint);
+        return e > 0 ? `${n} (${e})` : n;
+      }
+
+      function formatNameWithEloHtml(name, elo, modeHint) {
+        const n = String(name || '').trim() || 'Pemain';
+        const e = resolveKnownElo(n, elo, modeHint);
+        return e > 0
+          ? `${escapeHtml(n)} <span class="strip-elo">(${e})</span>`
+          : escapeHtml(n);
+      }
+
+      function formatStripLabelHtml(name, elo, colorCode, modeHint) {
+        const cTxt = colorCode === 'w' ? 'Putih' : 'Hitam';
+        return `${formatNameWithEloHtml(name, elo, modeHint)} <span class="strip-color">(${cTxt})</span>`;
+      }
+
       function renderStrips() {
         const topColor = flipped ? 'w' : 'b';
         const botColor = flipped ? 'b' : 'w';
         const isTopPlayer = topColor === playerColor;
         const isBotPlayer = botColor === playerColor;
 
-        if (typeof spectateState !== 'undefined' && spectateState.active && spectateState.game) {
-          topNameEl.textContent = (topColor === 'w' ? spectateState.white : spectateState.black) + (topColor === 'w' ? ' (Putih)' : ' (Hitam)');
-          bottomNameEl.textContent = (botColor === 'w' ? spectateState.white : spectateState.black) + (botColor === 'w' ? ' (Putih)' : ' (Hitam)');
+        if (typeof reviewState !== 'undefined' && reviewState.active && reviewState.sourceGame) {
+          const wName = reviewState.whiteName || 'Putih';
+          const bName = reviewState.blackName || 'Hitam';
+          const wElo = resolveKnownElo(wName, reviewState.whiteElo);
+          const bElo = resolveKnownElo(bName, reviewState.blackElo);
+          topNameEl.innerHTML = formatStripLabelHtml(topColor === 'w' ? wName : bName, topColor === 'w' ? wElo : bElo, topColor);
+          bottomNameEl.innerHTML = formatStripLabelHtml(botColor === 'w' ? wName : bName, botColor === 'w' ? wElo : bElo, botColor);
+          topStripEl.classList.remove('turn-active');
+          bottomStripEl.classList.remove('turn-active');
+        } else if (typeof spectateState !== 'undefined' && spectateState.active && spectateState.game) {
+          const wElo = resolveKnownElo(spectateState.white, spectateState.whiteElo);
+          const bElo = resolveKnownElo(spectateState.black, spectateState.blackElo);
+          topNameEl.innerHTML = formatStripLabelHtml(topColor === 'w' ? spectateState.white : spectateState.black, topColor === 'w' ? wElo : bElo, topColor);
+          bottomNameEl.innerHTML = formatStripLabelHtml(botColor === 'w' ? spectateState.white : spectateState.black, botColor === 'w' ? wElo : bElo, botColor);
           const stSpec = spectateState.game.getGameStatus();
           topStripEl.classList.toggle('turn-active', !stSpec.over && spectateState.game.turn === topColor);
           bottomStripEl.classList.toggle('turn-active', !stSpec.over && spectateState.game.turn === botColor);
@@ -8317,11 +8403,15 @@
           const humanLabel = (typeof onlineUser !== 'undefined' && onlineUser && (onlineUser.displayName || onlineUser.username))
             ? ('@' + (onlineUser.displayName || onlineUser.username))
             : 'Sampean';
+          const humanElo = (typeof onlineUser !== 'undefined' && onlineUser) ? resolveKnownElo(humanLabel, onlineUser.elo) : 0;
           const oppLabel = (gameMode === 'pvp')
             ? (pvp.opponentName || 'Menunggu Lawan')
             : (getActiveBotProfile().botName + ' (Lv.' + getActiveBotProfile().num + ')');
-          topNameEl.textContent = (isTopPlayer ? humanLabel : oppLabel) + (topColor === 'w' ? ' (Putih)' : ' (Hitam)');
-          bottomNameEl.textContent = (isBotPlayer ? humanLabel : oppLabel) + (botColor === 'w' ? ' (Putih)' : ' (Hitam)');
+          const oppElo = (gameMode === 'pvp')
+            ? resolveKnownElo(oppLabel, pvp.opponentElo || 0)
+            : (getActiveBotProfile().elo || 0);
+          topNameEl.innerHTML = formatStripLabelHtml(isTopPlayer ? humanLabel : oppLabel, isTopPlayer ? humanElo : oppElo, topColor);
+          bottomNameEl.innerHTML = formatStripLabelHtml(isBotPlayer ? humanLabel : oppLabel, isBotPlayer ? humanElo : oppElo, botColor);
 
           const status = game.getGameStatus();
           const isOver = gameStage !== 'playing' || matchEnded || status.over;
@@ -11451,7 +11541,11 @@
         sourceGame: null,
         results: [],
         accWhite: 0,
-        accBlack: 0
+        accBlack: 0,
+        whiteName: '',
+        blackName: '',
+        whiteElo: 0,
+        blackElo: 0
       };
 
       const evalBarWrapEl = document.getElementById('evalBarWrap');
@@ -12637,24 +12731,71 @@
         }).join('');
       }
 
-      async function startGameReview(customUciArr) {
+      function buildReviewMetaFromRecord(rec) {
+        if (!rec) return null;
+        const pName = String(rec.player || 'Pemain').trim();
+        const oName = String(rec.opponent || 'Lawan').trim();
+        const isBlack = rec.playerColor === 'b';
+        const pElo = resolveKnownElo(pName, rec.playerElo || 0);
+        const oElo = resolveKnownElo(oName, rec.opponentElo || 0, rec.mode || '');
+        return {
+          whiteName: isBlack ? oName : pName,
+          blackName: isBlack ? pName : oName,
+          whiteElo: isBlack ? oElo : pElo,
+          blackElo: isBlack ? pElo : oElo
+        };
+      }
+
+      async function startGameReview(customUciArr, matchMeta) {
         if (isMatchInProgress()) {
           showToast('🔒 Mode Review terkunci saat pertandingan berlangsung (Anti-Curang). Selesaikan dulu!');
           return;
         }
-        const srcUcis = Array.isArray(customUciArr) ? customUciArr : game.history.map(h => h.uci);
+        const fromSpectate = !Array.isArray(customUciArr) && typeof spectateState !== 'undefined' && spectateState.active && spectateState.game;
+        const srcUcis = Array.isArray(customUciArr)
+          ? customUciArr
+          : (fromSpectate ? spectateState.game.history.map(h => h.uci) : game.history.map(h => h.uci));
         if (srcUcis.length < 2) {
           showToast('Mainkan minimal 2 langkah dulu untuk Review!');
           return;
+        }
+        let meta = matchMeta || null;
+        if (!meta) {
+          if (fromSpectate) {
+            meta = {
+              whiteName: spectateState.white || 'Putih',
+              blackName: spectateState.black || 'Hitam',
+              whiteElo: resolveKnownElo(spectateState.white, spectateState.whiteElo),
+              blackElo: resolveKnownElo(spectateState.black, spectateState.blackElo)
+            };
+          } else {
+            const myName = (typeof onlineUser !== 'undefined' && onlineUser && (onlineUser.displayName || onlineUser.username))
+              ? ('@' + (onlineUser.displayName || onlineUser.username))
+              : ((typeof getPvpPlayerName === 'function' && getPvpPlayerName()) ? getPvpPlayerName() : 'Sampean');
+            const myElo = (typeof onlineUser !== 'undefined' && onlineUser) ? resolveKnownElo(myName, onlineUser.elo) : 0;
+            const oppName = (gameMode === 'pvp')
+              ? (pvp.opponentName || 'Lawan')
+              : (getActiveBotProfile().botName + ' (Lv.' + getActiveBotProfile().num + ')');
+            const oppElo = (gameMode === 'pvp')
+              ? resolveKnownElo(oppName, pvp.opponentElo || 0)
+              : (getActiveBotProfile().elo || 0);
+            meta = (playerColor === 'b')
+              ? { whiteName: oppName, blackName: myName, whiteElo: oppElo, blackElo: myElo }
+              : { whiteName: myName, blackName: oppName, whiteElo: myElo, blackElo: oppElo };
+          }
         }
         const token = ++reviewState.cancelToken;
         reviewState.active = true;
         reviewState.running = true;
         reviewState.sourceGame = buildGameFromUcis(srcUcis, srcUcis.length);
         reviewState.results = [];
+        reviewState.whiteName = meta.whiteName || 'Putih';
+        reviewState.blackName = meta.blackName || 'Hitam';
+        reviewState.whiteElo = Number(meta.whiteElo) || 0;
+        reviewState.blackElo = Number(meta.blackElo) || 0;
         viewPly = reviewState.sourceGame.history.length;
 
-        reviewReturnView = (sidePanelEl && sidePanelEl.dataset.view === 'playing') ? 'playing' : 'setup';
+        reviewReturnView = (sidePanelEl && (sidePanelEl.dataset.view === 'playing' || sidePanelEl.dataset.view === 'spectate')) ? sidePanelEl.dataset.view : 'setup';
         setSidebarView('review');
         reviewCardEl.classList.add('open');
         reviewProgressWrapEl.style.display = 'block';
@@ -12955,6 +13096,10 @@
         reviewState.running = false;
         reviewState.sourceGame = null;
         reviewState.results = [];
+        reviewState.whiteName = '';
+        reviewState.blackName = '';
+        reviewState.whiteElo = 0;
+        reviewState.blackElo = 0;
         reviewState.aiMoveNotes = {};
         reviewState.aiSummary = '';
         const aiSumBox = document.getElementById('reviewAiSummaryBox');
@@ -12970,7 +13115,7 @@
             setSidebarView('setup');
             setAppScreen('home');
           } else {
-            setSidebarView(reviewReturnView === 'playing' && (gameStage === 'finished' || gameStage === 'playing') ? 'playing' : 'setup');
+            setSidebarView(reviewReturnView === 'spectate' && typeof spectateState !== 'undefined' && spectateState.active ? 'spectate' : (reviewReturnView === 'playing' && (gameStage === 'finished' || gameStage === 'playing') ? 'playing' : 'setup'));
             renderBoard();
           }
         }
@@ -13257,7 +13402,7 @@
           }
           flipped = rec.playerColor === 'b';
           resultBannerEl.classList.remove('show');
-          startGameReview(ucis);
+          startGameReview(ucis, buildReviewMetaFromRecord(rec));
         });
       }
 
@@ -13916,14 +14061,16 @@
         if (spectateBannerEl) {
           spectateBannerEl.classList.toggle('active', spectateState.active);
         }
+        const wEloLive = resolveKnownElo(spectateState.white, spectateState.whiteElo);
+        const bEloLive = resolveKnownElo(spectateState.black, spectateState.blackElo);
         if (spectateMatchLabelEl) {
-          spectateMatchLabelEl.textContent = `${spectateState.white} vs ${spectateState.black} (${spectateState.tcShort})`;
+          spectateMatchLabelEl.textContent = `${formatNameWithEloText(spectateState.white, wEloLive)} vs ${formatNameWithEloText(spectateState.black, bEloLive)} (${spectateState.tcShort})`;
         }
         if (spectateCountLabelEl) {
           spectateCountLabelEl.textContent = `👁️ ${spectateState.spectators || 1}`;
         }
         if (spectateRoomTitleEl) {
-          spectateRoomTitleEl.textContent = `${spectateState.white} vs ${spectateState.black}`;
+          spectateRoomTitleEl.innerHTML = `${formatNameWithEloHtml(spectateState.white, wEloLive)} vs ${formatNameWithEloHtml(spectateState.black, bEloLive)}`;
         }
         if (spectateRoomMetaEl) {
           const kindLbl = spectateState.kind === 'pvp' ? 'Duel 1v1' : 'VS Mbah Jarwo';
@@ -13944,6 +14091,8 @@
         spectateState.kind = msg.kind || 'pvp';
         spectateState.white = msg.white || 'Putih';
         spectateState.black = msg.black || 'Hitam';
+        spectateState.whiteElo = resolveKnownElo(spectateState.white, msg.whiteElo);
+        spectateState.blackElo = resolveKnownElo(spectateState.black, msg.blackElo);
         spectateState.tcShort = msg.tcShort || '∞';
         spectateState.spectators = Number(msg.spectators) || 1;
         const initMoves = Array.isArray(msg.moves) ? msg.moves : [];
@@ -14738,7 +14887,7 @@
           reviewReturnScreen = 'home';
           setAppScreen('arena');
           if (typeof startGameReview === 'function') {
-            startGameReview(ucis);
+            startGameReview(ucis, buildReviewMetaFromRecord(rec));
           }
         });
       }
