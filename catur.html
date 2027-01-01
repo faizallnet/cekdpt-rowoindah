@@ -4269,7 +4269,9 @@
       min-height: 0;
       max-height: none;
       overflow-y: auto;
-      padding-right: 2px;
+      padding-right: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(52, 211, 153, 0.32) transparent;
     }
     .home-online-side .online-user-row {
       display: flex;
@@ -4836,7 +4838,29 @@
     .home-live-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
+      max-height: 365px;
+      overflow-y: auto;
+      padding-right: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(52, 211, 153, 0.32) transparent;
+    }
+    .home-live-grid::-webkit-scrollbar,
+    .home-online-side .home-online-grid::-webkit-scrollbar {
+      width: 5px;
+    }
+    .home-live-grid::-webkit-scrollbar-track,
+    .home-online-side .home-online-grid::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .home-live-grid::-webkit-scrollbar-thumb,
+    .home-online-side .home-online-grid::-webkit-scrollbar-thumb {
+      background: rgba(52, 211, 153, 0.32);
+      border-radius: 99px;
+    }
+    .home-live-grid::-webkit-scrollbar-thumb:hover,
+    .home-online-side .home-online-grid::-webkit-scrollbar-thumb:hover {
+      background: rgba(52, 211, 153, 0.55);
     }
     .home-live-card {
       padding: 9px 10px;
