@@ -406,7 +406,13 @@
       scrollbar-width: thin;
       scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
     }
-    .online-users-list { max-height: 265px; }
+    .online-users-list {
+      max-height: 265px;
+      gap: 0;
+      border: 1px solid rgba(110, 231, 183, 0.12);
+      border-radius: 8px;
+      background: rgba(7, 20, 15, 0.52);
+    }
 
     .live-match-item {
       padding: 7px 9px;
@@ -471,24 +477,27 @@
     .btn-watch-mini:hover { background: rgba(220, 38, 38, 0.38); }
 
     .online-user-wrap {
-      border-radius: 9px;
-      background: rgba(7, 20, 15, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(110, 231, 183, 0.10);
       overflow: hidden;
     }
+    .online-user-wrap:last-child { border-bottom: none; }
+    .online-user-wrap.expanded { background: rgba(12, 42, 30, 0.58); }
     .online-user-row {
       width: 100%;
       border: 0;
       background: transparent;
       color: var(--text-main);
-      padding: 6px 8px;
+      padding: 4px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       cursor: pointer;
       text-align: left;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
     }
     .online-user-row:hover { background: rgba(255, 255, 255, 0.04); }
     .online-user-row.is-me { cursor: default; opacity: 0.85; }
@@ -4511,12 +4520,15 @@
     .home-online-side .home-online-grid {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 0;
       flex: 1;
       min-height: 0;
       max-height: none;
       overflow-y: auto;
-      padding-right: 3px;
+      padding-right: 0;
+      border: 1px solid rgba(110, 231, 183, 0.12);
+      border-radius: 8px;
+      background: rgba(7, 25, 18, 0.45);
       scrollbar-width: thin;
       scrollbar-color: rgba(52, 211, 153, 0.32) transparent;
     }
@@ -4524,15 +4536,21 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      border-radius: 8px;
+      border-radius: 0;
       overflow: hidden;
-      background: rgba(7, 25, 18, 0.58);
-      border: 1px solid rgba(110, 231, 183, 0.10);
-      transition: background 0.15s ease, border-color 0.15s ease;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(110, 231, 183, 0.10);
+      transition: background 0.14s ease;
+    }
+    .home-online-side .online-user-row:last-child {
+      border-bottom: none;
     }
     .home-online-side .online-user-row:hover {
-      background: rgba(16, 62, 43, 0.72);
-      border-color: rgba(110, 231, 183, 0.28);
+      background: rgba(16, 62, 43, 0.52);
+    }
+    .home-online-side .online-user-row.expanded {
+      background: rgba(12, 44, 32, 0.65);
     }
     .home-online-side .online-user-btn {
       width: 100%;
@@ -4540,11 +4558,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 5px;
-      padding: 6px 8px;
+      padding: 4px 8px;
       background: transparent;
       border: none;
       color: #e2e8f0;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
@@ -5366,8 +5384,9 @@
         min-height: 0;
       }
       .home-online-side .home-online-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        display: flex;
+        flex-direction: column;
+        gap: 0;
         max-height: 210px;
       }
     }
