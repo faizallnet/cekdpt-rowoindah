@@ -15489,6 +15489,20 @@
           }
         });
       }
+      document.addEventListener('click', (e) => {
+        if (!liveHub.expandedUserId) return;
+        if (e.target && e.target.closest('.online-user-row.expanded, .online-user-wrap.expanded, [data-user-toggle]:not(.is-me)')) return;
+        liveHub.expandedUserId = '';
+        renderLiveHub();
+        renderHomeLiveAndOnline();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && liveHub.expandedUserId) {
+          liveHub.expandedUserId = '';
+          renderLiveHub();
+          renderHomeLiveAndOnline();
+        }
+      });
       if (btnHomeChampAction) {
         btnHomeChampAction.addEventListener('click', () => handleAuthBtnClick());
       }
