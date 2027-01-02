@@ -2975,75 +2975,166 @@
 
     /* About / Tentang Modal Pro Styling */
     .about-modal-card {
-      max-width: 520px;
-      max-height: 86vh;
+      max-width: 540px;
+      max-height: 88dvh;
       display: flex;
       flex-direction: column;
-      padding: 20px 22px 18px;
-    }
-    .about-scroll {
-      overflow-y: auto;
-      padding-right: 4px;
-      margin: 6px 0 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      padding: 18px 20px 16px;
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
     .about-head {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
+      padding-bottom: 11px;
       margin-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .about-head-main {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .about-head-title {
+      margin: 0;
+      font-size: 1.06rem;
+      line-height: 1.25;
+      color: #f8fafc;
+    }
+    .about-head-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
     .about-ver-pill {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 9px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 2px 9px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid rgba(52, 211, 153, 0.4);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(229, 192, 123, 0.16));
+      border: 1px solid rgba(52, 211, 153, 0.44);
       color: #a7f3d0;
       white-space: nowrap;
     }
+    .about-domain-pill {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+    .about-scroll {
+      overflow-y: auto;
+      padding-right: 6px;
+      margin: 8px 0 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(52, 211, 153, 0.35) transparent;
+    }
+    .about-scroll::-webkit-scrollbar { width: 5px; }
+    .about-scroll::-webkit-scrollbar-track { background: transparent; }
+    .about-scroll::-webkit-scrollbar-thumb {
+      background: rgba(52, 211, 153, 0.32);
+      border-radius: 999px;
+    }
+    .about-intro {
+      margin: 0;
+      font-size: 0.81rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+    .about-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .about-chip {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      color: #d1fae5;
+      white-space: nowrap;
+    }
     .about-sec {
-      padding: 11px 12px;
+      padding: 11px 13px;
       border-radius: 12px;
-      background: rgba(5, 18, 13, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(5, 18, 13, 0.64);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .about-sec.is-creator {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.13), rgba(229, 192, 123, 0.08));
+      border-color: rgba(229, 192, 123, 0.32);
     }
     .about-sec-title {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: #6ee7b7;
       margin-bottom: 7px;
+    }
+    .about-sec.is-creator .about-sec-title {
+      color: #f5d08a;
+    }
+    .about-sec p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      line-height: 1.55;
     }
     .about-sec ul {
       margin: 0;
       padding-left: 16px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      font-size: 0.8rem;
-      line-height: 1.45;
+      gap: 6px;
+      font-size: 0.79rem;
+      line-height: 1.5;
       color: #e2e8f0;
     }
     .about-sec li strong { color: #ffffff; }
+    .about-sec code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.73rem;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      color: #a7f3d0;
+    }
     .about-copy-box {
       padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(15, 23, 42, 0.48);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.76rem;
-      line-height: 1.5;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.75rem;
+      line-height: 1.52;
       color: #cbd5e1;
     }
     .about-copy-box a {
       color: #6ee7b7;
       text-decoration: underline;
       text-underline-offset: 2px;
+    }
+    @media (max-width: 480px) {
+      .about-modal-card {
+        padding: 15px 15px 14px;
+      }
+      .about-head-title {
+        font-size: 0.98rem;
+      }
+      .about-sec {
+        padding: 10px 11px;
+      }
     }
     .app-footer {
       margin-top: 14px;
@@ -6529,7 +6620,7 @@
 
     <footer class="app-footer">
       <span>© 2026 <strong>Catur Pos Kamling</strong> • Portal Desa Rowoindah (rowoindah.my.id)</span>
-      <span>Mbah Jarwo • <button id="btnFooterAbout" class="app-footer-link" type="button">Tentang &amp; Lisensi</button></span>
+      <span>v3.0 • Mbah Jarwo • <button id="btnFooterAbout" class="app-footer-link" type="button">Tentang &amp; Lisensi</button></span>
     </footer>
   </div>
 
@@ -6546,17 +6637,31 @@
   <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
     <div class="modal-card about-modal-card">
       <div class="about-head">
-        <h2 id="infoTitle" style="margin:0;">Tentang Catur Pos Kamling</h2>
-        <span class="about-ver-pill">v2.5 • rowoindah.my.id</span>
+        <div class="about-head-main">
+          <h2 id="infoTitle" class="about-head-title">Tentang Catur Pos Kamling</h2>
+          <div class="about-head-meta">
+            <span class="about-ver-pill">v3.0 Live Arena</span>
+            <span class="about-domain-pill">rowoindah.my.id</span>
+          </div>
+        </div>
+        <button id="btnCloseInfoX" class="auth-close-x" type="button" aria-label="Tutup jendela tentang" style="position:static;flex-shrink:0;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div class="about-scroll">
-        <p style="margin:0;font-size:0.82rem;color:#cbd5e1;line-height:1.55;">
-          Arena catur daring resmi komunitas <strong>Portal Desa Rowoindah (rowoindah.my.id)</strong> — dirancang untuk tanding santai lawan <strong>Mbah Jarwo</strong> maupun <strong>Duel 1 vs 1 Online</strong> real-time antar warga.
+        <p class="about-intro">
+          Arena catur daring resmi komunitas <strong>Portal Desa Rowoindah (rowoindah.my.id)</strong> — tempat warga tanding santai lawan <strong>Mbah Jarwo</strong>, berduel <strong>1 vs 1 Online</strong>, hingga <strong>Nonton Live</strong> pertandingan secara real-time.
         </p>
 
-        <div class="about-sec" style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(229,192,123,0.08));border-color:rgba(229,192,123,0.32);">
-          <div class="about-sec-title" style="color:#f5d08a;">Penggagas &amp; Pengembang</div>
-          <p style="margin:0;font-size:0.81rem;color:#e2e8f0;line-height:1.55;">
+        <div class="about-chips" aria-label="Ringkasan fitur utama">
+          <span class="about-chip">♟️ 9 Level Bot (400–2350+ ELO)</span>
+          <span class="about-chip">🏆 Rating ELO &amp; Top 10</span>
+          <span class="about-chip">👁️ Nonton Live &amp; Lobi Warga</span>
+        </div>
+
+        <div class="about-sec is-creator">
+          <div class="about-sec-title">Penggagas &amp; Pengembang</div>
+          <p>
             Catur Pos Kamling digagas dan dikembangkan oleh <strong>Faiz Firmansyah</strong> — anggota <strong>BPD Desa Rowoindah</strong> sekaligus <strong>Admin Grup Info Warga Rowoindah Jember</strong> — sebagai ruang silaturahmi digital dan sarana asah strategi yang guyub, sehat, dan menyenangkan bagi warga Desa Rowoindah serta pecinta catur di mana saja.
           </p>
         </div>
@@ -6564,20 +6669,21 @@
         <div class="about-sec">
           <div class="about-sec-title">Fitur &amp; Aturan Terpasang</div>
           <ul>
-            <li><strong>2 Mode Arena:</strong> <em>VS Mbah Jarwo</em> (9 level Bot Gentayangan hingga <strong>Mbah Jarwo Mode Dukun</strong> bertenaga Stockfish + tombol Menyerah) &amp; <em>Duel 1 vs 1 Online</em> (kode meja, Tawar Seri / Draw Offer, tanding ulang tukar warna, dan <strong>Reconnect Grace Period 30 detik</strong> jika sinyal HP terputus).</li>
-            <li><strong>Format Waktu Lengkap:</strong> Bebas (∞), Peluru (<code>1+0</code> s/d <code>2+1</code>), Kilat (<code>3+0</code> s/d <code>5+5</code>), Cepat (<code>10+0</code> s/d <code>30+0</code>), Klasik (<code>30+20</code> s/d <code>90+30</code>), dan <strong>Kostum Manual</strong> (1–180 mnt + 0–60 dtk <em>Fischer Increment</em>) dengan timeout FIDE otomatis &amp; detak audio 10 detik terakhir.</li>
+            <li><strong>VS Mbah Jarwo (9 Level Bot Gentayangan):</strong> Mulai dari <em>Tuyul</em> (<code>400</code> ELO) hingga <strong>Mbah Jarwo</strong> (<code>2350+</code> ELO) lengkap dengan <em>Level Meter</em>, pilihan warna/timer, dan tombol Menyerah.</li>
+            <li><strong>Duel 1 vs 1 Online &amp; Lobi Warga:</strong> Main lewat <strong>Cari Lawan (Matchmaking)</strong>, kode meja privat, atau langsung <strong>Ajak Duel</strong> dari daftar <em>Warga Online</em> — dilengkapi Tawar Seri, tanding ulang tukar warna, dan <strong>Reconnect Grace Period 30 detik</strong> saat sinyal terputus.</li>
+            <li><strong>Mode Nonton Live (Spectator):</strong> Pantau meja pertandingan aktif secara real-time lengkap dengan jam jalan, jumlah penonton, dan perpindahan meja 1-klik.</li>
+            <li><strong>Format Waktu Lengkap:</strong> Bebas (∞), Peluru (<code>1+0</code> s/d <code>2+1</code>), Kilat (<code>3+0</code> s/d <code>5+5</code>), Cepat (<code>10+0</code> s/d <code>30+0</code>), Klasik (<code>30+20</code> s/d <code>90+30</code>), serta <strong>Kostum Manual</strong> (1–180 mnt + 0–60 dtk <em>Fischer Increment</em>) dengan timeout FIDE otomatis &amp; detak audio 10 detik terakhir.</li>
             <li><strong>Multi Pre-Move &amp; Kontrol Pro:</strong> Antre hingga <strong>3 langkah pre-move</strong> (validasi legal FIDE ketat, batal lewat klik-kanan / Esc / Batal), dukung klik maupun geser, panah &amp; lingkaran analisis (klik-kanan), serta salin notasi <strong>PGN</strong> 1-klik.</li>
-            <li><strong>Review Engine &amp; Anti-Curang:</strong> Navigasi histori (<code>⏮ ◀ ▶ ⏭</code>), akurasi Putih/Hitam, bar keunggulan &amp; poin <code>+/-</code>, ikon klasifikasi (<code>!!</code> Brilian s/d <code>??</code> Blunder), otomatis terkunci selama pertandingan aktif.</li>
-            <li><strong>Akun, Top 10 &amp; Riwayat Cloud:</strong> Akun tanpa email (Username + PIN <em>salted SHA-256</em>), papan peringkat Top 10, dan simpan otomatis 25 riwayat pertandingan terakhir untuk di-review kapan saja.</li>
+            <li><strong>Review Engine &amp; Anti-Curang:</strong> Navigasi histori (<code>⏮ ◀ ▶ ⏭</code>), akurasi Putih/Hitam, bar keunggulan &amp; poin <code>+/-</code>, klasifikasi langkah (<code>!!</code> Brilian s/d <code>??</code> Blunder), otomatis terkunci selama pertandingan berlangsung.</li>
+            <li><strong>Akun, Rating ELO &amp; Riwayat Cloud:</strong> Akun tanpa email (Username + PIN <em>salted SHA-256</em>), <strong>Sistem Rating ELO</strong> resmi (dengan tanda provisional <code>?</code>), papan peringkat Top 10 yang sinkron dengan lencana <em>Juara Ronda</em> di beranda portal, dan simpan otomatis 25 riwayat pertandingan terakhir.</li>
           </ul>
         </div>
 
         <div class="about-sec">
           <div class="about-sec-title">Engine &amp; Teknologi</div>
           <ul>
-            <li><strong>Analisis Review:</strong> <em>Stockfish 10.0.2 JS</em> (Web Worker) + fallback otomatis Mesin Evaluasi Lokal.</li>
-            <li><strong>Mbah Jarwo:</strong> Mesin <em>Minimax + Alpha-Beta Pruning</em>, Piece-Square Tables, &amp; Opening Book lokal.</li>
-            <li><strong>Sinkronisasi Online:</strong> Server WebSocket Arena Pos Kamling dengan jam otoritatif &amp; sweep timeout sisi server.</li>
+            <li><strong>AI Mbah Jarwo &amp; Analisis Review:</strong> Hybrid <em>Stockfish 10.0.2 JS</em> (Web Worker) untuk level menengah–Mbah Jarwo &amp; review pasca-laga, dipadukan mesin <em>Minimax + Alpha-Beta Pruning</em>, Piece-Square Tables, dan Opening Book lokal.</li>
+            <li><strong>Sinkronisasi Live Arena:</strong> Server WebSocket Arena Pos Kamling dengan jam otoritatif, lobi kehadiran warga, broadcast penonton real-time, dan sweep timeout sisi server.</li>
             <li><strong>Grafis &amp; Audio:</strong> Vektor SVG bidak/ikon orisinal dan efek suara sintetis Web Audio API.</li>
           </ul>
         </div>
@@ -7662,12 +7768,53 @@
         9: { num: 9, icon: '☕', botName: 'Mbah Jarwo', elo: 2350, kelas: '⚡ Sakti Mandraguna', name: 'Mbah Jarwo • Mode Dukun', short: 'Mbah Jarwo', desc: 'Sakti mandraguna penjaga Pos Kamling! Kopi belum habis, rajamu sudah dikepung.', tier: 'serius', color: '#c084fc', glow: 'rgba(192,132,252,0.52)', bookProb: 1.0, depth: 3, quiesce: true, pool: 1, topProb: 1.0, cpBand: 0, delay: 520 }
       };
 
+      function countGamePieces(g) {
+        let cnt = 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (g.board[r][c]) cnt++;
+          }
+        }
+        return cnt;
+      }
+
+      function isGameObviousRecapture(g, mv) {
+        if (!g || !mv || !g.history || !g.history.length) return false;
+        const last = g.history[g.history.length - 1];
+        if (!last || !last.captured) return false;
+        return mv.tr === last.tr && mv.tc === last.tc;
+      }
+
+      function isGameReverseOwnMove(g, mv) {
+        if (!g || !mv || !g.history || g.history.length < 2) return false;
+        const ownPrev = g.history[g.history.length - 2];
+        if (!ownPrev) return false;
+        return mv.fr === ownPrev.tr && mv.fc === ownPrev.tc && mv.tr === ownPrev.fr && mv.tc === ownPrev.fc;
+      }
+
+      function getAiClockTimeZone(g, isBoss) {
+        const hasClock = Boolean(clockState && clockState.baseMs > 0);
+        if (!hasClock) return 'normal';
+        const aiColor = g.turn;
+        const rem = Math.max(0, aiColor === 'w' ? clockState.wMs : clockState.bMs);
+        if (rem < 10000) return 'critical';
+        if (rem < 30000) return 'crisis';
+        if (rem < 60000) return 'low';
+        return 'normal';
+      }
+
       function pickAIMove(game, level, levelNum) {
         const legal = game.generateLegalMoves(false);
         if (legal.length === 0) return null;
 
+        if (legal.length === 1) {
+          return { move: legal[0], score: 0, isForced: true, isImmediate: true };
+        }
+
         const num = Math.max(1, Math.min(9, Number(levelNum) || (level === 'santai' ? 2 : (level === 'serius' ? 7 : 4))));
         const prof = AI_LEVEL_PROFILES[num] || AI_LEVEL_PROFILES[4];
+        const isBoss = num >= 9;
+        const timeZone = getAiClockTimeZone(game, isBoss);
 
         // 1. Check Opening Book "Gaya Jarwo"
         const uciSeq = game.history.map(h => h.uci).join(' ');
@@ -7683,7 +7830,7 @@
         }
 
         // 2. Search scaled by Level 1..8
-        const depth = prof.depth;
+        const depth = (timeZone === 'critical' && !isBoss) ? Math.min(prof.depth, 2) : prof.depth;
         const useQuiesce = prof.quiesce;
         legal.sort((a, b) => scoreMoveOrder(b) - scoreMoveOrder(a));
 
@@ -7699,24 +7846,82 @@
 
         scored.sort((a, b) => b.score - a.score);
 
-        // Mode Dukun (Lv 8): zero randomness, pure optimal line
-        if (num >= 8) {
-          return { move: scored[0].move, score: scored[0].score };
-        }
-        // Beginner tiers (Lv 1-2): occasional human-like inaccuracy
-        if (num <= 2) {
-          const poolSize = Math.min(prof.pool, scored.length);
-          const idx = Math.random() < prof.topProb ? 0 : Math.floor(Math.random() * poolSize);
-          return { move: scored[idx].move, score: scored[idx].score };
-        }
-        // Intermediate to Master tiers (Lv 3-7): banded near-best selection
         const bestScore = scored[0].score;
-        const nearBest = scored.filter(x => x.score >= bestScore - prof.cpBand);
-        const cap = Math.min(prof.pool, nearBest.length);
-        const pick = (Math.random() < prof.topProb || cap <= 1)
+        const secondScore = scored.length >= 2 ? scored[1].score : null;
+        const gapCp = secondScore !== null ? (bestScore - secondScore) : 0;
+        const pieceCount = countGamePieces(game);
+        const isEndgame = pieceCount <= 10;
+        const isMate1 = bestScore >= 28500;
+        const isEndgameEasy = isEndgame && (bestScore >= 300 || pieceCount <= 5);
+
+        const wrapResult = (chosenItem) => {
+          const isRecapture = isGameObviousRecapture(game, chosenItem.move);
+          const isOnlyMove = gapCp >= 250;
+          return {
+            move: chosenItem.move,
+            score: chosenItem.score,
+            isMate1,
+            isRecapture,
+            isOnlyMove,
+            isImmediate: isMate1 || isRecapture || isOnlyMove,
+            isEndgameEasy,
+            gapCp
+          };
+        };
+
+        // 3. Kunci Mate in 1 agar tidak pernah terlewat (100% Lv.3+, 95% Lv.2, 85% Lv.1)
+        if (isMate1) {
+          const mateChance = num <= 1 ? 0.85 : (num === 2 ? 0.95 : 1.0);
+          if (Math.random() < mateChance) {
+            return wrapResult(scored[0]);
+          }
+        }
+
+        // Mode Dukun / Mak Lampir (Lv 8+): pure optimal line
+        if (num >= 8) {
+          return wrapResult(scored[0]);
+        }
+
+        // Beginner tiers (Lv 1-2): occasional human-like inaccuracy (lebih rapi saat endgame menang)
+        if (num <= 2) {
+          const effTop = isEndgameEasy ? Math.max(prof.topProb, 0.72) : prof.topProb;
+          const poolSize = Math.min(isEndgame ? 2 : prof.pool, scored.length);
+          const idx = Math.random() < effTop ? 0 : Math.floor(Math.random() * poolSize);
+          return wrapResult(scored[idx]);
+        }
+
+        // Intermediate to Master tiers (Lv 3-7): banded near-best + endgame conversion + time trouble
+        let effBand = prof.cpBand;
+        let effTop = prof.topProb;
+        let effPool = Math.min(prof.pool, 3); // Hindari PV #4 ngawur
+
+        if (isEndgameEasy) {
+          effBand = 40;
+          effTop = 0.95;
+          effPool = 2;
+        } else if (isEndgame) {
+          effBand = Math.min(effBand, 120);
+          effTop = Math.max(effTop, 0.76);
+          effPool = 2;
+        } else if (!isBoss && timeZone === 'crisis') {
+          effBand += 45;
+          effTop = Math.max(0.32, effTop - 0.10);
+        } else if (!isBoss && timeZone === 'critical') {
+          effBand += 80;
+          effTop = Math.max(0.26, effTop - 0.16);
+        }
+
+        let nearBest = scored.filter((x, idx) => {
+          if (idx === 0) return true;
+          if (isEndgameEasy && isGameReverseOwnMove(game, x.move)) return false;
+          return x.score >= bestScore - effBand;
+        });
+        if (!nearBest.length) nearBest = [scored[0]];
+        const cap = Math.min(effPool, nearBest.length);
+        const pick = (Math.random() < effTop || cap <= 1)
           ? nearBest[0]
           : nearBest[Math.floor(Math.random() * cap)];
-        return { move: pick.move, score: pick.score };
+        return wrapResult(pick);
       }
 
       // ============================================================
@@ -9484,11 +9689,95 @@
         };
       }
 
+      function randBetweenInt(minVal, maxVal) {
+        const lo = Math.ceil(minVal);
+        const hi = Math.floor(maxVal);
+        if (hi <= lo) return lo;
+        return lo + Math.floor(Math.random() * (hi - lo + 1));
+      }
+
+      function computeAiHumanDelayMs(gameObj, res, effLevel, isKesurupan) {
+        const legal = gameObj.generateLegalMoves(false);
+        const pieceCount = countGamePieces(gameObj);
+        const isEndgame = pieceCount <= 10;
+        const isBoss = effLevel >= 9 || isKesurupan;
+        const hasClock = Boolean(clockState && clockState.baseMs > 0);
+        const baseMs = hasClock ? clockState.baseMs : 0;
+        const remMs = hasClock ? Math.max(0, gameObj.turn === 'w' ? clockState.wMs : clockState.bMs) : 0;
+        const isBullet = hasClock && baseMs <= 120000;
+        const zone = getAiClockTimeZone(gameObj, isBoss);
+
+        const r = res || {};
+        const isForced = Boolean(r.isForced || legal.length <= 1);
+        const isBook = Boolean(r.fromBook);
+        const isImmediate = Boolean(isForced || r.isImmediate || r.isMate1 || r.isRecapture || r.isOnlyMove);
+        const isEndgameEasy = Boolean(r.isEndgameEasy);
+
+        let tacticalCnt = 0;
+        for (let i = 0; i < legal.length; i++) {
+          if (legal[i].captured || legal[i].enPassant || legal[i].promo) tacticalCnt++;
+        }
+        const inChk = typeof gameObj.inCheck === 'function' ? gameObj.inCheck(gameObj.turn) : false;
+        const scAbs = typeof r.score === 'number' ? Math.abs(r.score) : 0;
+        const isTactical = !isImmediate && !isBook && !isEndgameEasy && (
+          inChk ||
+          tacticalCnt >= 4 ||
+          (isEndgame && scAbs <= 220) ||
+          (!isEndgame && legal.length >= 26 && scAbs <= 280)
+        );
+
+        // Boss Mbah Jarwo (Lv.9) & Mode Kesurupan tetap tajam & gesit di detik kritis
+        if (isBoss && zone === 'critical') {
+          return isImmediate ? randBetweenInt(180, 420) : randBetweenInt(320, 620);
+        }
+
+        let targetMs = 1300;
+        if (zone === 'critical') {
+          // < 10 detik (Anti-anomali abadi untuk Lv.1-8)
+          if (isImmediate || isBook) targetMs = randBetweenInt(450, 750);
+          else if (isTactical) targetMs = randBetweenInt(1100, 1400);
+          else targetMs = randBetweenInt(650, 1150);
+          return targetMs;
+        }
+
+        if (zone === 'crisis') {
+          if (isImmediate || isBook) targetMs = randBetweenInt(350, 650);
+          else if (isTactical) targetMs = randBetweenInt(850, 1500);
+          else targetMs = randBetweenInt(500, 1100);
+        } else if (zone === 'low') {
+          if (isImmediate || isBook) targetMs = randBetweenInt(350, 700);
+          else if (isEndgameEasy) targetMs = randBetweenInt(500, 1200);
+          else if (isTactical) targetMs = randBetweenInt(1200, 2600);
+          else targetMs = randBetweenInt(800, 1800);
+        } else {
+          // Zona Normal (> 60 detik atau Mode Bebas)
+          if (isForced) targetMs = randBetweenInt(300, 600);
+          else if (isImmediate) targetMs = randBetweenInt(350, 900);
+          else if (isBook) targetMs = randBetweenInt(500, 1400);
+          else if (isEndgameEasy) targetMs = randBetweenInt(600, 1600);
+          else if (isTactical) {
+            targetMs = Math.random() < 0.65 ? randBetweenInt(2200, 6200) : randBetweenInt(6200, 10000);
+          } else {
+            targetMs = randBetweenInt(1000, 2200);
+          }
+          if (isBullet) {
+            targetMs = Math.max(220, Math.round(targetMs * 0.30));
+          }
+        }
+
+        if (hasClock && remMs > 0) {
+          const capRatio = zone === 'normal' ? 0.22 : 0.16;
+          targetMs = Math.min(targetMs, Math.max(350, Math.floor(remMs * capRatio)));
+        }
+        return Math.max(220, targetMs);
+      }
+
       function scheduleAIMove() {
         const status = game.getGameStatus();
         if (matchEnded || status.over || game.turn === playerColor) return;
 
         const myGen = ++aiMoveGen;
+        const thinkStartAt = Date.now();
         const isKesurupan = Boolean(fairPlay && fairPlay.kesurupan);
         const effLevel = isKesurupan ? 9 : aiLevelNum;
         const useSfTier = effLevel >= 7;
@@ -9506,7 +9795,6 @@
               : (aiLevelNum >= 8 ? 'Merapal...' : (useSfTier ? 'Nyelidiki...' : 'Mikir...')));
         btnUndo.disabled = true;
 
-        const delay = budget.delay;
         clearTimeout(aiTimer);
         aiTimer = setTimeout(async () => {
           if (myGen !== aiMoveGen || matchEnded || gameMode !== 'ai' || game.turn === playerColor) {
@@ -9535,75 +9823,91 @@
           if (!res || !res.move) {
             res = pickAIMove(game, level, aiLevelNum);
           }
-
-          aiThinking = false;
-          jarwoDotEl.classList.remove('thinking');
-          if (res && res.fromBook) engineStatusEl.textContent = '📖 Buku GM';
-          else if (res && res.engineTag) engineStatusEl.textContent = res.engineTag;
-          else if (res && res.viaStockfish) engineStatusEl.textContent = '⚡ SF-Web';
-          else engineStatusEl.textContent = useSfTier ? '🧠 Lokal (Offline)' : 'Siap';
-
           if (!res || !res.move) {
+            aiThinking = false;
+            jarwoDotEl.classList.remove('thinking');
+            engineStatusEl.textContent = 'Siap';
             renderBoard();
             return;
           }
 
-          if (dragState && dragState.isPremove) {
-            clearDragVisuals();
-            dragState = null;
-          }
-          const aiMovedColor = game.turn;
-          const snap = game.commitMove(res.move);
-          onMoveCommittedClock(aiMovedColor);
-          if (snap.gaveCheck) SoundFX.play('check');
-          else if (res.move.captured) SoundFX.play('capture');
-          else if (res.move.castle) SoundFX.play('castle');
-          else SoundFX.play('move');
+          // Hitung tempo manusiawi berdasarkan hasil deteksi fase, langkah pasti, & zona krisis waktu
+          const targetThinkMs = computeAiHumanDelayMs(game, res, effLevel, isKesurupan);
+          const engineElapsed = Math.max(0, Date.now() - thinkStartAt);
+          const remainingWait = Math.max(25, targetThinkMs - engineElapsed);
 
-          viewPly = null;
-          const openName = detectOpeningName();
-          renderBoard();
-
-          const postStatus = game.getGameStatus();
-          if (gameMode === 'ai' && typeof notifyAiMatchMove === 'function') {
-            const aiUci = sqToAlg(res.move.fr, res.move.fc) + sqToAlg(res.move.tr, res.move.tc) + (res.move.promo ? res.move.promo.toLowerCase() : '');
-            notifyAiMatchMove(aiUci, snap.san, postStatus.over, postStatus.over ? 'Pertandingan selesai.' : '');
-          }
-          if (postStatus.over) {
-            handleGameOver(postStatus);
-            return;
-          }
-
-          if (premoveQueue.length > 0 && !matchEnded && game.turn === playerColor) {
-            clearTimeout(premoveExecTimer);
-            premoveExecTimer = setTimeout(() => tryExecuteNextPremove(), 45);
-            return;
-          }
-
-          if (typeof markFairPlayPlayerTurnStart === 'function') markFairPlayPlayerTurnStart();
-
-          // Jarwo post-move banter (Mode Kesurupan komentar pedes kocak!)
-          if (isKesurupan && !fairPlay.kesurupanAnnounced) {
-            fairPlay.kesurupanAnnounced = true;
-            setJarwoSpeech(pickRand(BANTER.kesurupanIntro));
-          } else if (isKesurupan) {
-            if (snap.gaveCheck) {
-              setJarwoSpeech(pickRand(BANTER.kesurupanCheck));
-            } else if (res.move.captured) {
-              setJarwoSpeech(pickRand(BANTER.kesurupanCapture));
-            } else if (Math.random() < 0.85) {
-              setJarwoSpeech(pickRand(BANTER.kesurupanQuiet));
+          aiTimer = setTimeout(() => {
+            if (myGen !== aiMoveGen || matchEnded || gameMode !== 'ai' || game.turn === playerColor) {
+              aiThinking = false;
+              jarwoDotEl.classList.remove('thinking');
+              engineStatusEl.textContent = 'Siap';
+              return;
             }
-          } else if (snap.gaveCheck) {
-            setJarwoSpeech(pickRand(BANTER.aiCheck));
-          } else if (res.move.captured) {
-            setJarwoSpeech(pickRand(BANTER.aiCapture));
-          } else if (res.fromBook && openName && game.history.length <= 6) {
-            setJarwoSpeech(pickRand(BANTER.opening).replace('{name}', openName));
-          } else if (Math.random() < 0.55) {
-            setJarwoSpeech(pickRand(BANTER.quiet));
-          }
-        }, delay);
+
+            aiThinking = false;
+            jarwoDotEl.classList.remove('thinking');
+            if (res && res.fromBook) engineStatusEl.textContent = '📖 Buku GM';
+            else if (res && res.engineTag) engineStatusEl.textContent = res.engineTag;
+            else if (res && res.viaStockfish) engineStatusEl.textContent = '⚡ SF-Web';
+            else engineStatusEl.textContent = useSfTier ? '🧠 Lokal (Offline)' : 'Siap';
+
+            if (dragState && dragState.isPremove) {
+              clearDragVisuals();
+              dragState = null;
+            }
+            const aiMovedColor = game.turn;
+            const snap = game.commitMove(res.move);
+            onMoveCommittedClock(aiMovedColor);
+            if (snap.gaveCheck) SoundFX.play('check');
+            else if (res.move.captured) SoundFX.play('capture');
+            else if (res.move.castle) SoundFX.play('castle');
+            else SoundFX.play('move');
+
+            viewPly = null;
+            const openName = detectOpeningName();
+            renderBoard();
+
+            const postStatus = game.getGameStatus();
+            if (gameMode === 'ai' && typeof notifyAiMatchMove === 'function') {
+              const aiUci = sqToAlg(res.move.fr, res.move.fc) + sqToAlg(res.move.tr, res.move.tc) + (res.move.promo ? res.move.promo.toLowerCase() : '');
+              notifyAiMatchMove(aiUci, snap.san, postStatus.over, postStatus.over ? 'Pertandingan selesai.' : '');
+            }
+            if (postStatus.over) {
+              handleGameOver(postStatus);
+              return;
+            }
+
+            if (premoveQueue.length > 0 && !matchEnded && game.turn === playerColor) {
+              clearTimeout(premoveExecTimer);
+              premoveExecTimer = setTimeout(() => tryExecuteNextPremove(), 45);
+              return;
+            }
+
+            if (typeof markFairPlayPlayerTurnStart === 'function') markFairPlayPlayerTurnStart();
+
+            // Jarwo post-move banter (Mode Kesurupan komentar pedes kocak!)
+            if (isKesurupan && !fairPlay.kesurupanAnnounced) {
+              fairPlay.kesurupanAnnounced = true;
+              setJarwoSpeech(pickRand(BANTER.kesurupanIntro));
+            } else if (isKesurupan) {
+              if (snap.gaveCheck) {
+                setJarwoSpeech(pickRand(BANTER.kesurupanCheck));
+              } else if (res.move.captured) {
+                setJarwoSpeech(pickRand(BANTER.kesurupanCapture));
+              } else if (Math.random() < 0.85) {
+                setJarwoSpeech(pickRand(BANTER.kesurupanQuiet));
+              }
+            } else if (snap.gaveCheck) {
+              setJarwoSpeech(pickRand(BANTER.aiCheck));
+            } else if (res.move.captured) {
+              setJarwoSpeech(pickRand(BANTER.aiCapture));
+            } else if (res.fromBook && openName && game.history.length <= 6) {
+              setJarwoSpeech(pickRand(BANTER.opening).replace('{name}', openName));
+            } else if (Math.random() < 0.55) {
+              setJarwoSpeech(pickRand(BANTER.quiet));
+            }
+          }, remainingWait);
+        }, 30);
       }
 
       function openPromoModal(promoMoves) {
@@ -10200,8 +10504,15 @@
 
       document.getElementById('btnInfo').addEventListener('click', () => infoModalEl.classList.add('open'));
       document.getElementById('btnCloseInfo').addEventListener('click', () => infoModalEl.classList.remove('open'));
+      const btnCloseInfoX = document.getElementById('btnCloseInfoX');
+      if (btnCloseInfoX) btnCloseInfoX.addEventListener('click', () => infoModalEl.classList.remove('open'));
       infoModalEl.addEventListener('click', (e) => {
         if (e.target === infoModalEl) infoModalEl.classList.remove('open');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && infoModalEl.classList.contains('open')) {
+          infoModalEl.classList.remove('open');
+        }
       });
 
       // ============================================================
@@ -12997,6 +13308,9 @@
       async function pickStockfishAIMove(gameObj, levelNum, thinkBudget) {
         const legal = gameObj.generateLegalMoves(false);
         if (legal.length === 0) return null;
+        if (legal.length === 1) {
+          return { move: legal[0], score: 0, viaStockfish: true, isForced: true, isImmediate: true };
+        }
 
         // Prioritas #1: Buku Pembukaan Polyglot (.bin / Perfect 2021) dari Bridge (hingga langkah 16)
         if (gameObj.history.length < 16 && typeof lookupBookViaBridge === 'function') {
@@ -13042,14 +13356,38 @@
           const bridgeTime = bdg.movetime;
           const brRes = await evalFenViaBridge(fen, gameObj.turn, bridgeDepth, bridgeTime);
           if (brRes && brRes.bestUci && brRes.bestUci !== '(none)') {
+            const moverCp = typeof brRes.cpWhite === 'number'
+              ? (gameObj.turn === 'w' ? brRes.cpWhite : -brRes.cpWhite)
+              : 0;
+            const secondMoverCp = typeof brRes.secondCpWhite === 'number'
+              ? (gameObj.turn === 'w' ? brRes.secondCpWhite : -brRes.secondCpWhite)
+              : null;
+            const gapCp = secondMoverCp !== null ? (moverCp - secondMoverCp) : 0;
+            const pieceCount = countGamePieces(gameObj);
+            const isMate1 = (typeof brRes.mateIn === 'number' && brRes.mateIn === 1) || moverCp >= 9790;
+            const isEndgameEasy = pieceCount <= 10 && (moverCp >= 300 || pieceCount <= 5);
+            const isOnlyMove = gapCp >= 250;
+
             let chosenUci = brRes.bestUci;
-            // Lv.7 Grandong sesekali pilih kandidat #2 bila selisih sangat tipis (<= 35cp) agar berjenjang wajar
-            if (lvN === 7 && brRes.secondUci && typeof brRes.secondCpWhite === 'number' && Math.abs(brRes.cpWhite - brRes.secondCpWhite) <= 35 && Math.random() < 0.28) {
+            // Lv.7 Grandong sesekali pilih kandidat #2 bila selisih sangat tipis (<= 35cp), KECUALI Mate in 1 / Endgame Konversi
+            if (lvN === 7 && !isMate1 && !isEndgameEasy && brRes.secondUci && secondMoverCp !== null && Math.abs(gapCp) <= 35 && Math.random() < 0.28) {
               chosenUci = brRes.secondUci;
             }
             const brMove = legal.find(m => moveToUci(m) === chosenUci) || legal.find(m => moveToUci(m) === brRes.bestUci);
             if (brMove) {
-              return { move: brMove, score: brRes.cpWhite, viaStockfish: true, engineTag: '⚡ NNUE' };
+              const isRecapture = isGameObviousRecapture(gameObj, brMove);
+              return {
+                move: brMove,
+                score: moverCp,
+                viaStockfish: true,
+                engineTag: '⚡ NNUE',
+                isMate1,
+                isRecapture,
+                isOnlyMove,
+                isImmediate: isMate1 || isRecapture || isOnlyMove,
+                isEndgameEasy,
+                gapCp
+              };
             }
           }
         }
