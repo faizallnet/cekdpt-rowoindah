@@ -1047,15 +1047,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .mat-diff {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--gold);
-      margin-left: 4px;
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-
     .player-right {
       display: flex;
       align-items: center;
@@ -2752,7 +2743,6 @@
       .cap-piece { height: 14px; }
       .cap-piece svg { width: 14px; height: 14px; }
       .cap-cnt { font-size: 0.56rem; margin-right: 2px; }
-      .mat-diff { font-size: 0.68rem; margin-left: 3px; }
     }
 
     /* Interactive Sandbox Banner in Review */
@@ -4603,7 +4593,7 @@
     .home-online-side .online-user-actions {
       display: none;
       gap: 5px;
-      padding: 0 8px 6px;
+      padding: 5px 8px 7px;
     }
     .home-online-side .online-user-row.expanded .online-user-actions {
       display: flex;
@@ -4916,6 +4906,12 @@
       font-weight: 600;
       color: #fef3c7;
       opacity: 0.92;
+    }
+    @media (max-width: 420px) {
+      .home-level-meter-title { gap: 5px; font-size: 0.64rem; }
+      .home-level-meter-tag { padding: 3px 7px; }
+      .home-level-meter-tag .hlm-tag-elo { font-size: 0.62rem; }
+      .home-level-meter-tag .hlm-tag-kelas { font-size: 0.58rem; }
     }
     #homeLevelMeterCard .level-meter-top,
     #levelMeterCard .level-meter-top {
