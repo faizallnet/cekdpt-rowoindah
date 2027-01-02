@@ -4657,21 +4657,6 @@
       .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     }
 
-
-    /* Optimasi Hero adaptif untuk laptop 1366x768 & 1080p scaling 125% (1920x1080 tetap lega) */
-    @media (min-width: 981px) and (max-height: 790px) {
-      .hero {
-        padding-top: 30px;
-        padding-bottom: 34px;
-      }
-      .hero-card {
-        padding: 22px 24px;
-      }
-      .steps-section,
-      .steps-grid {
-        margin-top: 20px;
-      }
-    }
   </style>
 </head>
 <body>
@@ -4696,7 +4681,7 @@
       <nav class="nav-links" aria-label="Navigasi utama">
         <a class="nav-link active" href="#sec-nik">Cek NIK</a>
         <a class="nav-link" href="#sec-kamling">Pos Kamling</a>
-        <a class="nav-link" href="#sec-game">♟️ Catur</a>
+        <a class="nav-link" href="#sec-game">Game</a>
         <a class="nav-link" href="#sec-berita">Kabar</a>
         <a class="nav-link" href="#sec-bansos" data-hub-tab="layanan">Layanan</a>
       </nav>
@@ -4747,7 +4732,7 @@
     <nav class="mobile-subnav" aria-label="Navigasi cepat mobile">
       <a class="mnav-pill active" href="#sec-nik">Cek NIK</a>
       <a class="mnav-pill" href="#sec-kamling">Pos Kamling</a>
-      <a class="mnav-pill" href="#sec-game">♟️ Catur</a>
+      <a class="mnav-pill" href="#sec-game">Game</a>
       <a class="mnav-pill" href="#sec-berita">Kabar</a>
       <a class="mnav-pill" href="#sec-bansos" data-hub-tab="layanan">Layanan</a>
       <button type="button" class="mnav-install-pill" id="btnInstallAppMobile" aria-label="Unduh atau install aplikasi portal Rowoindah">
@@ -5710,7 +5695,7 @@
       <button type="button" class="chat-teaser-close" id="chatTeaserClose" aria-label="Tutup sapaan">&times;</button>
     </div>
     <button type="button" class="chat-fab" id="chatFab" aria-label="Buka Asisten Jarwo">
-      <img class="chat-fab-avatar chat-avatar-bot" id="chatFabAvatar" src="img/jarwo-1.jpg" alt="Jarwo" width="24" height="24" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2732%27 fill=%27%23065f46%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2730%27 text-anchor=%27middle%27%3E%E2%98%95%3C/text%3E%3C/svg%3E';" />
+      <img class="chat-fab-avatar chat-avatar-bot" id="chatFabAvatar" src="img/jarwo-1.jpg" alt="Jarwo" width="24" height="24" />
       <span class="chat-fab-label-desk">Tanya JARWO</span><span class="chat-fab-label-mob">Jarwo</span>
     </button>
   </div>
@@ -5723,7 +5708,7 @@
     <div class="chat-head">
       <div class="chat-head-left">
         <button type="button" class="chat-head-avatar-btn" id="jarwoAvatarBtn" title="Klik foto untuk ganti gaya Jarwo" aria-label="Ganti pose avatar Jarwo">
-          <img class="chat-head-avatar chat-avatar-bot" id="jarwoHeadAvatar" src="img/jarwo-1.jpg" alt="Avatar Jarwo" width="48" height="48" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2732%27 fill=%27%23065f46%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2730%27 text-anchor=%27middle%27%3E%E2%98%95%3C/text%3E%3C/svg%3E';" />
+          <img class="chat-head-avatar chat-avatar-bot" id="jarwoHeadAvatar" src="img/jarwo-1.jpg" alt="Avatar Jarwo" width="48" height="48" />
         </button>
         <div>
           <div class="chat-head-title">Asisten Jarwo</div>
@@ -8027,9 +8012,7 @@
               nick: currentNick || (namaEl && namaEl.value.trim()) || '',
               asal: founderToken ? 'Administrator' : ((asalEl && asalEl.value) || 'Warga Jember'),
               avatar: selectedAv,
-              founder: !!founderToken,
-              founderToken: founderToken || '',
-              sessionId: sid
+              founder: !!founderToken
             }));
           }
         });
@@ -8262,17 +8245,13 @@
                       nick: currentNick,
                       asal: 'Administrator',
                       avatar: 'founder',
-                      founder: true,
-                      founderToken: founderToken || '',
-                      sessionId: sid
+                      founder: true
                     }));
                     setTimeout(function () {
                       if (wsReady && ws && ws.readyState === 1) {
                         ws.send(JSON.stringify({
                           type: 'jarwo',
-                          text: salamJuragan,
-                          founderToken: founderToken || '',
-                          sessionId: sid
+                          text: salamJuragan
                         }));
                       }
                     }, 350);
@@ -8328,9 +8307,7 @@
               nick: rawNama, // kosong -> bridge otomatis bikin warga_dusun_Number / warga_Number
               asal: founderToken ? 'Administrator' : asal,
               avatar: selectedAv,
-              founder: !!founderToken,
-              founderToken: founderToken || '',
-              sessionId: sid
+              founder: !!founderToken
             }));
           }
 
@@ -9041,8 +9018,9 @@
             var top = d.leaderboard[0];
             var name = top.displayName || top.username || '';
             if (!name) return;
-            var pts = Number(top.points || 0);
-            champText.innerHTML = 'Juara Ronda: <strong>@' + esc(name) + '</strong> &bull; ' + pts + ' Poin';
+            var elo = Number(top.elo || 1000);
+            var prov = top.provisional ? '?' : '';
+            champText.innerHTML = 'Juara Ronda: <strong>@' + esc(name) + '</strong> &bull; ' + elo + prov + ' ELO';
           })
           .catch(function () {});
       }
